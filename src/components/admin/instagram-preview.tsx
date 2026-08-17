@@ -67,6 +67,91 @@ export function InstagramPreview({
     );
   };
 
+  const isStory = aspecto === "9:16" || draft.formatoInstagram === "stories";
+
+  if (isStory) {
+    return (
+      <div className="mx-auto max-w-[320px] rounded-[38px] border-[10px] border-slate-900 bg-slate-950 p-2 shadow-2xl ring-1 ring-slate-800 animate-in fade-in duration-200 aspect-[9/16] relative flex flex-col justify-between overflow-hidden text-white">
+        {/* Smartphone Speaker / Notch */}
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 h-4 w-28 rounded-full bg-slate-900 z-20" />
+
+        {/* Media Background */}
+        {draft.imagem ? (
+          draft.imagem.match(/\.(mp4|mov)/i) ? (
+            <video
+              src={draft.imagem}
+              controls
+              playsInline
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            <img
+              src={draft.imagem}
+              alt={draft.titulo}
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 h-full w-full object-cover brightness-[0.8]"
+            />
+          )
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900 p-4 text-center">
+            <Sparkles className="h-8 w-8 text-primary mb-2 animate-pulse" />
+            <p className="text-xs font-bold text-white">Story em Alta Definição</p>
+            <p className="text-[10px] text-white/70">1080×1920 (9:16 Vertical)</p>
+          </div>
+        )}
+
+        {/* Top Story Header */}
+        <div className="relative z-10 pt-4 px-2 space-y-2">
+          <div className="h-1 w-full bg-white/40 rounded-full overflow-hidden">
+            <div className="h-full w-3/4 bg-white rounded-full" />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[1.5px]">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-950 font-black text-[9px] text-amber-300">
+                  PDS
+                </div>
+              </div>
+              <div>
+                <span className="block font-bold text-xs leading-none drop-shadow">{arroba}</span>
+                <span className="text-[9px] text-white/80">Há 15 min</span>
+              </div>
+            </div>
+            <MoreHorizontal className="h-4 w-4 text-white drop-shadow" />
+          </div>
+        </div>
+
+        {/* Bottom Story Overlays & CTA */}
+        <div className="relative z-10 p-3 space-y-2">
+          {/* Floating Discount Sticker */}
+          {draft.desconto > 0 && (
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 text-neutral-950 px-3 py-1 text-xs font-black shadow-lg animate-bounce">
+              <span>🔥 {draft.desconto}% OFF</span>
+              {draft.cupom && <span>· CUPOM: {draft.cupom}</span>}
+            </div>
+          )}
+
+          {/* Text Overlay Box if exists */}
+          {draft.textoSobreMidia && (
+            <div className="rounded-xl bg-black/60 backdrop-blur-md p-3 border border-white/20 shadow-xl">
+              <span className="block font-bold text-xs text-white leading-snug">
+                {draft.textoSobreMidia}
+              </span>
+            </div>
+          )}
+
+          {/* Direct message bar */}
+          <div className="flex items-center gap-2 rounded-full border border-white/40 bg-white/20 backdrop-blur-sm px-3.5 py-1.5 text-xs text-white/90">
+            <span className="flex-1 text-[10px]">Enviar mensagem...</span>
+            <Heart className="h-3.5 w-3.5" />
+            <Send className="h-3.5 w-3.5" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[340px] rounded-[38px] border-[10px] border-slate-900 bg-slate-950 p-2 shadow-2xl ring-1 ring-slate-800 animate-in fade-in duration-200">
       {/* Smartphone Speaker / Notch */}
@@ -141,10 +226,10 @@ export function InstagramPreview({
           <div className="mt-2 text-[10px] font-bold">142 curtidas</div>
 
           {/* Caption */}
-          <div className="mt-1 space-y-1 text-[11px] leading-relaxed">
+          <div className="mt-1 space-y-1 text-xs">
             <p>
-              <strong className="mr-1">{arroba}</strong>
-              <span className="font-semibold text-primary">{draft.titulo || "Título da publicação"}</span>
+              <span className="font-bold mr-1 text-[11px]">{arroba}</span>
+              <span className="font-semibold text-foreground text-[11px]">{draft.titulo || "Título da publicação"}</span>
             </p>
             <p className="text-muted-foreground text-[10px] whitespace-pre-line">
               {draft.legenda || "Legenda do post com descrição do produto delicioso e quentinho."}

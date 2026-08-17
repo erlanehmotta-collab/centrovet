@@ -281,6 +281,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
   // Checkboxes de publicação multicanal
   const [publicarNoSite, setPublicarNoSite] = useState(true);
   const [publicarNoInstagram, setPublicarNoInstagram] = useState(true);
+  const [publicarNoStories, setPublicarNoStories] = useState(true);
   const [modalPublicacaoAberto, setModalPublicacaoAberto] = useState(false);
 
   async function comTicket(acao: (t: ContentWriteTicket) => void) {
@@ -388,6 +389,8 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         isOpen={modalPublicacaoAberto}
         publicarSite={publicarNoSite}
         publicarInstagram={publicarNoInstagram}
+        publicarStories={publicarNoStories}
+        midiaUrl={draft.imagem}
         onComplete={handleFinalizarPublicacao}
       />
 
@@ -704,7 +707,18 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                       className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
                     />
                     <Share2 className="h-4 w-4 text-rose-600" />
-                    <span>Publicar no Instagram (@panificadocesabor)</span>
+                    <span>Feed Instagram (@panificadocesabor)</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 text-xs font-semibold cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={publicarNoStories}
+                      onChange={(e) => setPublicarNoStories(e.target.checked)}
+                      className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <Smartphone className="h-4 w-4 text-purple-600" />
+                    <span>Stories (@panificadocesabor)</span>
                   </label>
                 </div>
 
