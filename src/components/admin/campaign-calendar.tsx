@@ -5,7 +5,6 @@ import {
   Sparkles,
   Plus,
   Trash2,
-  CheckCircle2,
   Instagram,
   Globe,
   Share2,
@@ -22,6 +21,9 @@ import {
   Wand2,
   Copy,
   Check,
+  Edit3,
+  Image as ImageIcon,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import paes from "@/assets/post-paes.jpg";
@@ -67,7 +69,7 @@ const INITIAL_CAMPAIGNS: ScheduledCampaign[] = [
     desconto: 10,
     cupom: "TARDE10",
     meta: "Aumentar movimento no balcão no horário das 16h às 18h",
-    copyInstagram: "O cheirinho inconfundível de pão quentinho saindo do forno agora mesmo! 🥖 Casca crocante por fora, macio por dentro. Mostre este post no balcão ou use o cupom TARDE10 para 10% OFF na sua fornada!",
+    copyInstagram: "O cheirinho inconfundível de pão quentinho saindo do forno agora mesmo! 🥖 Casca crocante por fora, macio por dentro. Mostre este post no balcão ou use o cupom TARDE10 para 10% OFF!",
     copySiteBanner: "🥖 Fornada Quentinha das 16h saindo agora! Peça com 10% OFF com o cupom TARDE10.",
     copyWhatsapp: "Olá! 🥐 Acabou de sair a nossa melhor fornada de pães aqui na Panificadora Doce Sabor! Garanta o seu café da tarde especial com 10% OFF usando o cupom *TARDE10*.",
     gatilhoMental: "Sensorial & Urgência de Fornada",
@@ -110,7 +112,14 @@ const INITIAL_CAMPAIGNS: ScheduledCampaign[] = [
   },
 ];
 
-const STORAGE_KEY = "pani.admin.scheduled_campaigns.v2";
+const IMAGENS_DISPONIVEIS = [
+  { label: "Pães Artesanais", img: paes },
+  { label: "Bolo de Chocolate", img: bolo },
+  { label: "Doces & Brigadeiros", img: brigadeiro },
+  { label: "Café da Manhã", img: heroPadaria },
+];
+
+const STORAGE_KEY = "pani.admin.scheduled_campaigns.v3";
 
 export function CampaignCalendar({
   onSelectCampaignForPost,
@@ -134,6 +143,10 @@ export function CampaignCalendar({
   const [campanhaAtiva, setCampanhaAtiva] = useState<ScheduledCampaign>(campaigns[0] || INITIAL_CAMPAIGNS[0]);
   const [visualizadorCanal, setVisualizadorCanal] = useState<"story" | "site" | "whatsapp">("story");
   const [modalNovo, setModalNovo] = useState(false);
+  const [modalEdicaoRapida, setModalEdicaoRapida] = useState<{
+    tipo: "titulo" | "copy" | "desconto" | "imagem" | "horario";
+    aberto: boolean;
+  }>({ tipo: "titulo", aberto: false });
   const [copiado, setCopiado] = useState(false);
 
   // Form State
@@ -154,6 +167,14 @@ export function CampaignCalendar({
     if (typeof window !== "undefined") {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(novas));
     }
+  };
+
+  const atualizarCampanhaAtiva = (campos: Partial<ScheduledCampaign>) => {
+    const atualizada = { ...campanhaAtiva, ...campos };
+    setCampanhaAtiva(atualizada);
+    const listaAtualizada = campaigns.map((c) => (c.id === atualizada.id ? atualizada : c));
+    salvarCampanhas(listaAtualizada);
+    toast.success("Alteração salva na visualização!");
   };
 
   const handleCriarCampanha = (e: React.FormEvent) => {
@@ -275,7 +296,7 @@ export function CampaignCalendar({
     setTimeout(() => setCopiado(false), 2000);
   };
 
-  // Calendar rendering calculations
+  // Calendar calculations
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -296,7 +317,7 @@ export function CampaignCalendar({
             <h3 className="text-lg font-bold text-primary">Central de Marketing & Campanhas com IA</h3>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            Crie campanhas estratégicas completas (Instagram Stories/Feed, Banners do Site e Mensagens de WhatsApp) com visualizador ao vivo e agendamento automático.
+            Crie campanhas estratégicas com visualizador interativo em tempo real. Clique em qualquer texto, foto ou cupom para editar na hora!
           </p>
         </div>
 
@@ -325,14 +346,14 @@ export function CampaignCalendar({
       <div className="grid gap-8 lg:grid-cols-12 items-start">
         
         {/* ============================================================ */}
-        {/* VISUALIZADOR PRÓPRIO DA CAMPANHA (Live Multi-Channel Viewer) */}
+        {/* VISUALIZADOR PRÓPRIO DA CAMPANHA (Live Click-to-Edit Mockup) */}
         {/* ============================================================ */}
         <div className="lg:col-span-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 text-primary" />
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                Visualizador Próprio da Campanha
+                Visualizador Próprio Interativo
               </span>
             </div>
 
@@ -379,60 +400,130 @@ export function CampaignCalendar({
             </div>
           </div>
 
-          {/* Active Campaign Header Details */}
+          {/* Active Campaign Header Details with Click-to-Edit Badges */}
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-2">
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="inline-block rounded-full bg-primary/20 text-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-1">
-                  {campanhaAtiva.gatilhoMental || "Estratégia de Marketing"}
-                </span>
-                <h4 className="text-base font-bold text-foreground">{campanhaAtiva.titulo}</h4>
-                <p className="text-xs text-muted-foreground mt-0.5">{campanhaAtiva.descricao}</p>
+              <div className="flex-1">
+                {/* Gatilho Mental Badge */}
+                <button
+                  type="button"
+                  onClick={() => setModalEdicaoRapida({ tipo: "copy", aberto: true })}
+                  className="group inline-flex items-center gap-1 rounded-full bg-primary/20 text-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-1 hover:bg-primary/30 transition-colors"
+                  title="Clique para editar estratégia"
+                >
+                  <span>{campanhaAtiva.gatilhoMental || "Estratégia de Marketing"}</span>
+                  <Edit3 className="h-2.5 w-2.5 opacity-70 group-hover:opacity-100" />
+                </button>
+
+                {/* Clickable Title */}
+                <h4
+                  onClick={() => setModalEdicaoRapida({ tipo: "titulo", aberto: true })}
+                  className="text-base font-bold text-foreground hover:text-primary cursor-pointer flex items-center gap-1.5 transition-colors group"
+                  title="Clique para editar o título"
+                >
+                  <span>{campanhaAtiva.titulo}</span>
+                  <Edit3 className="h-3 w-3 opacity-40 group-hover:opacity-100 text-primary shrink-0" />
+                </h4>
+
+                <p
+                  onClick={() => setModalEdicaoRapida({ tipo: "copy", aberto: true })}
+                  className="text-xs text-muted-foreground mt-0.5 hover:text-foreground cursor-pointer transition-colors"
+                  title="Clique para editar a descrição"
+                >
+                  {campanhaAtiva.descricao}
+                </p>
               </div>
 
-              {campanhaAtiva.desconto && (
-                <div className="text-right shrink-0">
-                  <span className="inline-block rounded-full bg-rose-600 text-white px-2.5 py-1 text-xs font-black shadow-sm">
-                    -{campanhaAtiva.desconto}% OFF
+              {/* Clickable Discount & Cupom */}
+              <div
+                onClick={() => setModalEdicaoRapida({ tipo: "desconto", aberto: true })}
+                className="text-right shrink-0 cursor-pointer p-1 rounded-lg hover:bg-rose-500/10 transition-colors group"
+                title="Clique para alterar desconto ou cupom"
+              >
+                {campanhaAtiva.desconto ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-600 text-white px-2.5 py-1 text-xs font-black shadow-sm group-hover:scale-105 transition-transform">
+                    <span>-{campanhaAtiva.desconto}% OFF</span>
+                    <Edit3 className="h-3 w-3" />
                   </span>
-                  {campanhaAtiva.cupom && (
-                    <span className="block text-[10px] font-mono font-bold text-muted-foreground mt-1">
-                      CUPOM: {campanhaAtiva.cupom}
-                    </span>
-                  )}
-                </div>
-              )}
+                ) : (
+                  <span className="text-[11px] font-bold text-primary underline">+ Adicionar Cupom</span>
+                )}
+                {campanhaAtiva.cupom && (
+                  <span className="block text-[10px] font-mono font-bold text-muted-foreground mt-1">
+                    CUPOM: {campanhaAtiva.cupom}
+                  </span>
+                )}
+              </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-primary/10">
-              <span className="flex items-center gap-1 font-semibold text-foreground">
-                <Clock className="h-3.5 w-3.5 text-primary" />
-                Agendado para: {campanhaAtiva.dataAgendada} às {campanhaAtiva.horario}
-              </span>
-
+            {/* Bottom bar of active campaign card */}
+            <div className="flex flex-wrap items-center justify-between text-xs text-muted-foreground pt-2 border-t border-primary/10 gap-2">
               <button
                 type="button"
-                onClick={() => onSelectCampaignForPost(campanhaAtiva)}
-                className="flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-primary-foreground shadow hover:opacity-90 transition-opacity"
+                onClick={() => setModalEdicaoRapida({ tipo: "horario", aberto: true })}
+                className="flex items-center gap-1 font-semibold text-foreground hover:text-primary transition-colors cursor-pointer"
+                title="Clique para alterar data e horário de disparo"
               >
-                <Zap className="h-3 w-3" />
-                <span>Publicar Agora no Criador</span>
+                <Clock className="h-3.5 w-3.5 text-primary" />
+                <span>{campanhaAtiva.dataAgendada} às {campanhaAtiva.horario}</span>
+                <Edit3 className="h-2.5 w-2.5 opacity-60 ml-0.5" />
               </button>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalEdicaoRapida({ tipo: "imagem", aberto: true })}
+                  className="flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-secondary transition-colors"
+                  title="Trocar imagem da campanha"
+                >
+                  <ImageIcon className="h-3 w-3 text-primary" />
+                  <span>Trocar Foto</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectCampaignForPost(campanhaAtiva)}
+                  className="flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[11px] font-bold text-primary-foreground shadow hover:opacity-90 transition-opacity"
+                >
+                  <Zap className="h-3 w-3" />
+                  <span>Publicar no Criador</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* 1. MOCKUP DO INSTAGRAM STORY / REELS */}
+          <div className="text-[11px] text-muted-foreground bg-secondary/50 rounded-lg p-2 flex items-center justify-between">
+            <span className="flex items-center gap-1 font-medium">
+              💡 <strong>Dica Interativa:</strong> Clique em qualquer texto, foto ou desconto abaixo para editar na hora!
+            </span>
+          </div>
+
+          {/* ============================================================ */}
+          {/* 1. MOCKUP DO INSTAGRAM STORY / REELS (CLICKABLE) */}
+          {/* ============================================================ */}
           {visualizadorCanal === "story" && (
-            <div className="relative mx-auto w-full max-w-[320px] rounded-[38px] border-[6px] border-neutral-900 bg-neutral-950 p-2 shadow-2xl overflow-hidden aspect-[9/16] flex flex-col justify-between text-white">
-              {/* Smartphone Notch & Status */}
+            <div className="relative mx-auto w-full max-w-[320px] rounded-[38px] border-[6px] border-neutral-900 bg-neutral-950 p-2 shadow-2xl overflow-hidden aspect-[9/16] flex flex-col justify-between text-white group">
+              {/* Smartphone Notch */}
               <div className="absolute top-2 left-1/2 -translate-x-1/2 h-4 w-28 bg-neutral-900 rounded-full z-20" />
               
-              {/* Background Media */}
+              {/* Clickable Background Media */}
               <img
                 src={campanhaAtiva.imagem}
                 alt={campanhaAtiva.titulo}
-                className="absolute inset-0 h-full w-full object-cover brightness-[0.75]"
+                onClick={() => setModalEdicaoRapida({ tipo: "imagem", aberto: true })}
+                className="absolute inset-0 h-full w-full object-cover brightness-[0.75] cursor-pointer group-hover:brightness-[0.85] transition-all"
+                title="Clique na foto para trocar a imagem"
               />
+
+              {/* Trocar Foto Floating Badge on Hover */}
+              <button
+                type="button"
+                onClick={() => setModalEdicaoRapida({ tipo: "imagem", aberto: true })}
+                className="absolute top-16 right-4 z-20 rounded-full bg-black/70 backdrop-blur-md px-2.5 py-1 text-[10px] font-bold text-white flex items-center gap-1 hover:bg-primary transition-colors"
+              >
+                <ImageIcon className="h-3 w-3" />
+                <span>Trocar Foto</span>
+              </button>
 
               {/* Story Top Progress Bar & Profile */}
               <div className="relative z-10 pt-4 px-2 space-y-2">
@@ -451,25 +542,39 @@ export function CampaignCalendar({
                 </div>
               </div>
 
-              {/* Story Interactive Stickers & Overlay */}
+              {/* Story Interactive Clickable Stickers & Overlay */}
               <div className="relative z-10 p-4 space-y-3">
-                {/* Floating Discount Sticker */}
+                {/* Floating Discount Sticker (Clickable) */}
                 {campanhaAtiva.desconto && (
-                  <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 text-neutral-950 px-3 py-1.5 text-xs font-black shadow-lg animate-bounce">
+                  <div
+                    onClick={() => setModalEdicaoRapida({ tipo: "desconto", aberto: true })}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 text-neutral-950 px-3 py-1.5 text-xs font-black shadow-lg animate-bounce cursor-pointer hover:bg-amber-400 transition-colors"
+                    title="Clique para editar desconto ou cupom"
+                  >
                     <Flame className="h-4 w-4 text-rose-700" />
                     <span>{campanhaAtiva.desconto}% OFF · CUPOM: {campanhaAtiva.cupom}</span>
+                    <Edit3 className="h-3 w-3 ml-1 opacity-70" />
                   </div>
                 )}
 
-                {/* Campaign Headline */}
-                <div className="rounded-xl bg-black/60 backdrop-blur-md p-3.5 border border-white/20 shadow-xl space-y-1.5">
-                  <h5 className="font-bold text-sm text-amber-300 drop-shadow">{campanhaAtiva.titulo}</h5>
+                {/* Campaign Headline (Clickable) */}
+                <div
+                  onClick={() => setModalEdicaoRapida({ tipo: "copy", aberto: true })}
+                  className="rounded-xl bg-black/70 backdrop-blur-md p-3.5 border border-white/20 shadow-xl space-y-1.5 cursor-pointer hover:border-primary transition-all group/box"
+                  title="Clique para editar o texto da campanha no Story"
+                >
+                  <div className="flex items-center justify-between">
+                    <h5 className="font-bold text-sm text-amber-300 drop-shadow flex items-center gap-1">
+                      <span>{campanhaAtiva.titulo}</span>
+                      <Edit3 className="h-3 w-3 opacity-60 group-hover/box:opacity-100" />
+                    </h5>
+                  </div>
                   <p className="text-[11px] text-white/95 leading-snug line-clamp-3">
                     {campanhaAtiva.copyInstagram}
                   </p>
                 </div>
 
-                {/* Direct Message / Send reply mockup */}
+                {/* Direct Message mockup */}
                 <div className="flex items-center gap-2 rounded-full border border-white/40 bg-white/20 backdrop-blur-sm px-4 py-2 text-xs text-white/90">
                   <span className="flex-1 text-[11px]">Enviar mensagem ou pedir no balcão...</span>
                   <Send className="h-3.5 w-3.5" />
@@ -478,10 +583,11 @@ export function CampaignCalendar({
             </div>
           )}
 
-          {/* 2. MOCKUP DO BANNER DO SITE */}
+          {/* ============================================================ */}
+          {/* 2. MOCKUP DO BANNER DO SITE (CLICKABLE) */}
+          {/* ============================================================ */}
           {visualizadorCanal === "site" && (
             <div className="rounded-2xl border border-border bg-card shadow-lg overflow-hidden space-y-4">
-              {/* Site Header bar mockup */}
               <div className="bg-primary/10 border-b border-primary/20 px-4 py-2.5 flex items-center justify-between text-xs font-bold text-primary">
                 <span className="flex items-center gap-1.5">
                   <Flame className="h-4 w-4 text-rose-600 animate-pulse" />
@@ -494,25 +600,56 @@ export function CampaignCalendar({
 
               <div className="p-5 space-y-4">
                 <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <img
-                    src={campanhaAtiva.imagem}
-                    alt={campanhaAtiva.titulo}
-                    className="h-28 w-28 sm:h-32 sm:w-32 rounded-xl object-cover border border-border shadow shrink-0"
-                  />
-                  <div className="space-y-2 text-center sm:text-left min-w-0">
+                  {/* Clickable Image */}
+                  <div
+                    onClick={() => setModalEdicaoRapida({ tipo: "imagem", aberto: true })}
+                    className="relative cursor-pointer group shrink-0"
+                    title="Clique para trocar a imagem do banner"
+                  >
+                    <img
+                      src={campanhaAtiva.imagem}
+                      alt={campanhaAtiva.titulo}
+                      className="h-28 w-28 sm:h-32 sm:w-32 rounded-xl object-cover border border-border shadow group-hover:opacity-80 transition-opacity"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 rounded-xl transition-opacity text-white text-xs font-bold">
+                      Trocar Foto
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 text-center sm:text-left min-w-0 flex-1">
                     <span className="inline-block text-[11px] font-bold text-primary uppercase tracking-wider">
                       Oferta Exclusiva da Panificadora
                     </span>
-                    <h5 className="text-base font-bold text-foreground">{campanhaAtiva.titulo}</h5>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
+
+                    {/* Clickable Title */}
+                    <h5
+                      onClick={() => setModalEdicaoRapida({ tipo: "titulo", aberto: true })}
+                      className="text-base font-bold text-foreground hover:text-primary cursor-pointer transition-colors flex items-center gap-1.5 justify-center sm:justify-start"
+                      title="Clique para editar o título"
+                    >
+                      <span>{campanhaAtiva.titulo}</span>
+                      <Edit3 className="h-3.5 w-3.5 text-muted-foreground" />
+                    </h5>
+
+                    {/* Clickable Banner Text */}
+                    <p
+                      onClick={() => setModalEdicaoRapida({ tipo: "copy", aberto: true })}
+                      className="text-xs text-muted-foreground leading-relaxed hover:text-foreground cursor-pointer transition-colors"
+                      title="Clique para editar o texto do banner"
+                    >
                       {campanhaAtiva.copySiteBanner}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2 pt-1 justify-center sm:justify-start">
                       {campanhaAtiva.cupom && (
-                        <div className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-mono font-bold text-primary">
+                        <div
+                          onClick={() => setModalEdicaoRapida({ tipo: "desconto", aberto: true })}
+                          className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-mono font-bold text-primary cursor-pointer hover:bg-primary/20 transition-colors"
+                          title="Clique para editar o cupom"
+                        >
                           <Tag className="h-3.5 w-3.5" />
                           <span>{campanhaAtiva.cupom}</span>
+                          <Edit3 className="h-2.5 w-2.5 opacity-60" />
                         </div>
                       )}
                       <button
@@ -528,7 +665,9 @@ export function CampaignCalendar({
             </div>
           )}
 
-          {/* 3. MOCKUP DE WHATSAPP / MENSAGEM VIP */}
+          {/* ============================================================ */}
+          {/* 3. MOCKUP DE WHATSAPP / MENSAGEM VIP (CLICKABLE) */}
+          {/* ============================================================ */}
           {visualizadorCanal === "whatsapp" && (
             <div className="rounded-2xl border border-emerald-600/30 bg-[#0b141a] text-white p-4 shadow-xl space-y-3 font-sans">
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
@@ -551,19 +690,32 @@ export function CampaignCalendar({
                 </button>
               </div>
 
-              {/* WhatsApp Balloon Message */}
-              <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#005c4b] p-3 text-xs text-white space-y-2 shadow-md">
-                <img
-                  src={campanhaAtiva.imagem}
-                  alt={campanhaAtiva.titulo}
-                  className="h-36 w-full rounded-lg object-cover"
-                />
+              {/* Clickable WhatsApp Balloon Message */}
+              <div
+                onClick={() => setModalEdicaoRapida({ tipo: "copy", aberto: true })}
+                className="max-w-[88%] rounded-2xl rounded-tl-none bg-[#005c4b] p-3 text-xs text-white space-y-2 shadow-md cursor-pointer hover:bg-[#006e5a] transition-colors group/wpp"
+                title="Clique no balão para editar a mensagem do WhatsApp"
+              >
+                <div className="relative">
+                  <img
+                    src={campanhaAtiva.imagem}
+                    alt={campanhaAtiva.titulo}
+                    className="h-36 w-full rounded-lg object-cover"
+                  />
+                  <div className="absolute top-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[9px] text-white flex items-center gap-1">
+                    <Edit3 className="h-2.5 w-2.5" />
+                    <span>Editar</span>
+                  </div>
+                </div>
+
                 <p className="whitespace-pre-line leading-relaxed text-[12px]">
                   {campanhaAtiva.copyWhatsapp}
                 </p>
-                <span className="block text-[9px] text-white/70 text-right">
-                  {campanhaAtiva.horario} · Enviado via IA
-                </span>
+
+                <div className="flex items-center justify-between text-[9px] text-white/70 pt-1 border-t border-white/10">
+                  <span className="text-emerald-200">Clique para editar texto</span>
+                  <span>{campanhaAtiva.horario} · Enviado via IA</span>
+                </div>
               </div>
             </div>
           )}
@@ -729,6 +881,171 @@ export function CampaignCalendar({
       </div>
 
       {/* ============================================================ */}
+      {/* MODAL DE EDIÇÃO RÁPIDA INLINE (CLICK-TO-EDIT) */}
+      {/* ============================================================ */}
+      {modalEdicaoRapida.aberto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-2">
+              <h4 className="text-sm font-bold text-primary flex items-center gap-1.5">
+                <Edit3 className="h-4 w-4" />
+                <span>
+                  {modalEdicaoRapida.tipo === "titulo" && "Editar Título da Campanha"}
+                  {modalEdicaoRapida.tipo === "copy" && "Editar Textos da Campanha (IA)"}
+                  {modalEdicaoRapida.tipo === "desconto" && "Editar Desconto & Cupom"}
+                  {modalEdicaoRapida.tipo === "imagem" && "Escolher Imagem de Destaque"}
+                  {modalEdicaoRapida.tipo === "horario" && "Alterar Data e Horário de Disparo"}
+                </span>
+              </h4>
+              <button
+                type="button"
+                onClick={() => setModalEdicaoRapida({ ...modalEdicaoRapida, aberto: false })}
+                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* 1. TÍTULO */}
+            {modalEdicaoRapida.tipo === "titulo" && (
+              <div className="space-y-3">
+                <label className="block text-xs font-bold">Título da Campanha:</label>
+                <input
+                  value={campanhaAtiva.titulo}
+                  onChange={(e) => atualizarCampanhaAtiva({ titulo: e.target.value })}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-primary/40 focus:outline-none"
+                />
+              </div>
+            )}
+
+            {/* 2. COPY MULTICANAL */}
+            {modalEdicaoRapida.tipo === "copy" && (
+              <div className="space-y-3 text-xs">
+                <div>
+                  <label className="block font-bold mb-1">Texto para o Story / Instagram:</label>
+                  <textarea
+                    value={campanhaAtiva.copyInstagram}
+                    onChange={(e) => atualizarCampanhaAtiva({ copyInstagram: e.target.value })}
+                    rows={3}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">Texto do Banner do Site:</label>
+                  <input
+                    value={campanhaAtiva.copySiteBanner}
+                    onChange={(e) => atualizarCampanhaAtiva({ copySiteBanner: e.target.value })}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">Mensagem de WhatsApp VIP:</label>
+                  <textarea
+                    value={campanhaAtiva.copyWhatsapp}
+                    onChange={(e) => atualizarCampanhaAtiva({ copyWhatsapp: e.target.value })}
+                    rows={3}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 3. DESCONTO & CUPOM */}
+            {modalEdicaoRapida.tipo === "desconto" && (
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-bold mb-1">Desconto (%)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={90}
+                    value={campanhaAtiva.desconto || ""}
+                    placeholder="Ex: 15"
+                    onChange={(e) =>
+                      atualizarCampanhaAtiva({ desconto: e.target.value ? Number(e.target.value) : undefined })
+                    }
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">Código do Cupom</label>
+                  <input
+                    value={campanhaAtiva.cupom || ""}
+                    placeholder="Ex: PROMO15"
+                    onChange={(e) => atualizarCampanhaAtiva({ cupom: e.target.value.toUpperCase() })}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono uppercase"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* 4. IMAGEM */}
+            {modalEdicaoRapida.tipo === "imagem" && (
+              <div className="space-y-2">
+                <span className="block text-xs font-bold">Selecione uma imagem da padaria:</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {IMAGENS_DISPONIVEIS.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => {
+                        atualizarCampanhaAtiva({ imagem: item.img });
+                        setModalEdicaoRapida({ ...modalEdicaoRapida, aberto: false });
+                      }}
+                      className={`relative rounded-xl border p-1.5 text-left transition-all ${
+                        campanhaAtiva.imagem === item.img
+                          ? "border-primary bg-primary/10 ring-2 ring-primary/40"
+                          : "border-border hover:border-primary/40 bg-background"
+                      }`}
+                    >
+                      <img src={item.img} alt={item.label} className="h-16 w-full object-cover rounded-lg" />
+                      <span className="block text-[11px] font-bold text-center mt-1 truncate">
+                        {item.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 5. HORÁRIO E DATA */}
+            {modalEdicaoRapida.tipo === "horario" && (
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-bold mb-1">Data de Disparo</label>
+                  <input
+                    type="date"
+                    value={campanhaAtiva.dataAgendada}
+                    onChange={(e) => atualizarCampanhaAtiva({ dataAgendada: e.target.value })}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold mb-1">Horário</label>
+                  <input
+                    type="time"
+                    value={campanhaAtiva.horario}
+                    onChange={(e) => atualizarCampanhaAtiva({ horario: e.target.value })}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-semibold"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-end pt-2 border-t border-border">
+              <button
+                type="button"
+                onClick={() => setModalEdicaoRapida({ ...modalEdicaoRapida, aberto: false })}
+                className="rounded-full bg-primary px-5 py-1.5 text-xs font-bold text-primary-foreground shadow"
+              >
+                Concluir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================ */}
       {/* MODAL: CRIAR NOVA CAMPANHA FUTURA COM IA */}
       {/* ============================================================ */}
       {modalNovo && (
@@ -780,12 +1097,7 @@ export function CampaignCalendar({
               <div>
                 <label className="block font-bold mb-1">Escolher Foto de Destaque da Campanha</label>
                 <div className="grid grid-cols-4 gap-2">
-                  {[
-                    { label: "Pães", img: paes },
-                    { label: "Bolo", img: bolo },
-                    { label: "Doces", img: brigadeiro },
-                    { label: "Café", img: heroPadaria },
-                  ].map((item) => (
+                  {IMAGENS_DISPONIVEIS.map((item) => (
                     <button
                       key={item.label}
                       type="button"
@@ -797,7 +1109,7 @@ export function CampaignCalendar({
                       }`}
                     >
                       <img src={item.img} alt={item.label} className="h-14 w-full object-cover rounded-lg" />
-                      <span className="block text-[10px] font-bold text-center mt-1">{item.label}</span>
+                      <span className="block text-[10px] font-bold text-center mt-1 truncate">{item.label}</span>
                     </button>
                   ))}
                 </div>
