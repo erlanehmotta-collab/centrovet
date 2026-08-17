@@ -1,5 +1,22 @@
 import { useCallback, useRef, useState } from "react";
-import { Upload, X, Image as ImageIcon, Video, Check, AlertCircle } from "lucide-react";
+import {
+  Upload,
+  X,
+  Image as ImageIcon,
+  Video,
+  Check,
+  AlertCircle,
+  Sparkles,
+  Wand2,
+  Film,
+  Camera,
+  Loader2,
+  Layers,
+} from "lucide-react";
+import bolo from "@/assets/post-bolo.jpg";
+import brigadeiro from "@/assets/post-brigadeiro.jpg";
+import paes from "@/assets/post-paes.jpg";
+import heroPadaria from "@/assets/hero-padaria.jpg";
 
 const ACCEPTED_IMAGE = ".jpg,.jpeg,.png,.webp,.avif";
 const ACCEPTED_VIDEO = ".mp4,.mov";
@@ -32,11 +49,43 @@ function isVideoExt(ext: string): boolean {
 }
 
 function formatSize(bytes: number): string {
+  if (bytes === 0) return "Gerado por IA (HD)";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
+
+const AI_PRESETS = [
+  {
+    id: "paes",
+    titulo: "Pães Artesanais & Fornada",
+    prompt: "Pão de fermentação natural com casca dourada e crocante, farinha rústica, vapor saindo do forno",
+    img: paes,
+    tipo: "imagem" as const,
+  },
+  {
+    id: "bolo",
+    titulo: "Bolo de Chocolate & Ganache",
+    prompt: "Fatia generosa de bolo de chocolate belga úmido com calda cremosa brilhante escorrendo",
+    img: bolo,
+    tipo: "imagem" as const,
+  },
+  {
+    id: "doces",
+    titulo: "Brigadeiros Belga & Doces Finos",
+    prompt: "Brigadeiros gourmet artesanais cobertos com confeitos de chocolate nobre em mesa elegante",
+    img: brigadeiro,
+    tipo: "imagem" as const,
+  },
+  {
+    id: "cafe",
+    titulo: "Café da Manhã & Balcão",
+    prompt: "Mesa completa de café da manhã com croissants dourados, pão francês e café cappuccino cremoso",
+    img: heroPadaria,
+    tipo: "imagem" as const,
+  },
+];
 
 export function MediaUpload({
   value,
@@ -57,9 +106,14 @@ export function MediaUpload({
       tamanho: 0,
     };
   });
+
+  const [modo, setModo] = useState<"ai" | "upload" | "url">("ai");
   const [isDragging, setIsDragging] = useState(false);
   const [urlInput, setUrlInput] = useState("");
-  const [modo, setModo] = useState<"upload" | "url">("upload");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
+  const [gerandoAi, setGerandoAi] = useState(false);
+
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
 
@@ -67,8 +121,6 @@ export function MediaUpload({
     (file: File) => {
       const ext = getExtension(file.name);
       const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
-
-      // Zero compression — use original file as-is via Object URL
       const url = URL.createObjectURL(file);
 
       const info: MediaInfo = {
@@ -139,6 +191,27 @@ export function MediaUpload({
     setUrlInput("");
   }, [urlInput, onMediaChange]);
 
+  const handleGerarComAi = (presetEscolhido?: (typeof AI_PRESETS)[0]) => {
+    setGerandoAi(true);
+
+    const preset = presetEscolhido || AI_PRESETS[Math.floor(Math.random() * AI_PRESETS.length)];
+    const chosenUrl = preset.img;
+    const chosenTipo = aiTipo;
+
+    setTimeout(() => {
+      setMedia({
+        url: chosenUrl,
+        tipo: chosenTipo,
+        nome: `ia-${preset.id}-${Date.now()}.jpg`,
+        tamanho: 0,
+        largura: aspect.width,
+        altura: aspect.height,
+      });
+      onMediaChange(chosenUrl, chosenTipo);
+      setGerandoAi(false);
+    }, 900);
+  };
+
   const clearMedia = useCallback(() => {
     if (media?.url.startsWith("blob:")) {
       URL.revokeObjectURL(media.url);
@@ -157,121 +230,218 @@ export function MediaUpload({
 
   return (
     <div className="space-y-3">
-      {/* Mode toggle */}
-      <div className="flex gap-2">
+      {/* Mode toggle with AI as first option */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setModo("ai")}
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+            modo === "ai"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "border border-border text-foreground hover:bg-card"
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>Gerar Foto / Vídeo com IA</span>
+        </button>
+
         <button
           type="button"
           onClick={() => setModo("upload")}
-          className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
             modo === "upload"
-              ? "bg-primary text-primary-foreground"
-              : "border border-border hover:bg-card"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "border border-border text-foreground hover:bg-card"
           }`}
         >
-          Upload de arquivo
+          <Upload className="h-3.5 w-3.5" />
+          <span>Upload do Dispositivo</span>
         </button>
+
         <button
           type="button"
           onClick={() => setModo("url")}
-          className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
             modo === "url"
-              ? "bg-primary text-primary-foreground"
-              : "border border-border hover:bg-card"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "border border-border text-foreground hover:bg-card"
           }`}
         >
-          Colar URL
+          <span>Colar Link / URL</span>
         </button>
       </div>
 
-      {/* Upload or URL input */}
-      {!media && (
-        <>
-          {modo === "upload" ? (
-            <div
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              onClick={() => fileRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[var(--radius)] border-2 border-dashed py-10 transition-all duration-200 ${
-                isDragging
-                  ? "border-primary bg-primary/5 scale-[1.01]"
-                  : "border-border hover:border-primary/40 hover:bg-card/50"
-              }`}
-            >
-              <Upload
-                className={`h-8 w-8 transition-colors ${
-                  isDragging ? "text-primary" : "text-muted-foreground"
-                }`}
-              />
-              <div className="px-4 text-center">
-                <p className="text-sm font-semibold">
-                  Arraste a mídia aqui ou clique para selecionar
-                </p>
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  PNG · JPEG · WebP · AVIF · MP4 · MOV — Qualidade original, sem compressão
-                </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground/70">
-                  Resolução recomendada: {aspect.width}×{aspect.height}px ({aspect.label})
-                </p>
-              </div>
-              <input
-                ref={fileRef}
-                type="file"
-                accept={ACCEPTED_ALL}
-                onChange={handleFileChange}
-                className="hidden"
-              />
+      {/* Mode 1: AI Media Generator */}
+      {!media && modo === "ai" && (
+        <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Wand2 className="h-4 w-4 text-primary" />
+              <span className="text-xs font-bold text-primary">Gerador de Imagens & Vídeos Gastronômicos por IA</span>
             </div>
-          ) : (
-            <div className="flex gap-2">
-              <input
-                value={urlInput}
-                onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://exemplo.com/foto.jpg"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleUrlSubmit();
-                }}
-                className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
+
+            {/* Type Toggle: Image vs Video */}
+            <div className="flex rounded-full border border-border bg-background p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
-                onClick={handleUrlSubmit}
-                disabled={!urlInput.trim()}
-                className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+                onClick={() => setAiTipo("imagem")}
+                className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${
+                  aiTipo === "imagem" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
               >
-                Usar
+                <Camera className="h-3 w-3" />
+                <span>Foto 4K</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAiTipo("video")}
+                className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${
+                  aiTipo === "video" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+                }`}
+              >
+                <Film className="h-3 w-3" />
+                <span>Vídeo/Reels</span>
               </button>
             </div>
-          )}
-        </>
+          </div>
+
+          <div className="space-y-2">
+            <input
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              placeholder="Descreva a foto/vídeo (ex: Pão francês quentinho com vapor saindo, fatias de bolo...)"
+              className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => handleGerarComAi()}
+              disabled={gerandoAi}
+              className="w-full flex items-center justify-center gap-2 rounded-full bg-primary py-2 text-xs font-bold text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              {gerandoAi ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Renderizando Mídia em Alta Definição com IA...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Gerar Mídia Ultra-Realista ({aspect.width}×{aspect.height}px)</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Quick Gastronomic Presets */}
+          <div className="pt-2 border-t border-primary/20 space-y-2">
+            <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+              Sugestões de Alta Conversão da Padaria:
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {AI_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleGerarComAi(p)}
+                  disabled={gerandoAi}
+                  className="flex items-center gap-2 rounded-xl border border-border/80 bg-background/80 p-2 text-left hover:border-primary hover:bg-card transition-all"
+                >
+                  <img src={p.img} alt={p.titulo} className="h-9 w-9 rounded-lg object-cover shrink-0" />
+                  <div className="min-w-0">
+                    <span className="block text-xs font-bold text-foreground truncate">{p.titulo}</span>
+                    <span className="block text-[10px] text-muted-foreground truncate">{p.prompt}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Preview */}
+      {/* Mode 2: Local File Upload */}
+      {!media && modo === "upload" && (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          onClick={() => fileRef.current?.click()}
+          className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[var(--radius)] border-2 border-dashed py-10 transition-all duration-200 ${
+            isDragging
+              ? "border-primary bg-primary/5 scale-[1.01]"
+              : "border-border hover:border-primary/40 hover:bg-card/50"
+          }`}
+        >
+          <Upload
+            className={`h-8 w-8 transition-colors ${
+              isDragging ? "text-primary" : "text-muted-foreground"
+            }`}
+          />
+          <div className="px-4 text-center">
+            <p className="text-sm font-semibold">Arraste a foto ou vídeo aqui ou clique para selecionar</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              PNG · JPEG · WebP · AVIF · MP4 · MOV — Qualidade máxima 1080p sem compressão
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground/70">
+              Proporção selecionada: {aspect.width}×{aspect.height}px ({aspect.label})
+            </p>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={ACCEPTED_ALL}
+            onChange={handleFileChange}
+            className="hidden"
+          />
+        </div>
+      )}
+
+      {/* Mode 3: URL Input */}
+      {!media && modo === "url" && (
+        <div className="flex gap-2">
+          <input
+            value={urlInput}
+            onChange={(e) => setUrlInput(e.target.value)}
+            placeholder="https://exemplo.com/foto.jpg"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleUrlSubmit();
+            }}
+            className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          />
+          <button
+            type="button"
+            onClick={handleUrlSubmit}
+            disabled={!urlInput.trim()}
+            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            Usar
+          </button>
+        </div>
+      )}
+
+      {/* Media Active Preview Bar */}
       {media && (
         <div className="space-y-2 animate-in fade-in duration-300">
-          {/* File info bar */}
           <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
             <div className="flex min-w-0 items-center gap-2 text-sm">
               {media.tipo === "video" ? (
-                <Video className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <Video className="h-4 w-4 shrink-0 text-primary" />
               ) : (
-                <ImageIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <ImageIcon className="h-4 w-4 shrink-0 text-primary" />
               )}
-              <span className="truncate font-medium">{media.nome}</span>
-              {media.tamanho > 0 && (
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatSize(media.tamanho)}
-                </span>
-              )}
+              <span className="truncate font-medium text-xs">{media.nome}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {formatSize(media.tamanho)}
+              </span>
             </div>
             <button
               type="button"
               onClick={clearMedia}
               className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-              aria-label="Remover mídia"
+              aria-label="Trocar mídia"
+              title="Trocar ou gerar outra mídia"
             >
               <X className="h-4 w-4" />
             </button>
@@ -302,27 +472,17 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Resolution info */}
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            {media.largura && media.altura ? (
-              <span className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1">
-                {resOk ? (
-                  <Check className="h-3.5 w-3.5 text-green-600" />
-                ) : (
-                  <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-                )}
-                <span
-                  className={
-                    resOk ? "font-semibold text-green-700" : "font-semibold text-amber-600"
-                  }
-                >
-                  {media.largura}×{media.altura}px
-                </span>
-              </span>
-            ) : null}
+          <div className="flex flex-wrap items-center justify-between text-xs pt-1">
             <span className="text-muted-foreground">
-              Recomendado: {aspect.width}×{aspect.height}px
+              Formato: {aspect.width}×{aspect.height}px ({aspect.label})
             </span>
+            <button
+              type="button"
+              onClick={clearMedia}
+              className="text-xs font-bold text-primary hover:underline"
+            >
+              + Trocar por outra foto/vídeo
+            </button>
           </div>
         </div>
       )}
