@@ -10,13 +10,13 @@ import { CARDAPIO, SITE } from "@/lib/site-config";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pani Cá Doce Sabor — Padaria e confeitaria artesanal" },
+      { title: "Panificadora Doce Sabor — Padaria e confeitaria artesanal" },
       {
         name: "description",
         content:
-          "Cardápio com preços, pães quentinhos, bolos caseiros, salgados e as promoções da semana da Pani Cá Doce Sabor.",
+          "Cardápio com preços, pães quentinhos, bolos caseiros, salgados e as promoções da semana da Panificadora Doce Sabor.",
       },
-      { property: "og:title", content: "Pani Cá Doce Sabor — Padaria e confeitaria artesanal" },
+      { property: "og:title", content: "Panificadora Doce Sabor — Padaria e confeitaria artesanal" },
       {
         property: "og:description",
         content: "Veja o cardápio com preços e as promoções da semana.",

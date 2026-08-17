@@ -22,13 +22,30 @@ const safeText = (max: number) =>
  * Somente imagens: URL https ou asset interno (/...). Bloqueia javascript:,
  * data:, vbscript: e qualquer coisa que nao termine em extensao de imagem.
  */
-const imageUrl = z
+/**
+ * Aceita URLs https de imagem/vídeo, assets internos (/...) e blob: URLs
+ * temporárias geradas pelo upload local. Extensões permitidas: imagem
+ * (jpg, jpeg, png, webp, avif) e vídeo (mp4, mov). Bloqueia javascript:,
+ * data:, vbscript: e qualquer esquema inseguro.
+ */
+const mediaUrl = z
   .string()
   .trim()
   .max(500)
-  .regex(
-    /^(https:\/\/[^\s<>"']+|\/[A-Za-z0-9._/-]+)\.(jpg|jpeg|png|webp|avif)(\?[A-Za-z0-9._=&-]*)?$/i,
-    "Use uma URL https terminando em .jpg, .png, .webp ou .avif",
+  .refine(
+    (val) => {
+      if (!val) return false;
+      // blob: URLs from local file uploads (preview only, no persistence)
+      if (val.startsWith("blob:")) return true;
+      // https URLs or internal assets ending in image/video extension
+      return /^(https:\/\/[^\s<>"']+|\/[A-Za-z0-9._/-]+)\.(jpg|jpeg|png|webp|avif|mp4|mov)(\?[A-Za-z0-9._=&-]*)?$/i.test(
+        val,
+      );
+    },
+    {
+      message:
+        "Use uma URL https terminando em .jpg, .png, .webp, .avif, .mp4, .mov ou faça upload de arquivo",
+    },
   );
 
 export const POST_CATEGORIES = ["Pães", "Doces", "Salgados", "Bebidas", "Promoção"] as const;
@@ -45,7 +62,13 @@ export const postDraftSchema = z.object({
     .regex(/^[A-Z0-9]*$/, "Use apenas letras maiúsculas e números.")
     .optional()
     .or(z.literal("")),
-  imagem: imageUrl,
+  imagem: mediaUrl,
+  /** Formato do post no Instagram (somente metadado, não altera layout). */
+  formatoInstagram: z.enum(["foto", "carrossel", "reels"]).optional(),
+  /** Proporção da mídia: 1:1 (quadrado), 4:5 (vertical), 9:16 (reels). */
+  midiaFormato: z.enum(["1:1", "4:5", "9:16"]).optional(),
+  /** Tipo da mídia principal: imagem estática ou vídeo. */
+  midiaTipo: z.enum(["imagem", "video"]).optional(),
 });
 
 export type PostDraft = z.infer<typeof postDraftSchema>;

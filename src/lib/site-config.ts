@@ -7,7 +7,7 @@
  */
 
 export const SITE = Object.freeze({
-  nome: "Pani Cá Doce Sabor",
+  nome: "Panificadora Doce Sabor",
   tagline: "Padaria & confeitaria artesanal",
   descricao:
     "Pães quentinhos saindo do forno todos os dias, bolos caseiros, salgados e doces feitos com receita de família.",

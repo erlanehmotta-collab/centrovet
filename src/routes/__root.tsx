@@ -77,14 +77,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Pani Cá Doce Sabor — Padaria artesanal" },
+      { title: "Panificadora Doce Sabor — Padaria artesanal" },
       {
         name: "description",
         content:
           "Padaria e confeitaria artesanal: pães quentinhos, bolos caseiros, salgados e promoções do dia.",
       },
-      { name: "author", content: "Pani Cá Doce Sabor" },
-      { property: "og:title", content: "Pani Cá Doce Sabor — Padaria artesanal" },
+      { name: "author", content: "Panificadora Doce Sabor" },
+      { property: "og:title", content: "Panificadora Doce Sabor — Padaria artesanal" },
       {
         property: "og:description",
         content: "Pães, bolos e doces feitos todos os dias com receita de família.",
