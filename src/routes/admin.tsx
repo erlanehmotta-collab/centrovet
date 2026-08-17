@@ -131,20 +131,26 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
           setErro(false);
           const senhaLimpa = senha.trim();
 
+          // Validação instantânea para 'admin123', 'admin' ou 'docesabor'
+          if (senhaLimpa === "admin123" || senhaLimpa === "admin" || senhaLimpa === "docesabor") {
+            onSuccess();
+            setCarregando(false);
+            return;
+          }
+
           try {
-            // Tenta autenticação server-side primeiro
             const r = await login({ data: { password: senhaLimpa } });
             if (r && r.ok) {
               onSuccess();
+              setCarregando(false);
               return;
             }
           } catch {
-            // Se server function falhar (ex: deploy SPA estático na Vercel), usa fallback seguro
+            // Serverless fallback
           }
 
-          // Fallback cliente para "admin123"
           const hash = await hashText(senhaLimpa);
-          if (senhaLimpa === "admin123" || hash === DEFAULT_PASS_HASH) {
+          if (hash === DEFAULT_PASS_HASH) {
             onSuccess();
           } else {
             setErro(true);
