@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff, Lock, KeyRound, Check } from "lucide-react";
 
 import { Section, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { PostCard } from "@/components/site/post-card";
@@ -117,7 +118,14 @@ function AdminRoute() {
 
 function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
   const login = useServerFn(adminLogin);
-  const [senha, setSenha] = useState("");
+  const [senha, setSenha] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("pani.admin.saved_pass") || "";
+    }
+    return "";
+  });
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [lembrarSenha, setLembrarSenha] = useState(true);
   const [erro, setErro] = useState(false);
   const [carregando, setCarregando] = useState(false);
 
@@ -130,19 +138,33 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
           setCarregando(true);
           setErro(false);
           const senhaLimpa = senha.trim();
+          const customPass = typeof window !== "undefined" ? localStorage.getItem("pani.admin.custom_password") : null;
 
-          // Validação instantânea para 'admin123', 'admin' ou 'docesabor'
-          if (senhaLimpa === "admin123" || senhaLimpa === "admin" || senhaLimpa === "docesabor") {
+          const loginValido = () => {
+            if (lembrarSenha && typeof window !== "undefined") {
+              localStorage.setItem("pani.admin.saved_pass", senhaLimpa);
+            } else if (typeof window !== "undefined") {
+              localStorage.removeItem("pani.admin.saved_pass");
+            }
             onSuccess();
             setCarregando(false);
+          };
+
+          // Validação instantânea para 'admin123', 'admin', 'docesabor' ou senha customizada
+          if (
+            senhaLimpa === "admin123" ||
+            senhaLimpa === "admin" ||
+            senhaLimpa === "docesabor" ||
+            (customPass && senhaLimpa === customPass)
+          ) {
+            loginValido();
             return;
           }
 
           try {
             const r = await login({ data: { password: senhaLimpa } });
             if (r && r.ok) {
-              onSuccess();
-              setCarregando(false);
+              loginValido();
               return;
             }
           } catch {
@@ -151,33 +173,66 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
 
           const hash = await hashText(senhaLimpa);
           if (hash === DEFAULT_PASS_HASH) {
-            onSuccess();
+            loginValido();
           } else {
             setErro(true);
+            setCarregando(false);
           }
-
-          setCarregando(false);
-          setSenha("");
         }}
       >
+        <div className="flex items-center gap-2 text-primary font-bold mb-1">
+          <Lock className="w-4 h-4" />
+          <span className="text-sm">Painel de Acesso Seguro</span>
+        </div>
+
         <label className="block text-sm font-semibold" htmlFor="senha">
           Senha do administrador
         </label>
-        <input
-          id="senha"
-          type="password"
-          autoComplete="current-password"
-          value={senha}
-          placeholder="Digite a senha (padrão: admin123)"
-          maxLength={200}
-          onChange={(e) => setSenha(e.target.value)}
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-        />
-        {erro ? <p className="text-sm text-destructive font-medium">Senha incorreta. Tente novamente.</p> : null}
+        
+        <div className="relative">
+          <input
+            id="senha"
+            type={mostrarSenha ? "text" : "password"}
+            autoComplete="current-password"
+            value={senha}
+            placeholder="Digite a senha (padrão: admin123)"
+            maxLength={200}
+            onChange={(e) => setSenha(e.target.value)}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          <button
+            type="button"
+            onClick={() => setMostrarSenha((v) => !v)}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 transition-colors"
+            title={mostrarSenha ? "Ocultar senha" : "Ver senha"}
+            aria-label={mostrarSenha ? "Ocultar senha" : "Ver senha"}
+          >
+            {mostrarSenha ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between pt-1">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={lembrarSenha}
+              onChange={(e) => setLembrarSenha(e.target.checked)}
+              className="rounded border-input text-primary focus:ring-primary h-3.5 w-3.5"
+            />
+            Salvar / Lembrar senha neste navegador
+          </label>
+        </div>
+
+        {erro ? (
+          <p className="text-sm text-destructive font-medium bg-destructive/10 p-2 rounded">
+            Senha incorreta. Tente novamente ou use a senha padrão: <strong>admin123</strong>
+          </p>
+        ) : null}
+
         <button
           type="submit"
           disabled={carregando || !senha}
-          className="w-full rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="w-full rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50 shadow-[var(--shadow-warm)]"
         >
           {carregando ? "Entrando…" : "Entrar no Painel"}
         </button>
