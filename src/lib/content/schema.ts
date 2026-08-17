@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+/**
+ * CAMADA DE CONTEUDO ISOLADA (headless CMS fechado).
+ *
+ * Este arquivo define O UNICO formato de dado que o painel de IA / fluxo de
+ * aprovacao pode gravar. Nao existe campo de HTML, classe CSS, rota, slot de
+ * componente ou estilo. Qualquer tentativa de gravar algo fora deste schema e
+ * rejeitada em runtime pelo store.
+ */
+
+const NO_MARKUP = /^[^<>{}$`\\]*$/;
+
+const safeText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .regex(NO_MARKUP, "Não é permitido usar < > { } $ ` \\ neste campo.");
+
+/**
+ * Somente imagens: URL https ou asset interno (/...). Bloqueia javascript:,
+ * data:, vbscript: e qualquer coisa que nao termine em extensao de imagem.
+ */
+const imageUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .regex(
+    /^(https:\/\/[^\s<>"']+|\/[A-Za-z0-9._/-]+)\.(jpg|jpeg|png|webp|avif)(\?[A-Za-z0-9._=&-]*)?$/i,
+    "Use uma URL https terminando em .jpg, .png, .webp ou .avif",
+  );
+
+export const POST_CATEGORIES = ["Pães", "Doces", "Salgados", "Bebidas", "Promoção"] as const;
+export type PostCategory = (typeof POST_CATEGORIES)[number];
+
+/** Metadados do post — a superficie TOTAL editavel pelo usuario/IA. */
+export const postDraftSchema = z.object({
+  titulo: safeText(60).min(3, "Informe um título."),
+  legenda: safeText(280).min(3, "Informe uma legenda."),
+  categoria: z.enum(POST_CATEGORIES),
+  preco: z.number().min(0).max(9999),
+  desconto: z.number().int().min(0).max(90),
+  cupom: safeText(16)
+    .regex(/^[A-Z0-9]*$/, "Use apenas letras maiúsculas e números.")
+    .optional()
+    .or(z.literal("")),
+  imagem: imageUrl,
+});
+
+export type PostDraft = z.infer<typeof postDraftSchema>;
+
+export const postSchema = postDraftSchema.extend({
+  id: z.string().min(1).max(64),
+  status: z.enum(["rascunho", "publicado"]),
+  atualizadoEm: z.number().int(),
+});
+
+export type Post = z.infer<typeof postSchema>;
+
+export const postsSchema = z.array(postSchema).max(200);
+
+export function precoFinal(post: { preco: number; desconto: number }): number {
+  return Math.round(post.preco * (1 - post.desconto / 100) * 100) / 100;
+}
+
+export function formatBRL(value: number): string {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
