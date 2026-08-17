@@ -13,9 +13,14 @@ import {
   Layers,
   Wand2,
   Copy,
-  MapPin,
+  Search,
+  BookOpen,
+  Filter,
+  Flame,
   Clock,
-  Phone,
+  MessageCircle,
+  Heart,
+  Share2,
 } from "lucide-react";
 import { toast } from "sonner";
 import bolo from "@/assets/post-bolo.jpg";
@@ -23,11 +28,101 @@ import brigadeiro from "@/assets/post-brigadeiro.jpg";
 import paes from "@/assets/post-paes.jpg";
 import heroImg from "@/assets/hero-padaria.jpg";
 
+type PostHistorico = {
+  id: number;
+  img: string;
+  titulo: string;
+  data: string;
+  curtidas: string;
+  comentarios: string;
+  categoria: string;
+  legendaCompleta: string;
+  hashtags: string;
+};
+
+const POSTS_HISTORICO_INICIAIS: PostHistorico[] = [
+  {
+    id: 1,
+    img: paes,
+    titulo: "Pão Rústico de Fermentação Natural",
+    data: "Há 2 dias",
+    curtidas: "184",
+    comentarios: "19",
+    categoria: "Padaria",
+    legendaCompleta:
+      "O segredo do nosso pão rústico está no tempo: 24 horas de fermentação natural com farinha selecionada. Casca ultra crocante e um miolo leve que desmancha na boca. Já passou para buscar o seu hoje?",
+    hashtags: "#panificadocesabor #paorustico #fermentacaonatural #padariaartesanal #paoquentinho",
+  },
+  {
+    id: 2,
+    img: bolo,
+    titulo: "Bolo de Chocolate com Ganache Belga",
+    data: "Há 4 dias",
+    curtidas: "312",
+    comentarios: "42",
+    categoria: "Confeitaria",
+    legendaCompleta:
+      "Aquele clássico que cura qualquer dia difícil: massa úmida de cacau nobre com generosa cobertura de ganache artesanal brilhante. Disponível em fatias no balcão ou sob encomenda inteiro!",
+    hashtags: "#panificadocesabor #bolodechocolate #confeitariacaseira #ganachebelga #docesartesanais",
+  },
+  {
+    id: 3,
+    img: brigadeiro,
+    titulo: "Brigadeiros Gourmet com Chocolate Nobre",
+    data: "Há 6 dias",
+    curtidas: "245",
+    comentarios: "28",
+    categoria: "Doces",
+    legendaCompleta:
+      "Enrolados à mão um por um todos os dias pela manhã. Feitos com chocolate puro e textura aveludada. Uma caixinha dessas transforma qualquer tarde comum em um momento especial.",
+    hashtags: "#panificadocesabor #brigadeirogourmet #chocolatenobre #docesfinos #confeitaria",
+  },
+  {
+    id: 4,
+    img: heroImg,
+    titulo: "Café da Manhã & Balcão Acolhedor",
+    data: "Há 1 semana",
+    curtidas: "198",
+    comentarios: "15",
+    categoria: "Cafeteria",
+    legendaCompleta:
+      "Começar o dia na Panificadora Doce Sabor é sentir aquele cheirinho de café passado na hora misturado com pão na chapa com requeijão tostado. Puxe uma cadeira e venha saborear!",
+    hashtags: "#panificadocesabor #cafedamanha #paonachapa #cafeespecial #centro",
+  },
+  {
+    id: 5,
+    img: paes,
+    titulo: "Fornada Quentinha das 16h",
+    data: "Há 9 dias",
+    curtidas: "276",
+    comentarios: "34",
+    categoria: "Padaria",
+    legendaCompleta:
+      "Sino da padaria tocou: tem fornada nova saindo agora! Aquele pão francês que estala na mão e derrete a manteiga no primeiro corte. Te esperamos para o lanche da tarde.",
+    hashtags: "#panificadocesabor #fornadadas16 #paofrances #cafedatarde #crocante",
+  },
+  {
+    id: 6,
+    img: bolo,
+    titulo: "Bolo Caseiro de Cenoura com Cobertura",
+    data: "Há 11 dias",
+    curtidas: "420",
+    comentarios: "53",
+    categoria: "Confeitaria",
+    legendaCompleta:
+      "Receita de vó que nunca erra: cenoura de verdade na massa fofinha e aquela calda crocante de chocolate que quebra a cada mordida. O queridinho da nossa vitrine!",
+    hashtags: "#panificadocesabor #bolodecenoura #caldadechocolate #receitadevo #lanchedatarde",
+  },
+];
+
 export function ConfigPanel() {
   const [sincronizando, setSincronizando] = useState(false);
   const [ultimaSincronizacao, setUltimaSincronizacao] = useState("Há 1 minuto");
   const [estiloFeed, setEstiloFeed] = useState<"rustico" | "confeitaria" | "cafeteria">("rustico");
   const [copiadoBio, setCopiadoBio] = useState(false);
+  const [termoBusca, setTermoBusca] = useState("");
+  const [categoriaFiltro, setCategoriaFiltro] = useState<string>("todas");
+  const [postModal, setPostModal] = useState<PostHistorico | null>(null);
 
   // Editable Bio State
   const [nomePerfil, setNomePerfil] = useState("Panificadora Doce Sabor 🥖");
@@ -68,17 +163,14 @@ export function ConfigPanel() {
     { id: "contato", titulo: "Localização 📍", img: paes },
   ];
 
-  const fotosFeed = [
-    { id: 1, img: paes, curtidas: "184", comentarios: "19", titulo: "Pão Rústico de Fermentação Natural" },
-    { id: 2, img: bolo, curtidas: "312", comentarios: "42", titulo: "Bolo de Chocolate com Ganache" },
-    { id: 3, img: brigadeiro, curtidas: "245", comentarios: "28", titulo: "Brigadeiros Gourmet Belga" },
-    { id: 4, img: heroImg, curtidas: "198", comentarios: "15", titulo: "Nosso Balcão & Café da Manhã" },
-    { id: 5, img: paes, curtidas: "276", comentarios: "34", titulo: "Fornada Quentinha das 16h" },
-    { id: 6, img: bolo, curtidas: "420", comentarios: "53", titulo: "Fatia de Bolo Artesanal de Cenoura" },
-    { id: 7, img: brigadeiro, curtidas: "167", comentarios: "12", titulo: "Caixa Presenteável de Doces" },
-    { id: 8, img: heroImg, curtidas: "289", comentarios: "31", titulo: "Ambiente Aconchegante da Padaria" },
-    { id: 9, img: paes, curtidas: "350", comentarios: "47", titulo: "Pão de Queijo Meia Cura Saindo" },
-  ];
+  const postsFiltrados = POSTS_HISTORICO_INICIAIS.filter((p) => {
+    const bateTexto =
+      p.titulo.toLowerCase().includes(termoBusca.toLowerCase()) ||
+      p.legendaCompleta.toLowerCase().includes(termoBusca.toLowerCase()) ||
+      p.hashtags.toLowerCase().includes(termoBusca.toLowerCase());
+    const bateCategoria = categoriaFiltro === "todas" || p.categoria === categoriaFiltro;
+    return bateTexto && bateCategoria;
+  });
 
   const handleSincronizar = () => {
     setSincronizando(true);
@@ -106,6 +198,11 @@ export function ConfigPanel() {
     setTimeout(() => setCopiadoBio(false), 2000);
   };
 
+  const handleCopiarLegenda = (texto: string) => {
+    navigator.clipboard.writeText(texto);
+    toast.success("Legenda copiada para a área de transferência!");
+  };
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Top Banner Status */}
@@ -125,7 +222,7 @@ export function ConfigPanel() {
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Identidade Visual Gastronômica · Paleta Harmônica · Grade 3×3 Ativa
+              Identidade Visual Gastronômica · Banco de Legendas Anteriores · Detector Anti-Repetição
             </p>
           </div>
         </div>
@@ -153,7 +250,99 @@ export function ConfigPanel() {
         </div>
       </div>
 
-      {/* Main Grid: Perfil Completo do Instagram (Mockup) + Estúdio de Cores & Bio */}
+      {/* ============================================================ */}
+      {/* SEÇÃO 1: BANCO DE FOTOS E LEGENDAS JÁ PUBLICADAS NO INSTAGRAM */}
+      {/* ============================================================ */}
+      <div className="rounded-[var(--radius)] border border-primary/20 bg-card p-6 shadow-[var(--shadow-warm)] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-5 w-5 text-primary" />
+              <h4 className="text-base font-bold text-primary">
+                Banco de Fotos & Legendas Já Publicadas no Instagram
+              </h4>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Consulte todo o histórico de textos, ganchos e hashtags já usados no @panificadocesabor para não repetir temas.
+            </p>
+          </div>
+
+          {/* Search & Category Filter */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <input
+                value={termoBusca}
+                onChange={(e) => setTermoBusca(e.target.value)}
+                placeholder="Pesquisar termo já postado (ex: cenoura, fornada...)"
+                className="rounded-full border border-input bg-background pl-8 pr-3 py-1.5 text-xs w-64 focus:ring-2 focus:ring-primary/40 focus:outline-none"
+              />
+            </div>
+
+            <select
+              value={categoriaFiltro}
+              onChange={(e) => setCategoriaFiltro(e.target.value)}
+              className="rounded-full border border-input bg-background px-3 py-1.5 text-xs font-semibold"
+            >
+              <option value="todas">Todas as categorias</option>
+              <option value="Padaria">Padaria</option>
+              <option value="Confeitaria">Confeitaria</option>
+              <option value="Doces">Doces</option>
+              <option value="Cafeteria">Cafeteria</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Gallery Cards of Past Instagram Posts */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {postsFiltrados.map((post) => (
+            <div
+              key={post.id}
+              onClick={() => setPostModal(post)}
+              className="group cursor-pointer rounded-2xl border border-border bg-background p-4 shadow-sm hover:border-primary hover:shadow-md transition-all space-y-3 flex flex-col justify-between"
+            >
+              <div className="space-y-3">
+                <div className="relative aspect-video rounded-xl overflow-hidden bg-muted">
+                  <img
+                    src={post.img}
+                    alt={post.titulo}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <span className="absolute top-2 right-2 rounded-full bg-black/70 backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-white">
+                    {post.data}
+                  </span>
+                  <span className="absolute bottom-2 left-2 rounded-full bg-primary text-primary-foreground px-2 py-0.5 text-[9px] font-bold">
+                    {post.categoria}
+                  </span>
+                </div>
+
+                <div>
+                  <h5 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                    {post.titulo}
+                  </h5>
+                  <p className="text-xs text-muted-foreground mt-1.5 line-clamp-3 leading-relaxed">
+                    "{post.legendaCompleta}"
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <span>❤️ {post.curtidas}</span>
+                  <span>💬 {post.comentarios}</span>
+                </span>
+                <span className="text-xs font-bold text-primary group-hover:underline">
+                  Ver Legenda Completa →
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ============================================================ */}
+      {/* SEÇÃO 2: PERFIL DO INSTAGRAM + PALETAS & BIO */}
+      {/* ============================================================ */}
       <div className="grid gap-8 lg:grid-cols-12 items-start">
         
         {/* Left Column: Mockup Realista do Perfil do Instagram */}
@@ -259,9 +448,10 @@ export function ConfigPanel() {
               </div>
 
               <div className="grid grid-cols-3 gap-1.5 rounded-xl overflow-hidden pt-1">
-                {fotosFeed.map((item) => (
+                {POSTS_HISTORICO_INICIAIS.map((item) => (
                   <div
                     key={item.id}
+                    onClick={() => setPostModal(item)}
                     className="group relative aspect-square overflow-hidden bg-muted cursor-pointer"
                   >
                     <img
@@ -298,7 +488,7 @@ export function ConfigPanel() {
             </div>
 
             {/* Palette Style Buttons */}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setEstiloFeed("rustico")}
@@ -417,30 +607,76 @@ export function ConfigPanel() {
               </div>
             </div>
           </div>
-
-          {/* Quick Checklists for Brand Growth */}
-          <div className="rounded-[var(--radius)] border border-primary/20 bg-primary/5 p-5 space-y-3 text-xs">
-            <h5 className="font-bold text-primary flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Diretrizes de Identidade Visual da Panificadora:</span>
-            </h5>
-            <ul className="space-y-1.5 text-muted-foreground text-[11px]">
-              <li className="flex items-start gap-1.5">
-                <span className="text-primary font-bold">✓</span>
-                <span><strong>Iluminação Quente:</strong> Fotos de pães e bolos com luz natural ou iluminação âmbar de padaria.</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="text-primary font-bold">✓</span>
-                <span><strong>Ganchos Sensoriais:</strong> Texturas crocantes, vapor saindo do forno e cortes cremosos.</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <span className="text-primary font-bold">✓</span>
-                <span><strong>Tipografia Elegante:</strong> Títulos nítidos sem poluição visual.</span>
-              </li>
-            </ul>
-          </div>
         </div>
       </div>
+
+      {/* ============================================================ */}
+      {/* MODAL DETALHE DO POST: LEITURA COMPLETA DA LEGENDA */}
+      {/* ============================================================ */}
+      {postModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-primary tracking-wider">
+                  Post do Instagram ({postModal.data})
+                </span>
+                <h4 className="text-base font-bold text-foreground">{postModal.titulo}</h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPostModal(null)}
+                className="text-muted-foreground hover:text-foreground text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <img
+                src={postModal.img}
+                alt={postModal.titulo}
+                className="h-48 w-full rounded-xl object-cover border border-border shadow-sm"
+              />
+
+              <div className="rounded-xl bg-secondary/50 p-4 space-y-2 border border-border/80">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-primary">Legenda Publicada:</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopiarLegenda(postModal.legendaCompleta)}
+                    className="flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
+                  >
+                    <Copy className="h-3 w-3" />
+                    <span>Copiar Legenda</span>
+                  </button>
+                </div>
+                <p className="text-xs text-foreground/90 whitespace-pre-line leading-relaxed">
+                  {postModal.legendaCompleta}
+                </p>
+                <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400 pt-1">
+                  {postModal.hashtags}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+                <span>Engajamento: ❤️ {postModal.curtidas} curtidas · 💬 {postModal.comentarios} comentários</span>
+                <span className="text-emerald-600 font-bold">✓ Já Publicado</span>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+              <button
+                type="button"
+                onClick={() => setPostModal(null)}
+                className="rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
