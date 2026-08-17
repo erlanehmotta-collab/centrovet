@@ -44,6 +44,7 @@ import { AiChat } from "@/components/admin/ai-chat";
 import { ConfigPanel } from "@/components/admin/config-panel";
 import { InstagramPublisherModal } from "@/components/admin/instagram-publisher";
 import { processAiPrompt } from "@/lib/ai/assistant";
+import { CampaignCalendar, type ScheduledCampaign } from "@/components/admin/campaign-calendar";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -414,8 +415,8 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   : "border border-border text-foreground hover:bg-card"
               }`}
             >
-              <Sparkles className="h-4 w-4" />
-              <span>Assistente de Legendas & IA</span>
+              <Calendar className="h-4 w-4" />
+              <span>Planejador de Campanhas & Agendamento</span>
             </button>
 
             <button
@@ -795,65 +796,27 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         </Section>
       )}
 
-      {/* ABA 2: ASSISTENTE DE LEGENDAS COM IA & DATAS COMEMORATIVAS */}
+      {/* ABA 2: PLANEJADOR DE CAMPANHAS FUTURAS & CALENDÁRIO COM IA */}
       {abaAtiva === "ia" && (
-        <div className="space-y-12">
-          <Section
-            id="assistente-ia"
-            titulo="Assistente de Legendas & IA de Marketing"
-            descricao="Converse livremente com a IA para criar novos posts, promoções e campanhas com textos persuasivos para a Panificadora Doce Sabor."
-          >
-            <div className="grid gap-8 lg:grid-cols-12 items-start">
-              <div className="lg:col-span-7">
-                <AiChat onApplyDraft={handleApplyAiDraft} />
-              </div>
-
-              <div className="lg:col-span-5 space-y-4">
-                <div className="rounded-[var(--radius)] border border-border bg-card p-5 shadow-[var(--shadow-warm)]">
-                  <h4 className="text-sm font-bold text-primary mb-2 flex items-center gap-2">
-                    <Sparkles className="h-4 w-4" />
-                    Como funciona o Assistente?
-                  </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    1. Escreva sua ideia em linguagem simples no chat.<br />
-                    2. A IA gera o texto de venda, desconto e legenda com hashtags.<br />
-                    3. Clique em <strong>"Aplicar no Editor"</strong> para carregar tudo no criador de posts.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Section>
-
-          <Section
-            id="datas-comemorativas"
-            titulo="Próximas Datas Comemorativas do Ano"
-            descricao="Selecione qualquer data comercial estratégica. O assistente preencherá os campos automaticamente com textos de alta conversão."
-          >
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {SUGESTOES.map((s) => (
-                <div key={s.id} className="rounded-[var(--radius)] border border-border bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
-                    <Calendar className="h-3.5 w-3.5 text-primary" />
-                    <span>{s.data}</span>
-                  </div>
-                  <h3 className="mt-2 text-base font-bold text-primary">{s.titulo}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground line-clamp-3">{s.legenda}</p>
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="rounded-full bg-rose-100 dark:bg-rose-950 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                      -{s.desconto}% ({s.cupom})
-                    </span>
-                    <button
-                      onClick={() => handleApplyAiDraft(s)}
-                      className="rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-secondary-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
-                    >
-                      Usar sugestão
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Section>
-        </div>
+        <Section
+          id="campanhas-futuras"
+          titulo="Planejador de Campanhas & Agendamento de Publicações"
+          descricao="Programe campanhas futuras no calendário, configure horários estratégicos de disparo e gere planos automáticos com IA para o Site e Instagram."
+        >
+          <CampaignCalendar
+            onSelectCampaignForPost={(campanha) => {
+              setDraft((d) => ({
+                ...d,
+                titulo: campanha.titulo,
+                legenda: campanha.descricao,
+                desconto: campanha.desconto ?? 0,
+                cupom: campanha.cupom ?? "",
+              }));
+              setAbaAtiva("editor");
+              toast.success("Campanha carregada no Criador de Posts! Ajuste a foto/vídeo e publique.");
+            }}
+          />
+        </Section>
       )}
 
       {/* ABA 3: FEED DE POSTS & APROVAÇÕES */}
