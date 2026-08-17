@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Upload,
   X,
@@ -12,7 +12,10 @@ import {
   Camera,
   Loader2,
   Layers,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
+import { toast } from "sonner";
 import bolo from "@/assets/post-bolo.jpg";
 import brigadeiro from "@/assets/post-brigadeiro.jpg";
 import paes from "@/assets/post-paes.jpg";
@@ -49,7 +52,7 @@ function isVideoExt(ext: string): boolean {
 }
 
 function formatSize(bytes: number): string {
-  if (bytes === 0) return "Gerado por IA (HD)";
+  if (bytes === 0) return "Link / IA";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -102,7 +105,7 @@ export function MediaUpload({
     return {
       url: value,
       tipo: isVideoExt(ext) ? "video" : "imagem",
-      nome: value.split("/").pop()?.split("?")[0] ?? "media",
+      nome: value.split("/").pop()?.split("?")[0] || "media",
       tamanho: 0,
     };
   });
@@ -113,15 +116,38 @@ export function MediaUpload({
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
   const [gerandoAi, setGerandoAi] = useState(false);
+  const [erroCarregamento, setErroCarregamento] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
+
+  // Keep media state in sync if value prop changes externally
+  useEffect(() => {
+    if (!value) {
+      setMedia(null);
+      setErroCarregamento(false);
+      return;
+    }
+    const ext = getExtension(value);
+    const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
+    setMedia((prev) => {
+      if (prev?.url === value) return prev;
+      return {
+        url: value,
+        tipo,
+        nome: value.split("/").pop()?.split("?")[0] || "mídia",
+        tamanho: 0,
+      };
+    });
+    setErroCarregamento(false);
+  }, [value]);
 
   const processFile = useCallback(
     (file: File) => {
       const ext = getExtension(file.name);
       const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
       const url = URL.createObjectURL(file);
+      setErroCarregamento(false);
 
       const info: MediaInfo = {
         url,
@@ -178,16 +204,52 @@ export function MediaUpload({
 
   const handleUrlSubmit = useCallback(() => {
     const trimmed = urlInput.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      toast.error("Cole um link de imagem ou vídeo válido.");
+      return;
+    }
+
+    setErroCarregamento(false);
     const ext = getExtension(trimmed);
     const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
-    setMedia({
-      url: trimmed,
-      tipo,
-      nome: trimmed.split("/").pop()?.split("?")[0] ?? "media",
-      tamanho: 0,
-    });
-    onMediaChange(trimmed, tipo);
+
+    // Test preload image
+    if (tipo === "imagem") {
+      const testImg = new window.Image();
+      testImg.onload = () => {
+        setMedia({
+          url: trimmed,
+          tipo: "imagem",
+          nome: trimmed.split("/").pop()?.split("?")[0] || "imagem-web",
+          tamanho: 0,
+          largura: testImg.naturalWidth,
+          altura: testImg.naturalHeight,
+        });
+        onMediaChange(trimmed, "imagem");
+        toast.success("Foto carregada com sucesso!");
+      };
+      testImg.onerror = () => {
+        // Even if browser blocked preload, set it and let fallback handle if needed
+        setMedia({
+          url: trimmed,
+          tipo: "imagem",
+          nome: trimmed.split("/").pop()?.split("?")[0] || "imagem-web",
+          tamanho: 0,
+        });
+        onMediaChange(trimmed, "imagem");
+      };
+      testImg.src = trimmed;
+    } else {
+      setMedia({
+        url: trimmed,
+        tipo: "video",
+        nome: trimmed.split("/").pop()?.split("?")[0] || "video-web",
+        tamanho: 0,
+      });
+      onMediaChange(trimmed, "video");
+      toast.success("Vídeo carregado com sucesso!");
+    }
+
     setUrlInput("");
   }, [urlInput, onMediaChange]);
 
@@ -461,12 +523,42 @@ export function MediaUpload({
                   playsInline
                   preload="metadata"
                   className="h-full w-full object-contain"
+                  onError={() => setErroCarregamento(true)}
                 />
+              ) : erroCarregamento ? (
+                <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
+                  <AlertTriangle className="h-8 w-8 text-amber-500" />
+                  <p className="text-xs font-bold text-foreground">
+                    Não foi possível carregar a imagem deste link externo
+                  </p>
+                  <p className="text-[11px] text-muted-foreground max-w-xs">
+                    O servidor de origem bloqueou a exibição externa ou o link expirou.
+                  </p>
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleGerarComAi()}
+                      className="flex items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>Gerar com IA</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold hover:bg-secondary"
+                    >
+                      Fazer Upload
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <img
                   src={media.url}
                   alt="Preview da mídia"
+                  referrerPolicy="no-referrer"
                   className="h-full w-full object-contain"
+                  onError={() => setErroCarregamento(true)}
                 />
               )}
             </div>

@@ -104,6 +104,7 @@ export function InstagramPreview({
               <img
                 src={draft.imagem}
                 alt={draft.titulo}
+                referrerPolicy="no-referrer"
                 className="h-full w-full object-cover transition-all"
               />
             )
