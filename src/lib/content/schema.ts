@@ -18,14 +18,18 @@ const safeText = (max: number) =>
     .max(max)
     .regex(NO_MARKUP, "Não é permitido usar < > { } $ ` \\ neste campo.");
 
-/** Somente URLs https de imagem. Bloqueia javascript:, data:, srcset tricks. */
+/**
+ * Somente imagens: URL https ou asset interno (/...). Bloqueia javascript:,
+ * data:, vbscript: e qualquer coisa que nao termine em extensao de imagem.
+ */
 const imageUrl = z
   .string()
   .trim()
   .max(500)
-  .url()
-  .startsWith("https://", "A imagem precisa ser uma URL https.")
-  .regex(/\.(jpg|jpeg|png|webp|avif)(\?.*)?$/i, "A URL precisa terminar em .jpg, .png, .webp ou .avif");
+  .regex(
+    /^(https:\/\/[^\s<>"']+|\/[A-Za-z0-9._/-]+)\.(jpg|jpeg|png|webp|avif)(\?[A-Za-z0-9._=&-]*)?$/i,
+    "Use uma URL https terminando em .jpg, .png, .webp ou .avif",
+  );
 
 export const POST_CATEGORIES = ["Pães", "Doces", "Salgados", "Bebidas", "Promoção"] as const;
 export type PostCategory = (typeof POST_CATEGORIES)[number];
