@@ -27,7 +27,7 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Área do administrador — Pani Cá Doce Sabor" },
+      { title: "Área do administrador — Panificadora Doce Sabor" },
       { name: "description", content: "Acesso restrito ao administrador da padaria." },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Área do administrador" },
