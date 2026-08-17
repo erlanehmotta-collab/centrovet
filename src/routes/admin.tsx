@@ -476,7 +476,24 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 />
               </Campo>
 
-              <Campo label="Legenda (Descrição para o Site)">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-foreground">Legenda (Descrição para o Site)</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const promptTema = draft.titulo || draft.categoria || "Pão quentinho e doces artesanais";
+                      const resp = processAiPrompt(promptTema);
+                      set("legenda", resp.draft.legenda ?? draft.legenda);
+                      toast.success("Legenda criada com sucesso pela IA!");
+                    }}
+                    className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-0.5 text-[11px] font-bold transition-colors shadow-xs"
+                    title="Gera uma descrição artesanal e apetitosa automaticamente"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    <span>Criar Legenda com IA</span>
+                  </button>
+                </div>
                 <textarea
                   value={draft.legenda}
                   maxLength={280}
@@ -485,16 +502,33 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   onChange={(e) => set("legenda", e.target.value)}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
-              </Campo>
+              </div>
 
-              <Campo label="Hashtags e Legenda do Instagram">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-foreground">Hashtags e Legenda do Instagram</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const promptTema = draft.titulo || draft.categoria || "Pão quentinho e confeitaria fina";
+                      const resp = processAiPrompt(promptTema);
+                      setHashtagsDraft(resp.draft.hashtags ?? hashtagsDraft);
+                      toast.success("Hashtags estratégicas geradas pela IA!");
+                    }}
+                    className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-0.5 text-[11px] font-bold transition-colors shadow-xs"
+                    title="Gera hashtags selecionadas para o algoritmo do Instagram"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    <span>Gerar Hashtags com IA</span>
+                  </button>
+                </div>
                 <input
                   value={hashtagsDraft}
                   placeholder="#panificadoradocesabor #paoquentinho #confeitaria"
                   onChange={(e) => setHashtagsDraft(e.target.value)}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-blue-600 font-medium"
                 />
-              </Campo>
+              </div>
 
               <Campo label="Categoria">
                 <select
