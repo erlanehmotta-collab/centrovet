@@ -319,11 +319,15 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
     setDraft((d) => ({ ...d, imagem: url, midiaTipo: tipo }));
   }
 
-  const handleApplyAiDraft = (appliedDraft: Partial<PostDraft> & { hashtags?: string; cta?: string }) => {
+  const handleApplyAiDraft = (
+    appliedDraft: Partial<PostDraft> & { hashtags?: string; cta?: string; textoSobreMidia?: string; estiloSobreMidia?: "topo" | "centro" | "base" | "badge" },
+  ) => {
     setDraft((d) => ({
       ...d,
       titulo: appliedDraft.titulo ?? d.titulo,
       legenda: appliedDraft.legenda ?? d.legenda,
+      textoSobreMidia: appliedDraft.textoSobreMidia ?? d.textoSobreMidia,
+      estiloSobreMidia: appliedDraft.estiloSobreMidia ?? d.estiloSobreMidia ?? "base",
       categoria: appliedDraft.categoria ?? d.categoria,
       desconto: appliedDraft.desconto ?? d.desconto,
       cupom: appliedDraft.cupom ?? d.cupom,
@@ -331,7 +335,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
     }));
     if (appliedDraft.hashtags) setHashtagsDraft(appliedDraft.hashtags);
     setAbaAtiva("editor");
-    toast.success("Sugestão de post aplicada com sucesso! Revise e publique.");
+    toast.success("Post refinado com técnicas do algoritmo do Instagram!");
   };
 
   async function salvar(publicarDireto = false) {
@@ -603,6 +607,28 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 />
               </Campo>
 
+              {/* AI Algorithm Copywriting Assistant Shortcut */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                  <span className="text-xs font-semibold text-foreground">
+                    Copywriting Inteligente: Otimizado para o algoritmo do Instagram (Ganchos de retenção & alto engajamento nobre)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const promptTema = draft.titulo || draft.legenda || "Pão quentinho e bolo artesanal";
+                    const resp = processAiPrompt(promptTema);
+                    handleApplyAiDraft(resp.draft);
+                  }}
+                  className="flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow hover:opacity-90 transition-all"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  <span>Gerar Legenda & Overlay com IA</span>
+                </button>
+              </div>
+
               {/* Instagram Format & HD Media Upload */}
               <div className="space-y-4 pt-2 border-t border-border">
                 <span className="block text-sm font-semibold">Formato no Instagram</span>
@@ -627,6 +653,43 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   aspecto={draft.midiaFormato ?? "1:1"}
                   onMediaChange={handleMediaChange}
                 />
+
+                {/* Text Overlay on Media Input */}
+                <div className="rounded-xl border border-border/90 bg-background/60 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-primary">Escrever Texto Sobre a Mídia (Overlay na Foto/Vídeo)</span>
+                    <span className="text-[10px] text-muted-foreground">Tipografia Elegante</span>
+                  </div>
+
+                  <input
+                    value={draft.textoSobreMidia ?? ""}
+                    maxLength={80}
+                    placeholder="Ex: Fornada das 16h 🥖 · Feito Hoje ou 15% OFF"
+                    onChange={(e) => set("textoSobreMidia", e.target.value)}
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm font-medium"
+                  />
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-xs font-semibold text-muted-foreground">Estilo do Texto:</span>
+                    {(["base", "topo", "centro", "badge"] as const).map((pos) => (
+                      <button
+                        key={pos}
+                        type="button"
+                        onClick={() => set("estiloSobreMidia", pos)}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                          (draft.estiloSobreMidia || "base") === pos
+                            ? "bg-primary text-primary-foreground shadow-sm"
+                            : "border border-border bg-card text-foreground hover:bg-secondary"
+                        }`}
+                      >
+                        {pos === "base" && "Faixa Inferior (Base)"}
+                        {pos === "topo" && "Faixa Superior (Topo)"}
+                        {pos === "centro" && "Destaque Central"}
+                        {pos === "badge" && "Selo / Badge Dourado"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {erros.length > 0 ? (

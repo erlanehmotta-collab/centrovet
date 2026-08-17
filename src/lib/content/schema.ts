@@ -69,6 +69,10 @@ export const postDraftSchema = z.object({
   midiaFormato: z.enum(["1:1", "4:5", "9:16"]).optional(),
   /** Tipo da mídia principal: imagem estática ou vídeo. */
   midiaTipo: z.enum(["imagem", "video"]).optional(),
+  /** Texto/Título elegante renderizado diretamente sobre a foto ou vídeo. */
+  textoSobreMidia: safeText(80).optional(),
+  /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge'. */
+  estiloSobreMidia: z.enum(["topo", "centro", "base", "badge"]).optional(),
 });
 
 export type PostDraft = z.infer<typeof postDraftSchema>;

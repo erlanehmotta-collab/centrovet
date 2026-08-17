@@ -1,4 +1,4 @@
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Sparkles } from "lucide-react";
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Sparkles, Type } from "lucide-react";
 import type { PostDraft } from "@/lib/content/schema";
 
 export function InstagramPreview({
@@ -19,8 +19,56 @@ export function InstagramPreview({
     return "aspect-square";
   };
 
+  const renderTextOverlay = () => {
+    if (!draft.textoSobreMidia) return null;
+
+    const estilo = draft.estiloSobreMidia || "base";
+
+    if (estilo === "topo") {
+      return (
+        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/80 via-black/40 to-transparent p-3 pt-4 text-center">
+          <span className="inline-block font-[family-name:var(--font-display)] text-xs sm:text-sm font-bold text-white tracking-wide drop-shadow-md">
+            {draft.textoSobreMidia}
+          </span>
+        </div>
+      );
+    }
+
+    if (estilo === "centro") {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-4">
+          <div className="rounded-xl border border-white/30 bg-black/55 px-4 py-2.5 text-center backdrop-blur-sm shadow-xl max-w-[85%]">
+            <span className="block font-[family-name:var(--font-display)] text-xs sm:text-sm font-bold text-white tracking-wide">
+              {draft.textoSobreMidia}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    if (estilo === "badge") {
+      return (
+        <div className="absolute bottom-3 left-3 max-w-[80%]">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-amber-200 backdrop-blur-md shadow-lg">
+            <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
+            <span className="truncate">{draft.textoSobreMidia}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // Default: 'base'
+    return (
+      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-6 text-left">
+        <span className="block font-[family-name:var(--font-display)] text-xs sm:text-sm font-bold text-white tracking-wide drop-shadow">
+          {draft.textoSobreMidia}
+        </span>
+      </div>
+    );
+  };
+
   return (
-    <div className="mx-auto max-w-[340px] rounded-[38px] border-[10px] border-slate-900 bg-slate-950 p-2 shadow-2xl ring-1 ring-slate-800">
+    <div className="mx-auto max-w-[340px] rounded-[38px] border-[10px] border-slate-900 bg-slate-950 p-2 shadow-2xl ring-1 ring-slate-800 animate-in fade-in duration-200">
       {/* Smartphone Speaker / Notch */}
       <div className="mx-auto mb-2 h-4 w-28 rounded-full bg-slate-800" />
 
@@ -42,7 +90,7 @@ export function InstagramPreview({
           <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
         </div>
 
-        {/* Media Container */}
+        {/* Media Container with Dynamic Text Overlay */}
         <div className={`relative w-full overflow-hidden bg-black/5 ${getMediaContainerAspect()}`}>
           {draft.imagem ? (
             draft.imagem.match(/\.(mp4|mov)/i) ? (
@@ -67,7 +115,11 @@ export function InstagramPreview({
             </div>
           )}
 
-          {draft.desconto > 0 && (
+          {/* Render Text Overlay on Media */}
+          {renderTextOverlay()}
+
+          {/* Discount badge if present and no conflicting badge */}
+          {draft.desconto > 0 && draft.estiloSobreMidia !== "badge" && (
             <div className="absolute top-2 right-2 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-md">
               -{draft.desconto}% OFF
             </div>
@@ -93,15 +145,15 @@ export function InstagramPreview({
               <strong className="mr-1">{arroba}</strong>
               <span className="font-semibold text-primary">{draft.titulo || "Título da publicação"}</span>
             </p>
-            <p className="text-muted-foreground text-[10px]">
+            <p className="text-muted-foreground text-[10px] whitespace-pre-line">
               {draft.legenda || "Legenda do post com descrição do produto delicioso e quentinho."}
             </p>
             {draft.cupom ? (
               <p className="text-[10px] font-bold text-rose-600">
-                🏷️ Use o cupom: <span className="bg-rose-50 px-1 py-0.5 rounded text-rose-700">{draft.cupom}</span>
+                🏷️ Use o cupom: <span className="bg-rose-50 dark:bg-rose-950 px-1 py-0.5 rounded text-rose-700 dark:text-rose-300">{draft.cupom}</span>
               </p>
             ) : null}
-            <p className="text-[9px] text-blue-600 leading-normal pt-1">{hashtags}</p>
+            <p className="text-[9px] text-blue-600 dark:text-blue-400 leading-normal pt-1">{hashtags}</p>
           </div>
 
           {/* Comments and Timestamp */}
