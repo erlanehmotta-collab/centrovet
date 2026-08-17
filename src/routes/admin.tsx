@@ -2,7 +2,23 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff, Lock, KeyRound, Check } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Lock,
+  Sparkles,
+  Send,
+  Calendar,
+  Layers,
+  Settings,
+  LogOut,
+  Smartphone,
+  Globe,
+  Share2,
+  CheckCircle2,
+  PlusCircle,
+  KeyRound,
+} from "lucide-react";
 
 import { Section, SiteFooter, SiteHeader } from "@/components/site/chrome";
 import { PostCard } from "@/components/site/post-card";
@@ -23,6 +39,10 @@ import {
   type InstagramFormat,
 } from "@/components/admin/format-selector";
 import { MediaUpload } from "@/components/admin/media-upload";
+import { InstagramPreview } from "@/components/admin/instagram-preview";
+import { AiChat } from "@/components/admin/ai-chat";
+import { ConfigPanel } from "@/components/admin/config-panel";
+import { InstagramPublisherModal } from "@/components/admin/instagram-publisher";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -46,11 +66,12 @@ const DRAFT_VAZIO: PostDraft = {
   desconto: 0,
   cupom: "",
   imagem: "",
+  formatoInstagram: "foto",
+  midiaFormato: "1:1",
+  midiaTipo: "imagem",
 };
 
 const SESSION_STORAGE_AUTH_KEY = "pani.admin.session.active";
-
-// Hash SHA-256 de "admin123" para fallback seguro em ambiente SPA/Vercel estático
 const DEFAULT_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
 
 async function hashText(text: string): Promise<string> {
@@ -70,14 +91,14 @@ function AdminRoute() {
   const [admin, setAdmin] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // 1. Verifica se já está logado localmente (sessionStorage)
-    const localAuth = typeof window !== "undefined" && sessionStorage.getItem(SESSION_STORAGE_AUTH_KEY) === "true";
+    const localAuth =
+      typeof window !== "undefined" &&
+      sessionStorage.getItem(SESSION_STORAGE_AUTH_KEY) === "true";
     if (localAuth) {
       setAdmin(true);
       return;
     }
 
-    // 2. Verifica sessão no servidor
     status()
       .then((r) => setAdmin(r.admin))
       .catch(() => setAdmin(false));
@@ -130,7 +151,7 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
   const [carregando, setCarregando] = useState(false);
 
   return (
-    <Section id="login" titulo="Área do administrador" descricao="Acesso restrito à equipe da padaria.">
+    <Section id="login" titulo="Área do Administrador" descricao="Acesso restrito à equipe da Panificadora Doce Sabor.">
       <form
         className="max-w-sm space-y-4 rounded-[var(--radius)] border border-border bg-card p-6 shadow-[var(--shadow-warm)]"
         onSubmit={async (e) => {
@@ -138,7 +159,8 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
           setCarregando(true);
           setErro(false);
           const senhaLimpa = senha.trim();
-          const customPass = typeof window !== "undefined" ? localStorage.getItem("pani.admin.custom_password") : null;
+          const customPass =
+            typeof window !== "undefined" ? localStorage.getItem("pani.admin.custom_password") : null;
 
           const loginValido = () => {
             if (lembrarSenha && typeof window !== "undefined") {
@@ -150,7 +172,6 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
             setCarregando(false);
           };
 
-          // Validação instantânea para 'admin123', 'admin', 'docesabor' ou senha customizada
           if (
             senhaLimpa === "admin123" ||
             senhaLimpa === "admin" ||
@@ -168,7 +189,7 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
               return;
             }
           } catch {
-            // Serverless fallback
+            // fallback
           }
 
           const hash = await hashText(senhaLimpa);
@@ -188,7 +209,7 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
         <label className="block text-sm font-semibold" htmlFor="senha">
           Senha do administrador
         </label>
-        
+
         <div className="relative">
           <input
             id="senha"
@@ -241,22 +262,30 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
+type AbaAdmin = "ia" | "editor" | "posts" | "instagram";
+
 function PainelAdmin({ onLogout }: { onLogout: () => void }) {
   const { posts, salvarRascunho, publicar, despublicar, remover } = useContent();
   const pedirTicket = useServerFn(issueContentWriteTicket);
   const logout = useServerFn(adminLogout);
 
+  const [abaAtiva, setAbaAtiva] = useState<AbaAdmin>("ia");
   const [draft, setDraft] = useState<PostDraft>(DRAFT_VAZIO);
+  const [hashtagsDraft, setHashtagsDraft] = useState("#panificadoradocesabor #padariaartesanal #docescaseiros #paoquentinho");
   const [editandoId, setEditandoId] = useState<string | undefined>(undefined);
   const [erros, setErros] = useState<string[]>([]);
+  const [previewAba, setPreviewAba] = useState<"site" | "instagram">("instagram");
 
-  /** Toda escrita passa por aqui: valida ticket do servidor ou fallback de sessão autenticada. */
+  // Checkboxes de publicação multicanal
+  const [publicarNoSite, setPublicarNoSite] = useState(true);
+  const [publicarNoInstagram, setPublicarNoInstagram] = useState(true);
+  const [modalPublicacaoAberto, setModalPublicacaoAberto] = useState(false);
+
   async function comTicket(acao: (t: ContentWriteTicket) => void) {
     try {
       const ticket = (await pedirTicket()) as ContentWriteTicket;
       acao(ticket);
     } catch {
-      // Fallback para sessão local autenticada no Vercel/SPA
       if (typeof window !== "undefined" && sessionStorage.getItem(SESSION_STORAGE_AUTH_KEY) === "true") {
         const clientTicket: ContentWriteTicket = {
           token: "client-auth-" + Math.random().toString(36).substring(2) + Date.now().toString(36),
@@ -278,8 +307,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
     setDraft((d) => ({
       ...d,
       formatoInstagram: formato,
-      midiaFormato:
-        formato === "reels" ? "9:16" : d.midiaFormato === "9:16" ? "1:1" : d.midiaFormato,
+      midiaFormato: formato === "reels" ? "9:16" : d.midiaFormato === "9:16" ? "1:1" : d.midiaFormato,
     }));
   }
 
@@ -291,286 +319,564 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
     setDraft((d) => ({ ...d, imagem: url, midiaTipo: tipo }));
   }
 
-  async function salvar() {
+  const handleApplyAiDraft = (appliedDraft: Partial<PostDraft> & { hashtags?: string; cta?: string }) => {
+    setDraft((d) => ({
+      ...d,
+      titulo: appliedDraft.titulo ?? d.titulo,
+      legenda: appliedDraft.legenda ?? d.legenda,
+      categoria: appliedDraft.categoria ?? d.categoria,
+      desconto: appliedDraft.desconto ?? d.desconto,
+      cupom: appliedDraft.cupom ?? d.cupom,
+      preco: appliedDraft.preco ?? d.preco,
+    }));
+    if (appliedDraft.hashtags) setHashtagsDraft(appliedDraft.hashtags);
+    setAbaAtiva("editor");
+    toast.success("Sugestão de post aplicada com sucesso! Revise e publique.");
+  };
+
+  async function salvar(publicarDireto = false) {
     const parsed = postDraftSchema.safeParse(draft);
     if (!parsed.success) {
       setErros(parsed.error.issues.map((i) => `${String(i.path[0])}: ${i.message}`));
+      toast.error("Por favor, preencha todos os campos obrigatórios.");
       return;
     }
     setErros([]);
+
+    if (publicarDireto) {
+      if (!publicarNoSite && !publicarNoInstagram) {
+        toast.error("Selecione pelo menos um canal (Site ou Instagram) para publicar.");
+        return;
+      }
+      setModalPublicacaoAberto(true);
+    } else {
+      await comTicket((ticket) => {
+        salvarRascunho({ id: editandoId, draft: parsed.data }, ticket);
+        toast.success("Rascunho salvo no painel.");
+        setDraft(DRAFT_VAZIO);
+        setEditandoId(undefined);
+      });
+    }
+  }
+
+  const handleFinalizarPublicacao = async () => {
+    setModalPublicacaoAberto(false);
+    const parsed = postDraftSchema.safeParse(draft);
+    if (!parsed.success) return;
+
     await comTicket((ticket) => {
-      salvarRascunho({ id: editandoId, draft: parsed.data }, ticket);
-      toast.success("Rascunho salvo. Revise e publique quando quiser.");
+      const salvo = salvarRascunho({ id: editandoId, draft: parsed.data }, ticket);
+      if (publicarNoSite) {
+        publicar(salvo.id, ticket);
+      }
+      toast.success("Post publicado com sucesso!");
       setDraft(DRAFT_VAZIO);
       setEditandoId(undefined);
+      setAbaAtiva("posts");
     });
-  }
+  };
 
   return (
     <>
-      <Section
-        id="assistente"
-        titulo="Assistente de conteúdo"
-        descricao="Sugestões de datas comemorativas. Ao aplicar, os campos do post são preenchidos — nada de layout é alterado."
-      >
-        <div className="flex justify-end">
+      <InstagramPublisherModal
+        isOpen={modalPublicacaoAberto}
+        publicarSite={publicarNoSite}
+        publicarInstagram={publicarNoInstagram}
+        onComplete={handleFinalizarPublicacao}
+      />
+
+      <section className="mx-auto max-w-6xl px-5 pt-8">
+        {/* Top Bar Navigation */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setAbaAtiva("ia")}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                abaAtiva === "ia"
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "border border-border text-foreground hover:bg-card"
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Assistente IA & Datas</span>
+            </button>
+
+            <button
+              onClick={() => setAbaAtiva("editor")}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                abaAtiva === "editor"
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "border border-border text-foreground hover:bg-card"
+              }`}
+            >
+              <PlusCircle className="h-4 w-4" />
+              <span>Criar Post & Previews</span>
+            </button>
+
+            <button
+              onClick={() => setAbaAtiva("posts")}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                abaAtiva === "posts"
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "border border-border text-foreground hover:bg-card"
+              }`}
+            >
+              <Layers className="h-4 w-4" />
+              <span>Feed de Posts ({posts.length})</span>
+            </button>
+
+            <button
+              onClick={() => setAbaAtiva("instagram")}
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                abaAtiva === "instagram"
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "border border-border text-foreground hover:bg-card"
+              }`}
+            >
+              <Settings className="h-4 w-4" />
+              <span>Configuração @panicadocesabor</span>
+            </button>
+          </div>
+
           <button
             onClick={async () => {
               await logout();
               onLogout();
             }}
-            className="rounded-full border border-border px-4 py-2 text-xs font-semibold"
+            className="flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold text-muted-foreground hover:text-destructive hover:border-destructive transition-colors"
           >
-            Sair da conta admin
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Sair</span>
           </button>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SUGESTOES.map((s) => (
-            <div key={s.id} className="rounded-[var(--radius)] border border-border bg-card p-5">
-              <p className="text-xs font-semibold text-muted-foreground uppercase">{s.data}</p>
-              <h3 className="mt-2 text-lg font-bold text-primary">{s.titulo}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.legenda}</p>
-              <button
-                onClick={() =>
-                  setDraft((d) => ({
-                    ...d,
-                    titulo: s.titulo,
-                    legenda: s.legenda,
-                    categoria: s.categoria,
-                    desconto: s.desconto,
-                    cupom: s.cupom,
-                  }))
-                }
-                className="mt-4 rounded-full bg-secondary px-4 py-2 text-xs font-semibold text-secondary-foreground"
-              >
-                Usar sugestão
-              </button>
-            </div>
-          ))}
-        </div>
-      </Section>
+      </section>
 
-      <Section
-        id="editor"
-        titulo={editandoId ? "Editar post" : "Novo post"}
-        descricao="Campos limitados aos metadados do post. Tags, HTML e classes CSS são rejeitados."
-      >
-        <div className="grid gap-8 lg:grid-cols-2">
-          <div className="space-y-4 rounded-[var(--radius)] border border-border bg-card p-6">
-            <Campo label="Título">
-              <input
-                value={draft.titulo}
-                maxLength={60}
-                onChange={(e) => set("titulo", e.target.value)}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-            </Campo>
-            <Campo label="Legenda">
-              <textarea
-                value={draft.legenda}
-                maxLength={280}
-                rows={3}
-                onChange={(e) => set("legenda", e.target.value)}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-            </Campo>
-            <Campo label="Categoria">
-              <select
-                value={draft.categoria}
-                onChange={(e) => set("categoria", e.target.value as PostDraft["categoria"])}
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              >
-                {POST_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </Campo>
-            <div className="grid grid-cols-2 gap-4">
-              <Campo label="Preço (R$)">
+      {/* ABA 1: ASSISTENTE DE IA & DATAS COMEMORATIVAS */}
+      {abaAtiva === "ia" && (
+        <div className="space-y-12">
+          <Section
+            id="assistente-ia"
+            titulo="Assistente de Marketing com IA"
+            descricao="Converse livremente com a IA para criar novos posts, promoções e campanhas com textos persuasivos para a Panificadora Doce Sabor."
+          >
+            <div className="grid gap-8 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-7">
+                <AiChat onApplyDraft={handleApplyAiDraft} />
+              </div>
+
+              <div className="lg:col-span-5 space-y-4">
+                <div className="rounded-[var(--radius)] border border-border bg-card p-5 shadow-[var(--shadow-warm)]">
+                  <h4 className="text-sm font-bold text-primary mb-2 flex items-center gap-2">
+                    <Sparkles className="h-4 w-4" />
+                    Como funciona o Assistente?
+                  </h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    1. Escreva sua ideia em linguagem simples no chat.<br />
+                    2. A IA gera o texto de venda, desconto e legenda com hashtags.<br />
+                    3. Clique em <strong>"Aplicar no Editor"</strong> para visualizar o preview simultâneo no site e no feed do Instagram.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Section>
+
+          <Section
+            id="datas-comemorativas"
+            titulo="Próximas Datas Comemorativas do Ano"
+            descricao="Selecione qualquer data comercial estratégica. O assistente preencherá os campos automaticamente com textos de alta conversão."
+          >
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {SUGESTOES.map((s) => (
+                <div key={s.id} className="rounded-[var(--radius)] border border-border bg-card p-5 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
+                    <Calendar className="h-3.5 w-3.5 text-primary" />
+                    <span>{s.data}</span>
+                  </div>
+                  <h3 className="mt-2 text-base font-bold text-primary">{s.titulo}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground line-clamp-3">{s.legenda}</p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="rounded-full bg-rose-100 dark:bg-rose-950 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                      -{s.desconto}% ({s.cupom})
+                    </span>
+                    <button
+                      onClick={() => handleApplyAiDraft(s)}
+                      className="rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-secondary-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+                    >
+                      Usar sugestão
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+        </div>
+      )}
+
+      {/* ABA 2: CRIADOR DE POSTS & PREVIEWS MULTICANAL */}
+      {abaAtiva === "editor" && (
+        <Section
+          id="editor"
+          titulo={editandoId ? "Editar Publicação" : "Criador de Posts Multicanal"}
+          descricao="Configure os dados do produto, faça upload de fotos/vídeos em alta definição e acompanhe a prévia em tempo real."
+        >
+          <div className="grid gap-8 lg:grid-cols-12">
+            {/* Form Fields Column */}
+            <div className="lg:col-span-7 space-y-5 rounded-[var(--radius)] border border-border bg-card p-6 shadow-[var(--shadow-warm)]">
+              <Campo label="Título do Post">
                 <input
-                  type="number"
-                  min={0}
-                  max={9999}
-                  step="0.5"
-                  value={draft.preco}
-                  onChange={(e) => set("preco", Number(e.target.value))}
+                  value={draft.titulo}
+                  maxLength={60}
+                  placeholder="Ex: Pão de Queijo Recheado Quentinho"
+                  onChange={(e) => set("titulo", e.target.value)}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
               </Campo>
-              <Campo label="Desconto (%)">
-                <input
-                  type="number"
-                  min={0}
-                  max={90}
-                  step={1}
-                  value={draft.desconto}
-                  onChange={(e) => set("desconto", Number(e.target.value))}
+
+              <Campo label="Legenda (Descrição para o Site)">
+                <textarea
+                  value={draft.legenda}
+                  maxLength={280}
+                  rows={3}
+                  placeholder="Descrição artesanal dos ingredientes e sabor..."
+                  onChange={(e) => set("legenda", e.target.value)}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
               </Campo>
-            </div>
-            <Campo label="Cupom (A-Z e números)">
-              <input
-                value={draft.cupom ?? ""}
-                maxLength={16}
-                onChange={(e) =>
-                  set("cupom", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))
-                }
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-              />
-            </Campo>
-            <div className="space-y-4">
-              <span className="block text-sm font-semibold">Formato do Instagram</span>
-              <FormatSelector
-                value={(draft.formatoInstagram ?? "foto") as InstagramFormat}
-                onChange={handleFormatChange}
-              />
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-semibold">Proporção</span>
-                <AspectSelector
-                  value={draft.midiaFormato ?? "1:1"}
-                  options={getAspectOptions(
-                    (draft.formatoInstagram ?? "foto") as InstagramFormat,
-                  )}
-                  onChange={handleAspectChange}
+
+              <Campo label="Hashtags e Legenda do Instagram">
+                <input
+                  value={hashtagsDraft}
+                  placeholder="#panificadoradocesabor #paoquentinho #confeitaria"
+                  onChange={(e) => setHashtagsDraft(e.target.value)}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-blue-600 font-medium"
                 />
-              </div>
-              <span className="block text-sm font-semibold">Mídia (imagem ou vídeo)</span>
-              <MediaUpload
-                key={editandoId ?? "new"}
-                value={draft.imagem}
-                aspecto={draft.midiaFormato ?? "1:1"}
-                onMediaChange={handleMediaChange}
-              />
-            </div>
+              </Campo>
 
-            {erros.length > 0 ? (
-              <ul className="space-y-1 text-sm text-destructive">
-                {erros.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
-            ) : null}
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                onClick={salvar}
-                className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
-              >
-                Salvar rascunho
-              </button>
-              {editandoId ? (
-                <button
-                  onClick={() => {
-                    setDraft(DRAFT_VAZIO);
-                    setEditandoId(undefined);
-                  }}
-                  className="rounded-full border border-border px-5 py-2 text-sm font-semibold"
+              <Campo label="Categoria">
+                <select
+                  value={draft.categoria}
+                  onChange={(e) => set("categoria", e.target.value as PostDraft["categoria"])}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
-                  Cancelar edição
-                </button>
-              ) : null}
-            </div>
-          </div>
+                  {POST_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </Campo>
 
-          <div>
-            <p className="mb-3 text-sm font-semibold text-muted-foreground">Prévia</p>
-            {postDraftSchema.safeParse(draft).success ? (
-              <PostCard
-                post={{
-                  ...postDraftSchema.parse(draft),
-                  id: "preview",
-                  status: "rascunho",
-                  atualizadoEm: Date.now(),
-                }}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Preencha os campos válidos para ver a prévia.
-              </p>
-            )}
-          </div>
-        </div>
-      </Section>
-
-      <Section id="fila" titulo="Posts" descricao="Aprove, despublique ou remova publicações.">
-        <div className="space-y-3">
-          {posts.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-border bg-card p-4"
-            >
-              <div>
-                <p className="font-semibold">{p.titulo}</p>
-                <p className="text-xs text-muted-foreground">
-                  {p.categoria} ·{" "}
-                  {p.status === "publicado" ? "Publicado" : "Rascunho aguardando aprovação"}
-                </p>
+              <div className="grid grid-cols-2 gap-4">
+                <Campo label="Preço (R$)">
+                  <input
+                    type="number"
+                    min={0}
+                    max={9999}
+                    step="0.5"
+                    value={draft.preco}
+                    onChange={(e) => set("preco", Number(e.target.value))}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </Campo>
+                <Campo label="Desconto (%)">
+                  <input
+                    type="number"
+                    min={0}
+                    max={90}
+                    step={1}
+                    value={draft.desconto}
+                    onChange={(e) => set("desconto", Number(e.target.value))}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </Campo>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => {
-                    const { id, status, atualizadoEm, ...rest } = p;
-                    void status;
-                    void atualizadoEm;
-                    setDraft(rest);
-                    setEditandoId(id);
-                  }}
-                  className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold"
-                >
-                  Editar
-                </button>
-                {p.status === "publicado" ? (
-                  <button
-                    onClick={() =>
-                      comTicket((t) => {
-                        despublicar(p.id, t);
-                        toast.success("Post despublicado.");
-                      })
-                    }
-                    className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold"
-                  >
-                    Despublicar
-                  </button>
-                ) : (
-                  <button
-                    onClick={() =>
-                      comTicket((t) => {
-                        publicar(p.id, t);
-                        toast.success("Publicado na página inicial.");
-                      })
-                    }
-                    className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
-                  >
-                    Aprovar e publicar
-                  </button>
-                )}
-                <button
-                  onClick={() =>
-                    comTicket((t) => {
-                      remover(p.id, t);
-                      toast.success("Post removido.");
-                    })
+
+              <Campo label="Cupom Promocional">
+                <input
+                  value={draft.cupom ?? ""}
+                  maxLength={16}
+                  placeholder="Ex: DOCE15"
+                  onChange={(e) =>
+                    set("cupom", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))
                   }
-                  className="rounded-full border border-destructive px-4 py-1.5 text-xs font-semibold text-destructive"
-                >
-                  Remover
-                </button>
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono uppercase"
+                />
+              </Campo>
+
+              {/* Instagram Format & HD Media Upload */}
+              <div className="space-y-4 pt-2 border-t border-border">
+                <span className="block text-sm font-semibold">Formato no Instagram</span>
+                <FormatSelector
+                  value={(draft.formatoInstagram ?? "foto") as InstagramFormat}
+                  onChange={handleFormatChange}
+                />
+
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold">Proporção:</span>
+                  <AspectSelector
+                    value={draft.midiaFormato ?? "1:1"}
+                    options={getAspectOptions((draft.formatoInstagram ?? "foto") as InstagramFormat)}
+                    onChange={handleAspectChange}
+                  />
+                </div>
+
+                <span className="block text-sm font-semibold">Mídia em Alta Resolução (Foto ou Vídeo)</span>
+                <MediaUpload
+                  key={editandoId ?? "new"}
+                  value={draft.imagem}
+                  aspecto={draft.midiaFormato ?? "1:1"}
+                  onMediaChange={handleMediaChange}
+                />
+              </div>
+
+              {erros.length > 0 ? (
+                <ul className="space-y-1 text-xs text-destructive bg-destructive/10 p-3 rounded-md">
+                  {erros.map((e) => (
+                    <li key={e}>{e}</li>
+                  ))}
+                </ul>
+              ) : null}
+
+              {/* Multichannel Checkboxes & Action Buttons */}
+              <div className="pt-4 border-t border-border space-y-4">
+                <span className="block text-sm font-bold text-primary">Canais de Publicação:</span>
+                <div className="flex flex-wrap gap-6">
+                  <label className="flex items-center gap-2.5 text-xs font-semibold cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={publicarNoSite}
+                      onChange={(e) => setPublicarNoSite(e.target.checked)}
+                      className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <Globe className="h-4 w-4 text-emerald-600" />
+                    <span>Publicar no Site da Loja</span>
+                  </label>
+
+                  <label className="flex items-center gap-2.5 text-xs font-semibold cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={publicarNoInstagram}
+                      onChange={(e) => setPublicarNoInstagram(e.target.checked)}
+                      className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <Share2 className="h-4 w-4 text-rose-600" />
+                    <span>Publicar no Instagram (@panicadocesabor)</span>
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button
+                    onClick={() => salvar(true)}
+                    className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-[var(--shadow-warm)] hover:opacity-90 transition-opacity"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Aprovar e Publicar</span>
+                  </button>
+
+                  <button
+                    onClick={() => salvar(false)}
+                    className="rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-card transition-colors"
+                  >
+                    Salvar como Rascunho
+                  </button>
+
+                  {editandoId && (
+                    <button
+                      onClick={() => {
+                        setDraft(DRAFT_VAZIO);
+                        setEditandoId(undefined);
+                      }}
+                      className="rounded-full border border-destructive/40 text-destructive px-4 py-2.5 text-sm font-semibold hover:bg-destructive/10"
+                    >
+                      Cancelar Edição
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          ))}
-        </div>
-      </Section>
+
+            {/* Live Previews Column */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-border pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Prévia em Tempo Real
+                </span>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewAba("instagram")}
+                    className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      previewAba === "instagram"
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border text-foreground hover:bg-card"
+                    }`}
+                  >
+                    <Smartphone className="h-3 w-3" />
+                    <span>Instagram</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewAba("site")}
+                    className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      previewAba === "site"
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border text-foreground hover:bg-card"
+                    }`}
+                  >
+                    <Globe className="h-3 w-3" />
+                    <span>Site</span>
+                  </button>
+                </div>
+              </div>
+
+              {previewAba === "instagram" ? (
+                <InstagramPreview
+                  draft={draft}
+                  hashtags={hashtagsDraft}
+                  aspecto={draft.midiaFormato ?? "1:1"}
+                />
+              ) : (
+                <div className="max-w-sm mx-auto">
+                  <PostCard
+                    post={{
+                      ...draft,
+                      id: "preview-card",
+                      status: "publicado",
+                      atualizadoEm: Date.now(),
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </Section>
+      )}
+
+      {/* ABA 3: FEED DE POSTS & APROVAÇÕES */}
+      {abaAtiva === "posts" && (
+        <Section
+          id="fila"
+          titulo="Gerenciador de Publicações"
+          descricao="Aprove, publique no site, despublique ou remova postagens."
+        >
+          <div className="flex justify-end mb-4">
+            <button
+              onClick={() => {
+                setDraft(DRAFT_VAZIO);
+                setEditandoId(undefined);
+                setAbaAtiva("editor");
+              }}
+              className="flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-bold text-primary-foreground shadow"
+            >
+              <PlusCircle className="h-4 w-4" />
+              <span>Criar Novo Post</span>
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {posts.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius)] border border-border bg-card p-4 shadow-sm"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {p.imagem && (
+                    <img
+                      src={p.imagem}
+                      alt={p.titulo}
+                      className="h-12 w-12 rounded-lg object-cover border border-border shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-primary truncate">{p.titulo}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {p.categoria} · {p.status === "publicado" ? (
+                        <span className="font-bold text-emerald-600">Publicado no Site</span>
+                      ) : (
+                        <span className="font-bold text-amber-600">Rascunho</span>
+                      )}
+                      {p.desconto > 0 && ` · -${p.desconto}% (${p.cupom})`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  <button
+                    onClick={() => {
+                      const { id, status, atualizadoEm, ...rest } = p;
+                      void status;
+                      void atualizadoEm;
+                      setDraft(rest);
+                      setEditandoId(id);
+                      setAbaAtiva("editor");
+                    }}
+                    className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold hover:bg-secondary"
+                  >
+                    Editar
+                  </button>
+
+                  {p.status === "publicado" ? (
+                    <button
+                      onClick={() =>
+                        comTicket((t) => {
+                          despublicar(p.id, t);
+                          toast.success("Post despublicado do site.");
+                        })
+                      }
+                      className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold hover:bg-secondary"
+                    >
+                      Despublicar
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() =>
+                        comTicket((t) => {
+                          publicar(p.id, t);
+                          toast.success("Publicado na página inicial com sucesso!");
+                        })
+                      }
+                      className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm"
+                    >
+                      Aprovar e publicar
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() =>
+                      comTicket((t) => {
+                        remover(p.id, t);
+                        toast.success("Post removido.");
+                      })
+                    }
+                    className="rounded-full border border-destructive/50 px-4 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* ABA 4: CONFIGURAÇÃO & INSTAGRAM */}
+      {abaAtiva === "instagram" && (
+        <Section
+          id="config-instagram"
+          titulo="Configuração & Identidade do Instagram"
+          descricao="Sincronização visual, extração da paleta de cores predominante e portfólio fotográfico do perfil @panicadocesabor."
+        >
+          <ConfigPanel />
+        </Section>
+      )}
     </>
   );
 }
 
 function Campo({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block space-y-1">
-      <span className="text-sm font-semibold">{label}</span>
+    <label className="block space-y-1.5">
+      <span className="text-xs font-bold text-foreground">{label}</span>
       {children}
     </label>
   );

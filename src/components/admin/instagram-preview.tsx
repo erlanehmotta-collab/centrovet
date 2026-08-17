@@ -1,0 +1,115 @@
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Sparkles } from "lucide-react";
+import type { PostDraft } from "@/lib/content/schema";
+
+export function InstagramPreview({
+  draft,
+  hashtags = "#panificadoradocesabor #padariaartesanal #docescaseiros #paoquentinho",
+  aspecto = "1:1",
+}: {
+  draft: PostDraft;
+  hashtags?: string;
+  aspecto?: string;
+}) {
+  const arroba = "@panicadocesabor";
+  const nomeLoja = "Panificadora Doce Sabor";
+
+  const getMediaContainerAspect = () => {
+    if (aspecto === "4:5") return "aspect-[4/5]";
+    if (aspecto === "9:16") return "aspect-[9/16]";
+    return "aspect-square";
+  };
+
+  return (
+    <div className="mx-auto max-w-[340px] rounded-[38px] border-[10px] border-slate-900 bg-slate-950 p-2 shadow-2xl ring-1 ring-slate-800">
+      {/* Smartphone Speaker / Notch */}
+      <div className="mx-auto mb-2 h-4 w-28 rounded-full bg-slate-800" />
+
+      {/* Screen Content */}
+      <div className="overflow-hidden rounded-[26px] bg-background text-foreground shadow-inner">
+        {/* Instagram Header */}
+        <div className="flex items-center justify-between border-b border-border/40 px-3 py-2 text-xs">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[1.5px]">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-background font-bold text-[10px] text-primary">
+                DS
+              </div>
+            </div>
+            <div>
+              <span className="block font-bold leading-none text-[11px]">{arroba}</span>
+              <span className="text-[9px] text-muted-foreground">{nomeLoja}</span>
+            </div>
+          </div>
+          <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+        </div>
+
+        {/* Media Container */}
+        <div className={`relative w-full overflow-hidden bg-black/5 ${getMediaContainerAspect()}`}>
+          {draft.imagem ? (
+            draft.imagem.match(/\.(mp4|mov)/i) ? (
+              <video
+                src={draft.imagem}
+                controls
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={draft.imagem}
+                alt={draft.titulo}
+                className="h-full w-full object-cover transition-all"
+              />
+            )
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center bg-muted/40 p-4 text-center">
+              <Sparkles className="h-8 w-8 text-primary/40 mb-2" />
+              <p className="text-xs font-semibold text-muted-foreground">Mídia em Alta Definição</p>
+              <p className="text-[10px] text-muted-foreground/70">1080x1080 (1:1) ou 1080x1350 (4:5)</p>
+            </div>
+          )}
+
+          {draft.desconto > 0 && (
+            <div className="absolute top-2 right-2 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-md">
+              -{draft.desconto}% OFF
+            </div>
+          )}
+        </div>
+
+        {/* Action Buttons */}
+        <div className="px-3 pt-2">
+          <div className="flex items-center justify-between text-foreground">
+            <div className="flex items-center gap-3">
+              <Heart className="h-4 w-4 transition-colors hover:text-rose-500 cursor-pointer" />
+              <MessageCircle className="h-4 w-4 cursor-pointer" />
+              <Send className="h-4 w-4 cursor-pointer" />
+            </div>
+            <Bookmark className="h-4 w-4 cursor-pointer" />
+          </div>
+
+          <div className="mt-2 text-[10px] font-bold">142 curtidas</div>
+
+          {/* Caption */}
+          <div className="mt-1 space-y-1 text-[11px] leading-relaxed">
+            <p>
+              <strong className="mr-1">{arroba}</strong>
+              <span className="font-semibold text-primary">{draft.titulo || "Título da publicação"}</span>
+            </p>
+            <p className="text-muted-foreground text-[10px]">
+              {draft.legenda || "Legenda do post com descrição do produto delicioso e quentinho."}
+            </p>
+            {draft.cupom ? (
+              <p className="text-[10px] font-bold text-rose-600">
+                🏷️ Use o cupom: <span className="bg-rose-50 px-1 py-0.5 rounded text-rose-700">{draft.cupom}</span>
+              </p>
+            ) : null}
+            <p className="text-[9px] text-blue-600 leading-normal pt-1">{hashtags}</p>
+          </div>
+
+          {/* Comments and Timestamp */}
+          <p className="mt-2 pb-3 text-[9px] text-muted-foreground uppercase tracking-wider">
+            Há 5 minutos · Ver todos os 18 comentários
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
