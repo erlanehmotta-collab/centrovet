@@ -551,8 +551,11 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     min={0}
                     max={9999}
                     step="0.5"
-                    value={draft.preco}
-                    onChange={(e) => set("preco", Number(e.target.value))}
+                    value={draft.preco === 0 ? "" : draft.preco}
+                    placeholder="Ex: 25.00"
+                    onChange={(e) =>
+                      set("preco", e.target.value === "" ? 0 : Number(e.target.value))
+                    }
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   />
                 </Campo>
@@ -562,8 +565,11 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     min={0}
                     max={90}
                     step={1}
-                    value={draft.desconto}
-                    onChange={(e) => set("desconto", Number(e.target.value))}
+                    value={draft.desconto === 0 ? "" : draft.desconto}
+                    placeholder="Ex: 15"
+                    onChange={(e) =>
+                      set("desconto", e.target.value === "" ? 0 : Number(e.target.value))
+                    }
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   />
                 </Campo>
