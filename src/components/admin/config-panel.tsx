@@ -50,7 +50,7 @@ export function ConfigPanel() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-primary">@panicadocesabor</h3>
+                <h3 className="text-lg font-bold text-primary">@panificadocesabor</h3>
                 <span className="flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="h-3 w-3" />
                   Sincronizado
@@ -72,7 +72,7 @@ export function ConfigPanel() {
               <span>{sincronizando ? "Extraindo dados..." : "Atualizar Fotos & Cores"}</span>
             </button>
             <a
-              href="https://instagram.com/panicadocesabor"
+              href="https://instagram.com/panificadocesabor"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 shadow-sm"
@@ -91,7 +91,7 @@ export function ConfigPanel() {
           <div>
             <h4 className="text-base font-bold text-primary">Paleta de Cores Predominante Extraída</h4>
             <p className="text-xs text-muted-foreground">
-              Extraída harmonicamente das postagens do feed do @panicadocesabor para alimentar a identidade visual
+              Extraída harmonicamente das postagens do feed do @panificadocesabor para alimentar a identidade visual
             </p>
           </div>
         </div>

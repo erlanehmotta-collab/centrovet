@@ -76,7 +76,7 @@ export function InstagramPublisherModal({
           <div className="flex justify-between text-xs font-semibold">
             <span className="text-muted-foreground">
               {etapa === 1 && "Otimizando mídia em alta resolução (1080p)..."}
-              {etapa === 2 && "Enviando para o Instagram @panicadocesabor..."}
+              {etapa === 2 && "Enviando para o Instagram @panificadocesabor..."}
               {etapa === 3 && "Publicando no catálogo e feed da loja..."}
               {etapa === 4 && "Publicação concluída com sucesso!"}
             </span>
@@ -106,7 +106,7 @@ export function InstagramPublisherModal({
           <div className="flex items-center gap-2 rounded-xl border border-border bg-background p-3">
             <Instagram className="h-4 w-4 text-rose-600" />
             <div className="text-xs">
-              <span className="block font-semibold">@panicadocesabor</span>
+              <span className="block font-semibold">@panificadocesabor</span>
               <span className="text-[10px] text-muted-foreground">
                 {publicarInstagram ? (etapa === 4 ? "✓ Postado" : "Transmitindo...") : "Desmarcado"}
               </span>

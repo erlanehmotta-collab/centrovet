@@ -536,7 +536,7 @@ export function CampaignCalendar({
                     PDS
                   </div>
                   <div>
-                    <span className="block text-xs font-bold text-white drop-shadow">panicadocesabor</span>
+                    <span className="block text-xs font-bold text-white drop-shadow">panificadocesabor</span>
                     <span className="block text-[9px] text-white/80">Campanha Programada</span>
                   </div>
                 </div>

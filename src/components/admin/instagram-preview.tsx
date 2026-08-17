@@ -10,7 +10,7 @@ export function InstagramPreview({
   hashtags?: string;
   aspecto?: string;
 }) {
-  const arroba = "@panicadocesabor";
+  const arroba = "@panificadocesabor";
   const nomeLoja = "Panificadora Doce Sabor";
 
   const getMediaContainerAspect = () => {

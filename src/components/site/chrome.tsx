@@ -54,6 +54,14 @@ export function SiteFooter() {
         <div className="text-sm">
           <p className="font-semibold">Fale com a gente</p>
           <p className="mt-2 text-muted-foreground">{SITE.telefone}</p>
+          <a
+            href={SITE.instagramUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 block text-primary font-semibold hover:underline"
+          >
+            Instagram: {SITE.instagram}
+          </a>
           <Link to="/admin" className="mt-4 inline-block text-xs text-muted-foreground underline">
             Área do administrador
           </Link>

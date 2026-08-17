@@ -14,6 +14,8 @@ export const SITE = Object.freeze({
   endereco: "Rua das Acácias, 214 — Centro",
   telefone: "(11) 99999-0000",
   whatsapp: "5511999990000",
+  instagram: "@panificadocesabor",
+  instagramUrl: "https://instagram.com/panificadocesabor",
   horarios: "Seg a Sáb 06h–20h · Dom 06h–13h",
 });
 

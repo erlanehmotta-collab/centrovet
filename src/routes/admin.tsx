@@ -440,7 +440,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
               }`}
             >
               <Settings className="h-4 w-4" />
-              <span>Configuração @panicadocesabor</span>
+              <span>Configuração @panificadocesabor</span>
             </button>
           </div>
 
@@ -704,7 +704,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                       className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
                     />
                     <Share2 className="h-4 w-4 text-rose-600" />
-                    <span>Publicar no Instagram (@panicadocesabor)</span>
+                    <span>Publicar no Instagram (@panificadocesabor)</span>
                   </label>
                 </div>
 
@@ -931,7 +931,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         <Section
           id="config-instagram"
           titulo="Configuração & Identidade do Instagram"
-          descricao="Sincronização visual, extração da paleta de cores predominante e portfólio fotográfico do perfil @panicadocesabor."
+          descricao="Sincronização visual, extração da paleta de cores predominante e portfólio fotográfico do perfil @panificadocesabor."
         >
           <ConfigPanel />
         </Section>
