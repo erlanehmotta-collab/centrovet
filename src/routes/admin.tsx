@@ -43,6 +43,7 @@ import { InstagramPreview } from "@/components/admin/instagram-preview";
 import { AiChat } from "@/components/admin/ai-chat";
 import { ConfigPanel } from "@/components/admin/config-panel";
 import { InstagramPublisherModal } from "@/components/admin/instagram-publisher";
+import { processAiPrompt } from "@/lib/ai/assistant";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
