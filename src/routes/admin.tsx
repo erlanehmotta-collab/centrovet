@@ -644,40 +644,132 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   onMediaChange={handleMediaChange}
                 />
 
-                {/* Text Overlay on Media Input */}
-                <div className="rounded-xl border border-border/90 bg-background/60 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-primary">Escrever Texto Sobre a Mídia (Overlay na Foto/Vídeo)</span>
-                    <span className="text-[10px] text-muted-foreground">Tipografia Elegante</span>
+                {/* Text Overlay on Media Input with AI & Animated Typography */}
+                <div className="rounded-xl border border-border/90 bg-background/60 p-4 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="block text-xs font-bold text-primary">Texto & Tipografia Sobre a Mídia (Overlay)</span>
+                      <span className="text-[10px] text-muted-foreground">Frases de impacto gravadas diretamente na foto ou vídeo</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const promptTema = draft.titulo?.trim() || "Especialidade artesanal da padaria";
+                        const resp = processAiPrompt(promptTema);
+                        if (resp.draft.textoSobreMidia) {
+                          set("textoSobreMidia", resp.draft.textoSobreMidia);
+                          if (resp.draft.estiloSobreMidia) {
+                            set("estiloSobreMidia", resp.draft.estiloSobreMidia);
+                          }
+                          set("animacaoTexto", "brilho");
+                          set("corTexto", "dourado");
+                          toast.success(`Frase de impacto criada para "${promptTema}"!`);
+                        }
+                      }}
+                      className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-1 text-[11px] font-bold transition-colors shadow-xs"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>✨ Criar Frase com IA</span>
+                    </button>
                   </div>
 
                   <input
                     value={draft.textoSobreMidia ?? ""}
-                    maxLength={80}
-                    placeholder="Ex: Fornada das 16h 🥖 · Feito Hoje ou 15% OFF"
+                    maxLength={120}
+                    placeholder="Ex: Doce de Leite no Ponto de Colher 🍯 ou 15% OFF Só Hoje"
                     onChange={(e) => set("textoSobreMidia", e.target.value)}
-                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm font-medium"
+                    className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-primary/40 focus:outline-none"
                   />
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-xs font-semibold text-muted-foreground">Estilo do Texto:</span>
-                    {(["base", "topo", "centro", "badge"] as const).map((pos) => (
-                      <button
-                        key={pos}
-                        type="button"
-                        onClick={() => set("estiloSobreMidia", pos)}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                          (draft.estiloSobreMidia || "base") === pos
-                            ? "bg-primary text-primary-foreground shadow-sm"
-                            : "border border-border bg-card text-foreground hover:bg-secondary"
-                        }`}
-                      >
-                        {pos === "base" && "Faixa Inferior (Base)"}
-                        {pos === "topo" && "Faixa Superior (Topo)"}
-                        {pos === "centro" && "Destaque Central"}
-                        {pos === "badge" && "Selo / Badge Dourado"}
-                      </button>
-                    ))}
+                  {/* Posição / Estilo do Texto */}
+                  <div className="space-y-1.5 pt-1">
+                    <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      Posição do Texto na Foto:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(["base", "topo", "centro", "badge"] as const).map((pos) => (
+                        <button
+                          key={pos}
+                          type="button"
+                          onClick={() => set("estiloSobreMidia", pos)}
+                          className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                            (draft.estiloSobreMidia || "base") === pos
+                              ? "bg-primary text-primary-foreground shadow-sm font-bold"
+                              : "border border-border bg-card text-foreground hover:bg-secondary"
+                          }`}
+                        >
+                          {pos === "base" && "Faixa Inferior (Base)"}
+                          {pos === "topo" && "Faixa Superior (Topo)"}
+                          {pos === "centro" && "Destaque Central"}
+                          {pos === "badge" && "Selo Dourado"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Efeitos & Animações das Letras */}
+                  <div className="space-y-1.5 pt-1">
+                    <span className="block text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" />
+                      <span>Efeitos & Animação das Letras:</span>
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: "nenhuma", label: "Estático" },
+                        { id: "neon", label: "🌟 Neon Dourado" },
+                        { id: "brilho", label: "💫 Brilho & Luz" },
+                        { id: "flutuante", label: "🌊 Flutuante" },
+                        { id: "fogo", label: "🔥 Destaque Vibrante" },
+                        { id: "pulso", label: "💓 Pulso Suave" },
+                      ].map((anim) => (
+                        <button
+                          key={anim.id}
+                          type="button"
+                          onClick={() => set("animacaoTexto", anim.id as PostDraft["animacaoTexto"])}
+                          className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                            (draft.animacaoTexto || "nenhuma") === anim.id
+                              ? "bg-amber-500 text-neutral-950 font-black shadow-sm"
+                              : "border border-border bg-card text-foreground hover:bg-secondary"
+                          }`}
+                        >
+                          {anim.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Cores da Tipografia */}
+                  <div className="space-y-1.5 pt-1">
+                    <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      Cor da Letra:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { id: "dourado", label: "Dourado Trigo", bg: "#f59e0b" },
+                        { id: "branco", label: "Branco Neve", bg: "#ffffff" },
+                        { id: "caramelo", label: "Caramelo", bg: "#d97706" },
+                        { id: "rosa", label: "Rosa Doce", bg: "#f43f5e" },
+                        { id: "amarelo", label: "Amarelo Vibrante", bg: "#eab308" },
+                      ].map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => set("corTexto", c.id as PostDraft["corTexto"])}
+                          className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold border transition-all ${
+                            (draft.corTexto || "dourado") === c.id
+                              ? "border-primary bg-primary/10 text-primary font-bold shadow-xs"
+                              : "border-border bg-card text-muted-foreground hover:bg-secondary"
+                          }`}
+                        >
+                          <span
+                            className="h-2.5 w-2.5 rounded-full border border-black/20"
+                            style={{ backgroundColor: c.bg }}
+                          />
+                          <span>{c.label}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

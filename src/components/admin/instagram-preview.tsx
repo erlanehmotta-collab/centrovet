@@ -19,15 +19,36 @@ export function InstagramPreview({
     return "aspect-square";
   };
 
+  const getTextAnimationClass = () => {
+    const anim = draft.animacaoTexto;
+    if (anim === "pulso") return "animate-pulse";
+    if (anim === "flutuante") return "animate-bounce";
+    if (anim === "fogo") return "animate-pulse drop-shadow-[0_0_10px_rgba(244,63,94,0.9)]";
+    if (anim === "neon") return "drop-shadow-[0_0_12px_rgba(251,191,36,0.95)]";
+    if (anim === "brilho") return "drop-shadow-[0_0_8px_rgba(255,255,255,0.9)]";
+    return "";
+  };
+
+  const getTextColorClass = () => {
+    const cor = draft.corTexto;
+    if (cor === "dourado") return "text-amber-300";
+    if (cor === "rosa") return "text-rose-300";
+    if (cor === "amarelo") return "text-yellow-300";
+    if (cor === "caramelo") return "text-orange-200";
+    return "text-white";
+  };
+
   const renderTextOverlay = () => {
     if (!draft.textoSobreMidia) return null;
 
     const estilo = draft.estiloSobreMidia || "base";
+    const animClass = getTextAnimationClass();
+    const colorClass = getTextColorClass();
 
     if (estilo === "topo") {
       return (
-        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/80 via-black/40 to-transparent p-3 pt-4 text-center">
-          <span className="inline-block font-[family-name:var(--font-display)] text-xs sm:text-sm font-bold text-white tracking-wide drop-shadow-md">
+        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-3 pt-4 text-center">
+          <span className={`inline-block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md ${colorClass} ${animClass}`}>
             {draft.textoSobreMidia}
           </span>
         </div>
@@ -36,9 +57,9 @@ export function InstagramPreview({
 
     if (estilo === "centro") {
       return (
-        <div className="absolute inset-0 flex items-center justify-center p-4">
-          <div className="rounded-xl border border-white/30 bg-black/55 px-4 py-2.5 text-center backdrop-blur-sm shadow-xl max-w-[85%]">
-            <span className="block font-[family-name:var(--font-display)] text-xs sm:text-sm font-bold text-white tracking-wide">
+        <div className="absolute inset-0 flex items-center justify-center p-3">
+          <div className="rounded-xl border border-white/30 bg-black/60 px-3.5 py-2 text-center backdrop-blur-md shadow-2xl max-w-[90%]">
+            <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide ${colorClass} ${animClass}`}>
               {draft.textoSobreMidia}
             </span>
           </div>
@@ -48,8 +69,8 @@ export function InstagramPreview({
 
     if (estilo === "badge") {
       return (
-        <div className="absolute bottom-3 left-3 max-w-[80%]">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-amber-200 backdrop-blur-md shadow-lg">
+        <div className="absolute bottom-2.5 left-2.5 max-w-[85%]">
+          <div className={`inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-slate-950/90 px-3 py-1 text-[11px] font-black backdrop-blur-md shadow-lg ${colorClass} ${animClass}`}>
             <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
             <span className="truncate">{draft.textoSobreMidia}</span>
           </div>
@@ -59,8 +80,8 @@ export function InstagramPreview({
 
     // Default: 'base'
     return (
-      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-6 text-left">
-        <span className="block font-[family-name:var(--font-display)] text-xs sm:text-sm font-bold text-white tracking-wide drop-shadow">
+      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2.5 pt-6 text-left">
+        <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md ${colorClass} ${animClass}`}>
           {draft.textoSobreMidia}
         </span>
       </div>

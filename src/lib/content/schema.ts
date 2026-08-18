@@ -68,6 +68,10 @@ export const postDraftSchema = z.object({
   textoSobreMidia: safeText(120).optional(),
   /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge'. */
   estiloSobreMidia: z.enum(["topo", "centro", "base", "badge"]).optional(),
+  /** Efeito de animação tipográfica nas letras sobre a mídia. */
+  animacaoTexto: z.enum(["nenhuma", "pulso", "brilho", "flutuante", "fogo", "neon"]).optional(),
+  /** Cor da tipografia sobre a mídia. */
+  corTexto: z.enum(["dourado", "branco", "caramelo", "rosa", "amarelo"]).optional(),
 });
 
 export type PostDraft = z.infer<typeof postDraftSchema>;
