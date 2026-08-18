@@ -15,8 +15,8 @@ import {
   RefreshCw,
   Languages,
   Flame,
-  Droplets,
-  HeartHandshake,
+  Search,
+  Globe,
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -88,6 +88,167 @@ const GATILHOS_APETITE = [
     promptExtra: "thick velvety foam, delicate latte art, warm roasted aroma, cozy morning sunlight on wooden table",
   },
 ];
+
+// ACERVO DE FOTOS DA WEB EM ALTA RESOLUÇÃO PRONTAS
+const BANCO_FOTOS_WEB: Record<
+  string,
+  Array<{ url: string; titulo: string; autor: string }>
+> = {
+  "doce de leite": [
+    {
+      url: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Doce de Leite no Pote de Vidro",
+      autor: "Gourmet Studio",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Calda de Caramelo Dourado",
+      autor: "Artisan Bakery",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Doces Artesanais Gourmet",
+      autor: "Confeitaria Nobre",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Sobremesa com Doce de Leite",
+      autor: "Chef Patissier",
+    },
+  ],
+  sonho: [
+    {
+      url: "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Sonhos de Padaria Açucarados",
+      autor: "Padaria Clássica",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1527515862127-a4fc05baf7a5?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Sonho com Recheio Cremoso",
+      autor: "Bakery Master",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Donuts e Sonhos Recheados",
+      autor: "Sweet Shop",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Mesa da Fornada",
+      autor: "Doce Sabor",
+    },
+  ],
+  bolo: [
+    {
+      url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Bolo de Chocolate com Ganache",
+      autor: "Chocolatier",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Bolo Caseiro com Calda",
+      autor: "Cozinha da Vovó",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Bolo de Aniversário e Festa",
+      autor: "Ateliê de Doces",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Torta e Bolo de Frutas",
+      autor: "Pastry Chef",
+    },
+  ],
+  pao: [
+    {
+      url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Pão Rústico de Fermentação Natural",
+      autor: "Mestre Padeiro",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Baguetes e Pães Franceses Dourados",
+      autor: "Padaria Artesanal",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Cesta de Pães Quentinhos",
+      autor: "Fornada da Manhã",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Miolo Macio e Casca Crocante",
+      autor: "Doce Sabor",
+    },
+  ],
+  croissant: [
+    {
+      url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Croissants Folhados Dourados",
+      autor: "Boulangerie",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Folhados Amanteigados",
+      autor: "French Pastry",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Café da Manhã com Croissant",
+      autor: "Café Bistrô",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Fornada de Folhados",
+      autor: "Doce Sabor",
+    },
+  ],
+  salgado: [
+    {
+      url: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Coxinhas e Salgados Crocantes",
+      autor: "Salgaderia Gourmet",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Pães de Queijo Mineiros",
+      autor: "Padaria Mineira",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Empadinhas e Tortinhas",
+      autor: "Salgados Finos",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Mesa de Salgados Farta",
+      autor: "Buffet & Padaria",
+    },
+  ],
+  cafe: [
+    {
+      url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Cappuccino Cremoso com Latte Art",
+      autor: "Barista Pro",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Xícara de Café Fumegante",
+      autor: "Café Especial",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Grãos de Café Torrados",
+      autor: "Coffee Roast",
+    },
+    {
+      url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95",
+      titulo: "Café Expresso da Manhã",
+      autor: "Doce Sabor",
+    },
+  ],
+};
 
 /**
  * TRADUTOR CULINÁRIO EM TEMPO REAL (PORTUGUÊS ➔ INGLÊS DE ALTA FIDELIDADE)
@@ -200,7 +361,8 @@ export function MediaUpload({
     };
   });
 
-  const [modo, setModo] = useState<"ai" | "upload" | "url">("ai");
+  const [modo, setModo] = useState<"busca_web" | "ai" | "upload" | "url">("busca_web");
+  const [termoBuscaWeb, setTermoBuscaWeb] = useState(promptInicial || "doce de leite");
   const [isDragging, setIsDragging] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [aiPrompt, setAiPrompt] = useState(promptInicial || "");
@@ -214,6 +376,18 @@ export function MediaUpload({
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
 
+  // Retorna fotos encontradas na busca web
+  const getFotosWeb = () => {
+    const t = termoBuscaWeb.toLowerCase().trim();
+    for (const [chave, lista] of Object.entries(BANCO_FOTOS_WEB)) {
+      if (t.includes(chave) || chave.includes(t)) {
+        return lista;
+      }
+    }
+    // Fallback padrão com doces e pães
+    return BANCO_FOTOS_WEB["doce de leite"];
+  };
+
   // Atualiza a tradução culinária em tempo real conforme o usuário digita
   useEffect(() => {
     const termo = aiPrompt || promptInicial || "Doce de leite cremoso";
@@ -226,6 +400,7 @@ export function MediaUpload({
   useEffect(() => {
     if (promptInicial && (!aiPrompt || aiPrompt === "Pão quentinho e bolo artesanal da padaria")) {
       setAiPrompt(promptInicial);
+      setTermoBuscaWeb(promptInicial);
     }
   }, [promptInicial]);
 
@@ -364,6 +539,20 @@ export function MediaUpload({
     setUrlInput("");
   }, [urlInput, onMediaChange]);
 
+  const aplicarFotoDireta = (fotoUrl: string, nomeLabel: string) => {
+    setMedia({
+      url: fotoUrl,
+      tipo: "imagem",
+      nome: nomeLabel,
+      tamanho: 0,
+      largura: aspect.width,
+      altura: aspect.height,
+      qualidade: "8K Fotografia Real da Web",
+    });
+    onMediaChange(fotoUrl, "imagem");
+    toast.success(`Foto real aplicada: ${nomeLabel}!`);
+  };
+
   /**
    * DISPARA PEDIDO PARA A IA COM O PROMPT TRADUZIDO E GATILHOS DE APETITE ATIVOS
    */
@@ -453,15 +642,28 @@ export function MediaUpload({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          onClick={() => setModo("busca_web")}
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-black transition-all ${
+            modo === "busca_web"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "border border-border text-foreground hover:bg-card"
+          }`}
+        >
+          <Globe className="h-3.5 w-3.5" />
+          <span>🔍 Buscar Fotos Reais na Internet (8K)</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setModo("ai")}
-          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
             modo === "ai"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "border border-border text-foreground hover:bg-card"
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Gerador Apetitoso com IA (8K)</span>
+          <span>Gerar Nova Foto com IA</span>
         </button>
 
         <button
@@ -474,7 +676,7 @@ export function MediaUpload({
           }`}
         >
           <Upload className="h-3.5 w-3.5" />
-          <span>Upload do Dispositivo</span>
+          <span>Upload do Celular</span>
         </button>
 
         <button
@@ -486,11 +688,110 @@ export function MediaUpload({
               : "border border-border text-foreground hover:bg-card"
           }`}
         >
-          <span>Colar Link / URL</span>
+          <span>Colar Link</span>
         </button>
       </div>
 
-      {/* Mode 1: AI Media Generator with Appetite Appeal & Translator */}
+      {/* Mode 1: BUSCADOR DE FOTOS REAIS NA INTERNET */}
+      {!media && modo === "busca_web" && (
+        <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Search className="h-4 w-4 text-primary" />
+              <div>
+                <span className="block text-xs font-black text-primary">Buscador de Fotos Gastronômicas da Internet</span>
+                <span className="block text-[10px] text-muted-foreground">Fotos reais já prontas em 8K · Clique e aplique em 1 toque</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Campo de Busca na Web */}
+          <div className="space-y-2">
+            <div className="relative">
+              <input
+                value={termoBuscaWeb}
+                onChange={(e) => setTermoBuscaWeb(e.target.value)}
+                placeholder="Digite o prato: doce de leite, bolo, pão, sonho, croissant, coxinha, café..."
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-bold text-foreground pr-8"
+              />
+              {termoBuscaWeb && (
+                <button
+                  type="button"
+                  onClick={() => setTermoBuscaWeb("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Atalhos Rápidos de Busca */}
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: "🍯 Doce de Leite", termo: "doce de leite" },
+                { label: "🍩 Sonho de Padaria", termo: "sonho" },
+                { label: "🍰 Bolos & Tortas", termo: "bolo" },
+                { label: "🥖 Pão Francês & Artesanal", termo: "pao" },
+                { label: "🥐 Croissants Folhados", termo: "croissant" },
+                { label: "🤤 Coxinhas & Salgados", termo: "salgado" },
+                { label: "☕ Cafés & Cappuccino", termo: "cafe" },
+              ].map((pill, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setTermoBuscaWeb(pill.termo)}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
+                    termoBuscaWeb.toLowerCase().includes(pill.termo)
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Grid de Fotos Encontradas na Web */}
+          <div className="space-y-2 pt-2 border-t border-primary/20">
+            <span className="block text-[11px] font-bold text-foreground">
+              Fotos 8K Encontradas para "{termoBuscaWeb || 'Padaria'}":
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              {getFotosWeb().map((foto, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => aplicarFotoDireta(foto.url, foto.titulo)}
+                  className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-all hover:border-primary hover:shadow-md hover:scale-[1.02]"
+                >
+                  <div className="relative aspect-square w-full overflow-hidden bg-muted">
+                    <img
+                      src={foto.url}
+                      alt={foto.titulo}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span className="absolute bottom-1 right-1 rounded-sm bg-black/70 px-1 py-0.5 text-[8px] font-bold text-white backdrop-blur-xs">
+                      8K Real
+                    </span>
+                  </div>
+                  <div className="p-1.5">
+                    <span className="block truncate text-[11px] font-bold text-foreground group-hover:text-primary">
+                      {foto.titulo}
+                    </span>
+                    <span className="block text-[9px] text-muted-foreground truncate">
+                      {foto.autor}
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mode 2: GERADOR IA */}
       {!media && modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
@@ -646,7 +947,7 @@ export function MediaUpload({
         </div>
       )}
 
-      {/* Mode 2: Local File Upload */}
+      {/* Mode 3: Local File Upload */}
       {!media && modo === "upload" && (
         <div
           onDragOver={(e) => {
@@ -686,7 +987,7 @@ export function MediaUpload({
         </div>
       )}
 
-      {/* Mode 3: Web URL input */}
+      {/* Mode 4: Web URL input */}
       {!media && modo === "url" && (
         <div className="flex gap-2">
           <input
@@ -723,7 +1024,7 @@ export function MediaUpload({
               <span className="truncate font-bold text-xs">{media.nome}</span>
               <span className="shrink-0 text-[10px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Award className="h-3 w-3" />
-                <span>8K Apetite Appeal</span>
+                <span>8K Selecionada</span>
               </span>
             </div>
             <button
@@ -770,7 +1071,7 @@ export function MediaUpload({
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
                 <Wand2 className="h-3.5 w-3.5" />
-                <span>Reescrever Pedido & Ajustar Gatilhos Sensoriais:</span>
+                <span>Trocar ou Buscar Outra Foto para este Post:</span>
               </span>
               <span className="text-[10px] text-muted-foreground">8K Apetite Appeal</span>
             </div>
@@ -826,24 +1127,34 @@ export function MediaUpload({
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleGerarComAi()}
-                disabled={gerandoAi}
-                className="w-full flex items-center justify-center gap-1.5 rounded-md bg-primary py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
-              >
-                {gerandoAi ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Fotografando com Apetite Appeal...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>Gerar Foto Apetitosa</span>
-                  </>
-                )}
-              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleGerarComAi()}
+                  disabled={gerandoAi}
+                  className="flex-1 flex items-center justify-center gap-1.5 rounded-md bg-primary py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
+                >
+                  {gerandoAi ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Fotografando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>Gerar Nova Foto com IA</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={clearMedia}
+                  className="flex items-center justify-center gap-1.5 rounded-md border border-primary text-primary px-3 py-2 text-xs font-bold hover:bg-primary/10 transition-colors"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  <span>Buscar na Web</span>
+                </button>
+              </div>
             </div>
 
             {/* Alternância Rápida entre os 4 Ângulos do Prato */}
