@@ -58,6 +58,8 @@ export const postDraftSchema = z.object({
     .optional()
     .or(z.literal("")),
   imagem: mediaUrl,
+  /** Array com fotos adicionais para o modo carrossel no Instagram. */
+  imagensCarrossel: z.array(z.string()).max(10).optional(),
   /** Formato do post no Instagram (somente metadado, não altera layout). */
   formatoInstagram: z.enum(["foto", "carrossel", "reels", "stories"]).optional(),
   /** Proporção da mídia: 1:1 (quadrado), 4:5 (vertical), 9:16 (reels/stories). */

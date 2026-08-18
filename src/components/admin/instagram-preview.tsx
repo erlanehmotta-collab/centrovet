@@ -1,5 +1,24 @@
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Sparkles, Type, Award, Flame, Wheat, Crown } from "lucide-react";
+import { useState } from "react";
+import {
+  Heart,
+  MessageCircle,
+  Send,
+  Bookmark,
+  MoreHorizontal,
+  Sparkles,
+  Type,
+  Award,
+  Flame,
+  Wheat,
+  Crown,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+} from "lucide-react";
 import type { PostDraft } from "@/lib/content/schema";
+import paes from "@/assets/post-paes.jpg";
+import bolo from "@/assets/post-bolo.jpg";
+import brigadeiro from "@/assets/post-brigadeiro.jpg";
 
 export function InstagramPreview({
   draft,
@@ -12,6 +31,35 @@ export function InstagramPreview({
 }) {
   const arroba = "@panificadocesabor";
   const nomeLoja = "Panificadora Doce Sabor";
+
+  const isCarrossel = draft.formatoInstagram === "carrossel";
+  const isStories = draft.formatoInstagram === "stories" || draft.formatoInstagram === "reels" || aspecto === "9:16";
+  const [slideAtual, setSlideAtual] = useState(0);
+
+  // Lista de imagens para navegação em carrossel
+  const listaImagens: string[] = isCarrossel
+    ? draft.imagensCarrossel && draft.imagensCarrossel.length > 0
+      ? draft.imagensCarrossel
+      : [
+          draft.imagem || paes,
+          bolo,
+          brigadeiro,
+          "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
+        ]
+    : [draft.imagem || paes];
+
+  const totalSlides = listaImagens.length;
+  const imagemAtiva = listaImagens[slideAtual % totalSlides] || draft.imagem || paes;
+
+  const proximoSlide = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setSlideAtual((prev) => (prev + 1) % totalSlides);
+  };
+
+  const slideAnterior = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setSlideAtual((prev) => (prev - 1 + totalSlides) % totalSlides);
+  };
 
   const getMediaContainerAspect = () => {
     if (aspecto === "4:5") return "aspect-[4/5]";
@@ -40,7 +88,6 @@ export function InstagramPreview({
 
   const renderTextOverlay = () => {
     if (!draft.textoSobreMidia) return null;
-
     const estilo = draft.estiloSobreMidia || "badge-dourado";
     const animClass = getTextAnimationClass();
     const colorClass = getTextColorClass();
@@ -71,7 +118,7 @@ export function InstagramPreview({
       );
     }
 
-    // 2. SELO ARTESANAL RÚSTICO / FORNADA
+    // 3. SELO ARTESANAL RÚSTICO / FORNADA
     if (estilo === "badge-artesanal") {
       return (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
@@ -83,7 +130,7 @@ export function InstagramPreview({
       );
     }
 
-    // 3. SELO PREMIUM / COROA
+    // 4. SELO PREMIUM / COROA
     if (estilo === "badge-premium") {
       return (
         <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
@@ -96,7 +143,7 @@ export function InstagramPreview({
       );
     }
 
-    // 4. SELO DE OFERTA / CUPOM VIBRANTE
+    // 5. SELO DE OFERTA / CUPOM VIBRANTE
     if (estilo === "badge-promocao") {
       return (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
@@ -108,7 +155,7 @@ export function InstagramPreview({
       );
     }
 
-    // 5. FAIXA CENTRALIZADA TRANSLÚCIDA
+    // 6. FAIXA CENTRALIZADA TRANSLÚCIDA
     if (estilo === "centro") {
       return (
         <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
@@ -121,7 +168,7 @@ export function InstagramPreview({
       );
     }
 
-    // 6. FAIXA SUPERIOR CENTRALIZADA
+    // 7. FAIXA SUPERIOR CENTRALIZADA
     if (estilo === "topo") {
       return (
         <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-3 pt-4 text-center z-10">
@@ -132,7 +179,7 @@ export function InstagramPreview({
       );
     }
 
-    // 7. FAIXA INFERIOR CENTRALIZADA (BASE)
+    // 8. FAIXA INFERIOR CENTRALIZADA (BASE)
     return (
       <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2.5 pt-6 text-center z-10">
         <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md text-center ${colorClass} ${animClass}`}>
@@ -142,50 +189,44 @@ export function InstagramPreview({
     );
   };
 
-  const isStory = aspecto === "9:16" || draft.formatoInstagram === "stories";
-
-  if (isStory) {
+  // Modo Stories / Reels
+  if (isStories) {
     return (
-      <div className="mx-auto w-full max-w-[280px] h-[500px] rounded-[32px] border-[7px] border-slate-900 bg-slate-950 p-2 shadow-2xl ring-1 ring-slate-800 animate-in fade-in duration-200 relative flex flex-col justify-between overflow-hidden text-white">
-        {/* Smartphone Speaker / Notch */}
-        <div className="absolute top-2 left-1/2 -translate-x-1/2 h-3.5 w-24 rounded-full bg-slate-900 z-20" />
-
-        {/* Media Background */}
-        {draft.imagem ? (
-          draft.imagem.match(/\.(mp4|mov)/i) ? (
-            <video
-              src={draft.imagem}
-              controls
-              playsInline
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+      <div className="relative mx-auto w-full max-w-[280px] aspect-[9/16] overflow-hidden rounded-[28px] border-[6px] border-slate-900 bg-black text-white shadow-2xl ring-1 ring-slate-800 flex flex-col justify-between p-3 select-none">
+        {/* Background Media */}
+        <div className="absolute inset-0 z-0">
+          {draft.imagem?.match(/\.(mp4|mov)/i) ? (
+            <video src={draft.imagem} autoPlay loop muted playsInline className="h-full w-full object-cover" />
           ) : (
             <img
-              src={draft.imagem}
-              alt={draft.titulo}
+              src={imagemAtiva}
+              alt="Story Preview"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 h-full w-full object-cover brightness-[0.8]"
+              className="h-full w-full object-cover contrast-[1.07] saturate-[1.12] brightness-[1.04]"
             />
-          )
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-neutral-900 p-4 text-center">
-            <Sparkles className="h-7 w-7 text-primary mb-1.5 animate-pulse" />
-            <p className="text-xs font-bold text-white">Story em Alta Resolução</p>
-            <p className="text-[10px] text-white/70">1080×1920 (9:16 Vertical)</p>
-          </div>
-        )}
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
+        </div>
 
         {/* Top Story Header */}
-        <div className="relative z-10 pt-3 px-1.5 space-y-1.5">
-          <div className="h-1 w-full bg-white/40 rounded-full overflow-hidden">
-            <div className="h-full w-3/4 bg-white rounded-full" />
+        <div className="relative z-10 space-y-2">
+          {/* Story progress bars */}
+          <div className="flex gap-1">
+            {Array.from({ length: totalSlides }).map((_, idx) => (
+              <div
+                key={idx}
+                className={`h-1 flex-1 rounded-full ${
+                  idx === slideAtual ? "bg-white" : idx < slideAtual ? "bg-white/90" : "bg-white/30"
+                }`}
+              />
+            ))}
           </div>
 
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[1px]">
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-950 font-black text-[8px] text-amber-300">
-                  PDS
+            <div className="flex items-center gap-2">
+              <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[1.5px]">
+                <div className="h-full w-full rounded-full bg-black flex items-center justify-center text-[10px] font-bold text-amber-400">
+                  DS
                 </div>
               </div>
               <div>
@@ -199,7 +240,6 @@ export function InstagramPreview({
 
         {/* Bottom Story Overlays & CTA */}
         <div className="relative z-10 p-2.5 space-y-2">
-          {/* Floating Discount Sticker */}
           {draft.desconto > 0 && (
             <div className="inline-flex items-center gap-1 rounded-lg bg-amber-500 text-neutral-950 px-2.5 py-0.5 text-[11px] font-black shadow-lg animate-bounce">
               <span>🔥 {draft.desconto}% OFF</span>
@@ -207,7 +247,6 @@ export function InstagramPreview({
             </div>
           )}
 
-          {/* Text Overlay Box if exists */}
           {draft.textoSobreMidia && (
             <div className="rounded-xl bg-black/60 backdrop-blur-md p-2.5 border border-white/20 shadow-xl">
               <span className="block font-bold text-xs text-white leading-snug">
@@ -216,7 +255,6 @@ export function InstagramPreview({
             </div>
           )}
 
-          {/* Direct message bar */}
           <div className="flex items-center gap-2 rounded-full border border-white/40 bg-white/20 backdrop-blur-sm px-3 py-1 text-xs text-white/90">
             <span className="flex-1 text-[9px]">Enviar mensagem...</span>
             <Heart className="h-3 w-3" />
@@ -227,6 +265,7 @@ export function InstagramPreview({
     );
   }
 
+  // Modo Feed / Carrossel (Smartphone Mockup Interativo)
   return (
     <div className="mx-auto w-full max-w-[290px] rounded-[32px] border-[7px] border-slate-900 bg-slate-950 p-1.5 shadow-2xl ring-1 ring-slate-800 animate-in fade-in duration-200">
       {/* Smartphone Speaker / Notch */}
@@ -250,19 +289,19 @@ export function InstagramPreview({
           <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
         </div>
 
-        {/* Media Container with Dynamic Text Overlay */}
-        <div className={`relative w-full overflow-hidden bg-black/5 ${getMediaContainerAspect()}`}>
-          {draft.imagem ? (
-            draft.imagem.match(/\.(mp4|mov)/i) ? (
+        {/* Media Container with Dynamic Carousel Navigation */}
+        <div className={`group relative w-full overflow-hidden bg-black/5 ${getMediaContainerAspect()}`}>
+          {imagemAtiva ? (
+            imagemAtiva.match(/\.(mp4|mov)/i) ? (
               <video
-                src={draft.imagem}
+                src={imagemAtiva}
                 controls
                 playsInline
                 className="h-full w-full object-cover"
               />
             ) : (
               <img
-                src={draft.imagem}
+                src={imagemAtiva}
                 alt={draft.titulo}
                 referrerPolicy="no-referrer"
                 className="h-full w-full object-cover transition-all contrast-[1.07] saturate-[1.12] brightness-[1.04] drop-shadow-sm"
@@ -276,18 +315,49 @@ export function InstagramPreview({
             </div>
           )}
 
+          {/* CONTROLES DO CARROSSEL: SETAS ESQUERDA / DIREITA */}
+          {isCarrossel && totalSlides > 1 && (
+            <>
+              {/* Botão Anterior */}
+              <button
+                type="button"
+                onClick={slideAnterior}
+                className="absolute left-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-md shadow-lg transition-transform hover:scale-110 active:scale-95 z-20"
+                title="Foto anterior do carrossel"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+
+              {/* Botão Próximo */}
+              <button
+                type="button"
+                onClick={proximoSlide}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white backdrop-blur-md shadow-lg transition-transform hover:scale-110 active:scale-95 z-20"
+                title="Próxima foto do carrossel"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Indicador de Slide do Instagram (ex: 1/4) */}
+              <div className="absolute top-2 right-2 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-black text-white backdrop-blur-md shadow-md z-20 flex items-center gap-1">
+                <Layers className="h-2.5 w-2.5 text-primary" />
+                <span>{slideAtual + 1}/{totalSlides}</span>
+              </div>
+            </>
+          )}
+
           {/* Render Text Overlay on Media */}
           {renderTextOverlay()}
 
           {/* Discount badge if present and no conflicting badge */}
           {draft.desconto > 0 && draft.estiloSobreMidia !== "badge" && (
-            <div className="absolute top-2 right-2 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-md">
+            <div className="absolute top-2 left-2 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white shadow-md z-10">
               -{draft.desconto}% OFF
             </div>
           )}
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons & Carousel Indicator Dots */}
         <div className="px-3 pt-2">
           <div className="flex items-center justify-between text-foreground">
             <div className="flex items-center gap-3">
@@ -295,6 +365,25 @@ export function InstagramPreview({
               <MessageCircle className="h-4 w-4 cursor-pointer" />
               <Send className="h-4 w-4 cursor-pointer" />
             </div>
+
+            {/* BOLINHAS DO CARROSSEL INSTAGRAM (PAGINADOR CENTRAL) */}
+            {isCarrossel && totalSlides > 1 && (
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalSlides }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSlideAtual(idx)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === slideAtual
+                        ? "w-3 bg-blue-500"
+                        : "w-1.5 bg-muted-foreground/40 hover:bg-muted-foreground"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
             <Bookmark className="h-4 w-4 cursor-pointer" />
           </div>
 
@@ -316,11 +405,6 @@ export function InstagramPreview({
             ) : null}
             <p className="text-[9px] text-blue-600 dark:text-blue-400 leading-normal pt-1">{hashtags}</p>
           </div>
-
-          {/* Comments and Timestamp */}
-          <p className="mt-2 pb-3 text-[9px] text-muted-foreground uppercase tracking-wider">
-            Há 5 minutos · Ver todos os 18 comentários
-          </p>
         </div>
       </div>
     </div>
