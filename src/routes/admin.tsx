@@ -759,11 +759,12 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
               </div>
             </div>
 
-            {/* Live Previews Column (Sticky floating alongside form scroll) */}
-            <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24 lg:self-start max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-none pb-6">
+            {/* Live Previews Column: Painel Dividido Perfeito Sticky */}
+            <div className="lg:col-span-5 lg:sticky lg:top-20 lg:self-start space-y-3">
               <div className="flex items-center justify-between border-b border-border pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Prévia em Tempo Real
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <span>Prévia em Tempo Real</span>
                 </span>
                 <div className="flex gap-1.5">
                   <button
@@ -771,7 +772,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     onClick={() => setPreviewAba("instagram")}
                     className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                       previewAba === "instagram"
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-primary text-primary-foreground shadow-sm font-bold"
                         : "border border-border text-foreground hover:bg-card"
                     }`}
                   >
@@ -783,7 +784,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     onClick={() => setPreviewAba("site")}
                     className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                       previewAba === "site"
-                        ? "bg-primary text-primary-foreground"
+                        ? "bg-primary text-primary-foreground shadow-sm font-bold"
                         : "border border-border text-foreground hover:bg-card"
                     }`}
                   >
@@ -793,24 +794,27 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 </div>
               </div>
 
-              {previewAba === "instagram" ? (
-                <InstagramPreview
-                  draft={draft}
-                  hashtags={hashtagsDraft}
-                  aspecto={draft.midiaFormato ?? "1:1"}
-                />
-              ) : (
-                <div className="max-w-sm mx-auto">
-                  <PostCard
-                    post={{
-                      ...draft,
-                      id: "preview-card",
-                      status: "publicado",
-                      atualizadoEm: Date.now(),
-                    }}
+              {/* Preview Container: scaled to fit any screen height cleanly */}
+              <div className="flex justify-center transition-all pt-1">
+                {previewAba === "instagram" ? (
+                  <InstagramPreview
+                    draft={draft}
+                    hashtags={hashtagsDraft}
+                    aspecto={draft.midiaFormato ?? "1:1"}
                   />
-                </div>
-              )}
+                ) : (
+                  <div className="w-full max-w-xs">
+                    <PostCard
+                      post={{
+                        ...draft,
+                        id: "preview-card",
+                        status: "publicado",
+                        atualizadoEm: Date.now(),
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </Section>
