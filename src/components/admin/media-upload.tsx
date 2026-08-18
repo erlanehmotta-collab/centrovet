@@ -100,6 +100,7 @@ export function MediaUpload({
   const [urlInput, setUrlInput] = useState("");
   const [aiPrompt, setAiPrompt] = useState(promptInicial || "");
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
+  const [motorAi, setMotorAi] = useState<"flux" | "turbo">("flux");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
   const [variacaoAtiva, setVariacaoAtiva] = useState(0);
@@ -263,11 +264,12 @@ export function MediaUpload({
     const angulo = ANGULOS_FOTOGRAFICOS[idx];
     const seed = Math.floor(Math.random() * 99999999);
 
-    // Monta prompt FLUX 8K focado 100% no produto exato digitado pelo usuário
+    // Monta prompt focado 100% no produto exato com estilo Meta AI / FLUX Realism
     const promptFinal = `${produtoExato}, ${angulo.sufixo}`;
+    const modelParam = motorAi === "turbo" ? "turbo" : "flux";
     const targetUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
       promptFinal
-    )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
+    )}?model=${modelParam}&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
 
     const labelFoto = `${produtoExato} (${angulo.nome.split(":")[1].trim()})`;
 
