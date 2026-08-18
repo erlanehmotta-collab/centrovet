@@ -604,60 +604,69 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Action Toolbar: Gera Nova Variação do MESMO Produto */}
-          <div className="space-y-3 pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Campo Editável de Prompt Logo Abaixo da Imagem */}
+          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
+                <Wand2 className="h-3.5 w-3.5" />
+                <span>Reescrever o que Você Quer que a IA Fotografe:</span>
+              </span>
+              <span className="text-[10px] text-muted-foreground">8K Hiper-realista</span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1">
+                <input
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="Ex: Doce de Leite no ponto de colher, Pão francês na chapa com manteiga..."
+                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/40 focus:outline-none pr-7"
+                />
+                {aiPrompt && (
+                  <button
+                    type="button"
+                    onClick={() => setAiPrompt("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    title="Limpar campo"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => handleGerarComAi()}
                 disabled={gerandoAi}
-                className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
               >
                 {gerandoAi ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Fotografando nova variação do prato...</span>
+                    <span>Fotografando...</span>
                   </>
                 ) : (
                   <>
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    <span>🔄 Gerar Outra Variação de "{aiPrompt || 'Produto'}"</span>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Gerar Esta Foto</span>
                   </>
                 )}
               </button>
-
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary transition-colors"
-                >
-                  Upload Manual
-                </button>
-                <button
-                  type="button"
-                  onClick={clearMedia}
-                  className="rounded-full border border-destructive/40 text-destructive px-3 py-1.5 text-xs font-semibold hover:bg-destructive/10 transition-colors"
-                >
-                  Remover
-                </button>
-              </div>
             </div>
 
             {/* Alternância Rápida entre os 4 Ângulos do Prato */}
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
-              <span className="block text-[11px] font-bold text-primary flex items-center gap-1">
-                <Layers className="h-3 w-3" />
-                <span>Alternar Ângulo Fotográfico de "{aiPrompt || 'Produto'}":</span>
+            <div className="pt-2 border-t border-primary/20 space-y-1.5">
+              <span className="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                <Layers className="h-3 w-3 text-primary" />
+                <span>Variações de Ângulo de "{aiPrompt || 'Produto'}":</span>
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleGerarComAi(idx)}
                     disabled={gerandoAi}
-                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-all text-center truncate ${
+                    className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold transition-all text-center truncate ${
                       variacaoAtiva === idx
                         ? "border-primary bg-primary text-primary-foreground shadow-xs"
                         : "border-border bg-card text-foreground hover:border-primary"
@@ -667,6 +676,36 @@ export function MediaUpload({
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* Action Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => handleGerarComAi()}
+              disabled={gerandoAi}
+              className="flex items-center gap-2 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-4 py-1.5 text-xs font-bold transition-colors"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>🔄 Gerar Outra Iluminação</span>
+            </button>
+
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary transition-colors"
+              >
+                Upload Manual
+              </button>
+              <button
+                type="button"
+                onClick={clearMedia}
+                className="rounded-full border border-destructive/40 text-destructive px-3 py-1.5 text-xs font-semibold hover:bg-destructive/10 transition-colors"
+              >
+                Remover
+              </button>
             </div>
           </div>
         </div>
