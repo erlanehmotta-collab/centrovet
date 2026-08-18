@@ -431,7 +431,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
               }`}
             >
               <Layers className="h-4 w-4" />
-              <span>Feed de Posts ({posts.length})</span>
+              <span>Feed de Posts do Site ({posts.length})</span>
             </button>
 
             <button
@@ -833,12 +833,12 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         </Section>
       )}
 
-      {/* ABA 3: FEED DE POSTS & APROVAÇÕES */}
+      {/* ABA 3: FEED DE POSTS DO SITE & APROVAÇÕES */}
       {abaAtiva === "posts" && (
         <Section
           id="fila"
-          titulo="Gerenciador de Publicações"
-          descricao="Aprove, publique no site, despublique ou remova postagens."
+          titulo="Feed de Posts do Site"
+          descricao="Gerencie todas as publicações, ofertas e novidades ativas na página inicial do site da Panificadora Doce Sabor."
         >
           <div className="flex justify-end mb-4">
             <button
