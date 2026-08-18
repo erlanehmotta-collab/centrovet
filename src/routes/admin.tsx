@@ -273,6 +273,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
 
   const [abaAtiva, setAbaAtiva] = useState<AbaAdmin>("editor");
   const [draft, setDraft] = useState<PostDraft>(DRAFT_VAZIO);
+  const [slideCarrosselAtivo, setSlideCarrosselAtivo] = useState(0);
   const [hashtagsDraft, setHashtagsDraft] = useState("#panificadoradocesabor #padariaartesanal #docescaseiros #paoquentinho");
   const [editandoId, setEditandoId] = useState<string | undefined>(undefined);
   const [erros, setErros] = useState<string[]>([]);
@@ -643,6 +644,8 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   promptInicial={draft.titulo}
                   isCarrossel={draft.formatoInstagram === "carrossel"}
                   imagensCarrossel={draft.imagensCarrossel}
+                  slideAtivo={slideCarrosselAtivo}
+                  onSlideAtivoChange={setSlideCarrosselAtivo}
                   onMediaChange={handleMediaChange}
                   onCarrosselChange={(imgs) => set("imagensCarrossel", imgs)}
                 />
@@ -900,6 +903,8 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     draft={draft}
                     hashtags={hashtagsDraft}
                     aspecto={draft.midiaFormato ?? "1:1"}
+                    slideAtivo={slideCarrosselAtivo}
+                    onSlideChange={setSlideCarrosselAtivo}
                   />
                 ) : (
                   <div className="w-full max-w-xs">

@@ -350,6 +350,8 @@ export function MediaUpload({
   promptInicial,
   isCarrossel = false,
   imagensCarrossel = [],
+  slideAtivo = 0,
+  onSlideAtivoChange,
   onMediaChange,
   onCarrosselChange,
 }: {
@@ -358,6 +360,8 @@ export function MediaUpload({
   promptInicial?: string;
   isCarrossel?: boolean;
   imagensCarrossel?: string[];
+  slideAtivo?: number;
+  onSlideAtivoChange?: (index: number) => void;
   onMediaChange: (url: string, tipo: "imagem" | "video") => void;
   onCarrosselChange?: (imagens: string[]) => void;
 }) {
@@ -386,7 +390,7 @@ export function MediaUpload({
   const [variacaoAtiva, setVariacaoAtiva] = useState(0);
 
   // Controle de Slides do Carrossel
-  const [slideAlvoIndex, setSlideAlvoIndex] = useState(0);
+  const [slideAlvoIndex, setSlideAlvoIndex] = useState(slideAtivo ?? 0);
   const [slidesCarrossel, setSlidesCarrossel] = useState<string[]>(() => {
     if (imagensCarrossel && imagensCarrossel.length > 0) return imagensCarrossel;
     return [
@@ -396,6 +400,13 @@ export function MediaUpload({
       "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
     ];
   });
+
+  // Sincroniza com prop externa
+  useEffect(() => {
+    if (slideAtivo !== undefined) {
+      setSlideAlvoIndex(slideAtivo);
+    }
+  }, [slideAtivo]);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
@@ -598,6 +609,7 @@ export function MediaUpload({
       const novos = [...slidesCarrossel];
       novos[slideAlvoIndex] = fotoUrl;
       atualizarSlides(novos);
+      onSlideAtivoChange?.(slideAlvoIndex);
       toast.success(`Foto aplicada no Slide ${slideAlvoIndex + 1}: ${nomeLabel}!`);
     } else {
       setMedia({
@@ -758,7 +770,10 @@ export function MediaUpload({
                 return (
                   <div
                     key={idx}
-                    onClick={() => setSlideAlvoIndex(idx)}
+                    onClick={() => {
+                      setSlideAlvoIndex(idx);
+                      onSlideAtivoChange?.(idx);
+                    }}
                     className={`group relative shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all ${
                       isSelected
                         ? "border-primary ring-2 ring-primary/60 scale-105 shadow-md"

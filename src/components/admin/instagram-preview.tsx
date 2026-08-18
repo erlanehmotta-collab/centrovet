@@ -24,17 +24,28 @@ export function InstagramPreview({
   draft,
   hashtags = "#panificadoradocesabor #padariaartesanal #docescaseiros #paoquentinho",
   aspecto = "1:1",
+  slideAtivo = 0,
+  onSlideChange,
 }: {
   draft: PostDraft;
   hashtags?: string;
   aspecto?: string;
+  slideAtivo?: number;
+  onSlideChange?: (index: number) => void;
 }) {
   const arroba = "@panificadocesabor";
   const nomeLoja = "Panificadora Doce Sabor";
 
   const isCarrossel = draft.formatoInstagram === "carrossel";
   const isStories = draft.formatoInstagram === "stories" || draft.formatoInstagram === "reels" || aspecto === "9:16";
-  const [slideAtual, setSlideAtual] = useState(0);
+  const [slideAtual, setSlideAtual] = useState(slideAtivo ?? 0);
+
+  // Sincroniza sempre que a foto for clicada no editor
+  useEffect(() => {
+    if (slideAtivo !== undefined) {
+      setSlideAtual(slideAtivo);
+    }
+  }, [slideAtivo]);
 
   // Lista de imagens para navegação em carrossel
   const listaImagens: string[] = isCarrossel
@@ -53,12 +64,16 @@ export function InstagramPreview({
 
   const proximoSlide = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setSlideAtual((prev) => (prev + 1) % totalSlides);
+    const next = (slideAtual + 1) % totalSlides;
+    setSlideAtual(next);
+    onSlideChange?.(next);
   };
 
   const slideAnterior = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    setSlideAtual((prev) => (prev - 1 + totalSlides) % totalSlides);
+    const prev = (slideAtual - 1 + totalSlides) % totalSlides;
+    setSlideAtual(prev);
+    onSlideChange?.(prev);
   };
 
   const getMediaContainerAspect = () => {
