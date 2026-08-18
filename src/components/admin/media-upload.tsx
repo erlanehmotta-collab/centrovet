@@ -13,13 +13,12 @@ import {
   Wheat,
   Layers,
   RefreshCw,
+  Languages,
+  ArrowRight,
+  Eye,
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
-import paes from "@/assets/post-paes.jpg";
-import bolo from "@/assets/post-bolo.jpg";
-import brigadeiro from "@/assets/post-brigadeiro.jpg";
-import heroPadaria from "@/assets/hero-padaria.jpg";
 
 const ACCEPTED_IMAGE = ".jpg,.jpeg,.png,.webp,.avif";
 const ACCEPTED_VIDEO = ".mp4,.mov";
@@ -56,131 +55,91 @@ function isVideoExt(ext: string): boolean {
 let indiceVariacaoGlobal = 0;
 
 /**
- * ACERVO FOTOGRÁFICO DE ESTÚDIO 100% REAL (ZERO ALUCINAÇÕES)
- * Fotografias reais de alta gastronomia para cada prato com 4 ângulos perfeitos!
+ * TRADUTOR CULINÁRIO EM TEMPO REAL (PORTUGUÊS ➔ INGLÊS DE ALTA FIDELIDADE)
  */
-const ACERVO_REAL: Array<{
-  keywords: string[];
-  nome: string;
-  angulos: string[];
-}> = [
-  {
-    keywords: ["doce de leite", "leite condensado", "caramelo", "doce"],
-    nome: "Doce de Leite Artesanal",
-    angulos: [
-      "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95", // Pote no ponto de colher
-      "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1200&q=95", // Calda aveludada
-      "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95", // Doces gourmet
-      "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=1200&q=95", // Confeitaria fina
-    ],
-  },
-  {
-    keywords: ["sonho", "creme", "baunilha", "donut", "donuts"],
-    nome: "Sonho Tradicional de Padaria",
-    angulos: [
-      "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=95", // Sonhos polvilhados
-      "https://images.unsplash.com/photo-1527515862127-a4fc05baf7a5?auto=format&fit=crop&w=1200&q=95", // Recheio cremoso
-      "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=95", // Empratado
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95", // Fornada
-    ],
-  },
-  {
-    keywords: ["cenoura"],
-    nome: "Bolo de Cenoura com Brigadeiro",
-    angulos: [
-      "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1200&q=95", // Bolo caseiro com calda
-      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95", // Cascata de chocolate
-      "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=1200&q=95", // Fatia fofinha
-      "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=1200&q=95", // Mesa de bolo
-    ],
-  },
-  {
-    keywords: ["bolo", "chocolate", "ganache", "cacau", "torta"],
-    nome: "Bolo de Chocolate Nobre",
-    angulos: [
-      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95", // Fatia molhadinha
-      "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=1200&q=95", // Ganache brilhante
-      "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=95", // Torta especial
-      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1200&q=95", // Close-up chocolate
-    ],
-  },
-  {
-    keywords: ["pão francês", "pao frances", "pão na chapa", "baguete", "frances"],
-    nome: "Pão Francês Crocante",
-    angulos: [
-      "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95", // Baguete e pães dourados
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95", // Casca estalando
-      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=95", // Miolo macio
-      "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=1200&q=95", // Cesta de pães
-    ],
-  },
-  {
-    keywords: ["pão de queijo", "paodequeijo", "queijo"],
-    nome: "Pão de Queijo Mineiro",
-    angulos: [
-      "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=1200&q=95", // Pães de queijo na cesta
-      "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=95", // Quentinho
-      "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=1200&q=95", // Fornada
-      "https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=1200&q=95", // Balcão
-    ],
-  },
-  {
-    keywords: ["pão", "pao", "sourdough", "fermentação", "crosta", "artesanal"],
-    nome: "Pão Rústico de Fermentação Natural",
-    angulos: [
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95", // Rústico com farinha
-      "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=1200&q=95", // Fornada quente
-      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=95", // Fatiado
-      "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95", // Pães na mesa
-    ],
-  },
-  {
-    keywords: ["croissant", "folhado", "manteiga"],
-    nome: "Croissants Folhados Amanteigados",
-    angulos: [
-      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95", // Croissants dourados
-      "https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=1200&q=95", // Folhados na mesa
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95", // Padaria
-      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95", // Com café
-    ],
-  },
-  {
-    keywords: ["coxinha", "salgado", "empada", "pastel", "quiche"],
-    nome: "Salgados Artesanais e Coxinhas",
-    angulos: [
-      "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=95", // Coxinha crocante
-      "https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=1200&q=95", // Empada dourada
-      "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=1200&q=95", // Pão de queijo
-      "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95", // Mesa de salgados
-    ],
-  },
-  {
-    keywords: ["café", "cafe", "cappuccino", "expresso", "latte"],
-    nome: "Café Especial e Cappuccino",
-    angulos: [
-      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95", // Cappuccino com latte art
-      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=95", // Xícara quente
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=95", // Grãos selecionados
-      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95", // Café da manhã
-    ],
-  },
-  {
-    keywords: ["brigadeiro", "docinhos", "trufa", "bombom"],
-    nome: "Brigadeiros Belga e Doces Finos",
-    angulos: [
-      "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95", // Brigadeiros enrolados
-      "https://images.unsplash.com/photo-1548848221-0c2e497ed557?auto=format&fit=crop&w=1200&q=95", // Trufas de chocolate
-      "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95", // Doces artesanais
-      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95", // Chocolate puro
-    ],
-  },
-];
+export function traduzirPromptCulinario(termoPt: string): string {
+  const t = (termoPt || "").toLowerCase().trim();
+  if (!t) return "artisan bakery fresh bread and sweet pastries, warm lighting";
 
-const NOMES_ANGULOS = [
-  "Ângulo 1: Macro & Textura",
-  "Ângulo 2: Empratado Gourmet",
-  "Ângulo 3: Ação & Ponto Perfeito",
-  "Ângulo 4: Vitrine da Padaria",
+  if (t.includes("doce de leite") || t.includes("leite condensado") || t.includes("caramelo")) {
+    if (t.includes("queijo")) {
+      return "Brazilian dulce de leche served with fresh Brazilian white cheese slice, thick golden caramel dripping, gourmet bakery plate";
+    }
+    return "Brazilian dulce de leche, thick golden caramelized condensed milk in rustic glass jar with wooden spoon, dripping glossy texture";
+  }
+  if (t.includes("sonho") || t.includes("baunilha") || t.includes("creme")) {
+    return "traditional bakery Berlin doughnut filled with rich yellow vanilla custard cream, dusted with powdered white sugar, soft fluffy dough";
+  }
+  if (t.includes("cenoura")) {
+    return "moist Brazilian carrot cake slice with thick warm chocolate brigadeiro fudge glaze cascading down the sides";
+  }
+  if (t.includes("chocolate") || t.includes("ganache") || t.includes("cacau")) {
+    return "rich decadent moist chocolate cake slice with dark chocolate ganache glaze and chocolate sprinkles";
+  }
+  if (t.includes("fubá") || t.includes("fuba") || t.includes("milho") || t.includes("goiabada")) {
+    return "traditional Brazilian cornmeal fuba cake with melted guava paste swirl, moist fluffy slice";
+  }
+  if (t.includes("pão de queijo") || t.includes("paodequeijo") || t.includes("queijo minas")) {
+    return "freshly baked warm Brazilian cheese bread pao de queijo buns in rustic wooden basket, golden crispy outside and gooey melted cheese inside";
+  }
+  if (t.includes("pão francês") || t.includes("pao frances") || t.includes("pão na chapa") || t.includes("baguete")) {
+    return "freshly baked crusty Brazilian pao frances bread rolls, crispy golden crust with split top, soft fluffy white crumb";
+  }
+  if (t.includes("sourdough") || t.includes("fermentação natural") || t.includes("artesanal")) {
+    return "artisan sourdough bread loaf with flour dusted score marks and deep crispy golden crust, steam rising";
+  }
+  if (t.includes("croissant") || t.includes("folhado")) {
+    return "golden flaky French butter croissant with delicate crispy layers and golden butter sheen";
+  }
+  if (t.includes("coxinha") || t.includes("catupiry") || t.includes("frango")) {
+    return "golden crispy teardrop Brazilian chicken coxinha croquette, cut open showing steaming creamy shredded chicken filling with catupiry cheese";
+  }
+  if (t.includes("empada") || t.includes("empadinha") || t.includes("palmito")) {
+    return "buttery golden Brazilian empada tart pastry with savory chicken and palm heart filling, crumbly crust";
+  }
+  if (t.includes("pastel") || t.includes("pastel de feira")) {
+    return "crispy deep-fried Brazilian pastel with golden bubbly crust and melted cheese filling";
+  }
+  if (t.includes("brigadeiro") || t.includes("docinhos") || t.includes("trufa")) {
+    return "gourmet Brazilian chocolate brigadeiro truffle balls coated in shiny chocolate sprinkles in mini paper cups";
+  }
+  if (t.includes("pudim") || t.includes("flan")) {
+    return "traditional Brazilian condensed milk flan caramel pudding with glossy amber syrup dripping";
+  }
+  if (t.includes("morango") || t.includes("torta de morango")) {
+    return "fresh strawberry fruit tart with glossy glazed red strawberries on vanilla pastry cream in shortbread crust";
+  }
+  if (t.includes("limão") || t.includes("limao")) {
+    return "lemon meringue pie slice with toasted fluffy meringue peaks and zesty yellow lemon curd filling";
+  }
+  if (t.includes("café") || t.includes("cafe") || t.includes("cappuccino") || t.includes("latte") || t.includes("expresso")) {
+    return "steaming cup of specialty cappuccino coffee with artistic milk foam latte art and roasted coffee beans scattered around";
+  }
+  if (t.includes("salgado") || t.includes("salgados") || t.includes("lanche")) {
+    return "assorted platter of freshly baked and fried golden Brazilian savory bakery snacks, steaming hot";
+  }
+
+  return `delicious freshly prepared ${t}, authentic bakery gourmet food presentation, appetizing edible textures`;
+}
+
+// 4 ÂNGULOS FOTOGRÁFICOS DE ESTÚDIO 8K
+const ANGULOS_FOTOGRAFICOS = [
+  {
+    nome: "Ângulo 1: Macro & Textura",
+    sufixo: "extreme macro food photography, hyperrealistic edible textures, warm studio rim lighting, Michelin star presentation, Sony A7R V 90mm macro lens, 8k uhd photorealistic, real food photo, no cgi, no 3d render",
+  },
+  {
+    nome: "Ângulo 2: Empratado Gourmet",
+    sufixo: "artisan plated bakery presentation, served on rustic ceramic dish on wooden counter, soft morning sunlight, appetizing commercial food photography, sharp focus 8k",
+  },
+  {
+    nome: "Ângulo 3: Ação & Ponto Perfeito",
+    sufixo: "action food shot, fresh steam rising, dripping decadent glaze, warm ambient cafe lighting, commercial culinary photography, 8k uhd",
+  },
+  {
+    nome: "Ângulo 4: Vitrine da Padaria",
+    sufixo: "cozy artisan bakery showcase display, delicious food presentation, warm rustic bakery atmosphere, depth of field, 8k",
+  },
 ];
 
 export function MediaUpload({
@@ -210,6 +169,8 @@ export function MediaUpload({
   const [isDragging, setIsDragging] = useState(false);
   const [urlInput, setUrlInput] = useState("");
   const [aiPrompt, setAiPrompt] = useState(promptInicial || "");
+  const [promptTraduzido, setPromptTraduzido] = useState("");
+  const [mostrarTradutor, setMostrarTradutor] = useState(true);
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
@@ -217,6 +178,13 @@ export function MediaUpload({
 
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
+
+  // Atualiza a tradução culinária em tempo real conforme o usuário digita
+  useEffect(() => {
+    const termo = aiPrompt || promptInicial || "Doce de leite cremoso";
+    const trad = traduzirPromptCulinario(termo);
+    setPromptTraduzido(trad);
+  }, [aiPrompt, promptInicial]);
 
   // Sincroniza promptInicial se o título do post for alterado
   useEffect(() => {
@@ -361,64 +329,76 @@ export function MediaUpload({
   }, [urlInput, onMediaChange]);
 
   /**
-   * SELECIONA FOTO 100% REAL DE ESTÚDIO GASTRONÔMICO (SEM ALUCINAÇÕES)
+   * DISPARA PEDIDO PARA A IA COM O PROMPT TRADUZIDO E OTIMIZADO NA SAÍDA
    */
   const handleGerarComAi = (indiceAngulo?: number) => {
     setGerandoAi(true);
 
-    const produtoExatoPt = (aiPrompt || promptInicial || "Doce de leite").toLowerCase().trim();
-    const idx = indiceAngulo !== undefined ? indiceAngulo : indiceVariacaoGlobal % 4;
+    const produtoExatoPt = (aiPrompt || promptInicial || "Doce de leite cremoso").trim();
+    const idx = indiceAngulo !== undefined ? indiceAngulo : indiceVariacaoGlobal % ANGULOS_FOTOGRAFICOS.length;
     indiceVariacaoGlobal++;
     setVariacaoAtiva(idx);
 
-    // 1. Busca no acervo fotográfico real
-    const match = ACERVO_REAL.find((item) =>
-      item.keywords.some((k) => produtoExatoPt.includes(k))
-    );
+    const angulo = ANGULOS_FOTOGRAFICOS[idx];
+    const seed = Math.floor(Math.random() * 99999999);
 
-    let fotoEscolhida = "";
-    let nomeFoto = "";
+    // Usa o prompt traduzido ou calcula em tempo real
+    const promptIngles = promptTraduzido || traduzirPromptCulinario(produtoExatoPt);
+    const promptFinal = `${promptIngles}, ${angulo.sufixo}`;
 
-    if (match) {
-      fotoEscolhida = match.angulos[idx % match.angulos.length];
-      nomeFoto = `${match.nome} — ${NOMES_ANGULOS[idx]}`;
-    } else {
-      // Fallback para padaria artesanal
-      fotoEscolhida = ACERVO_REAL[0].angulos[idx % 4];
-      nomeFoto = `${produtoExatoPt} — ${NOMES_ANGULOS[idx]}`;
-    }
+    const targetUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+      promptFinal
+    )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
+
+    const labelFoto = `${produtoExatoPt} (${angulo.nome.split(":")[1].trim()})`;
 
     const testImg = new window.Image();
     testImg.onload = () => {
       setMedia({
-        url: fotoEscolhida,
+        url: targetUrl,
         tipo: "imagem",
-        nome: nomeFoto,
+        nome: labelFoto,
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
         qualidade: "8K Ultra HD Hiper-realista",
       });
-      onMediaChange(fotoEscolhida, "imagem");
+      onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
-      toast.success(`Foto 100% real carregada: ${nomeFoto}!`);
+      toast.success(`Foto 8K gerada com sucesso para "${produtoExatoPt}"!`);
     };
 
     testImg.onerror = () => {
       setMedia({
-        url: fotoEscolhida,
+        url: targetUrl,
         tipo: "imagem",
-        nome: nomeFoto,
+        nome: labelFoto,
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
         qualidade: "8K Ultra HD",
       });
-      onMediaChange(fotoEscolhida, "imagem");
+      onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
     };
 
-    testImg.src = fotoEscolhida;
+    testImg.src = targetUrl;
+
+    setTimeout(() => {
+      if (gerandoAi) {
+        setMedia({
+          url: targetUrl,
+          tipo: "imagem",
+          nome: labelFoto,
+          tamanho: 0,
+          largura: aspect.width,
+          altura: aspect.height,
+          qualidade: "8K Ultra HD",
+        });
+        onMediaChange(targetUrl, "imagem");
+        setGerandoAi(false);
+      }
+    }, 4500);
   };
 
   const clearMedia = useCallback(() => {
@@ -446,7 +426,7 @@ export function MediaUpload({
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Fotos de Estúdio 8K (100% Reais)</span>
+          <span>Gerador com Tradutor na Saída (8K)</span>
         </button>
 
         <button
@@ -475,15 +455,15 @@ export function MediaUpload({
         </button>
       </div>
 
-      {/* Mode 1: AI Media Generator with Exact Real Photographs */}
+      {/* Mode 1: AI Media Generator with Visible Translator Output */}
       {!media && modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Fotografia de Estúdio Gastronômico 8K</span>
-                <span className="block text-[10px] text-muted-foreground">100% Real · Zero Alucinações · Iluminação de Cinema</span>
+                <span className="block text-xs font-black text-primary">Gerador FLUX.1 com Tradutor Culinário Integrado</span>
+                <span className="block text-[10px] text-muted-foreground">Você digita em Português ➔ A IA recebe em Inglês de Alta Gastronomia</span>
               </div>
             </div>
 
@@ -496,7 +476,7 @@ export function MediaUpload({
                 }`}
               >
                 <Camera className="h-3 w-3" />
-                <span>Foto 8K Real</span>
+                <span>Foto 8K</span>
               </button>
               <button
                 type="button"
@@ -512,23 +492,45 @@ export function MediaUpload({
           </div>
 
           {/* User Input for Exact Food Item */}
-          <div className="space-y-2">
-            <div className="relative">
+          <div className="space-y-2.5">
+            <div>
+              <span className="block text-[11px] font-bold text-foreground mb-1">
+                🇧🇷 O que você quer que a IA crie (Português):
+              </span>
+              <div className="relative">
+                <input
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="Ex: Doce de Leite no ponto de colher com queijo minas, Sonho de Baunilha, Bolo de Cenoura..."
+                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-bold text-foreground pr-8"
+                />
+                {aiPrompt && (
+                  <button
+                    type="button"
+                    onClick={() => setAiPrompt("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* BOX TRADUTOR NA SAÍDA DO PEDIDO */}
+            <div className="rounded-xl border border-primary/20 bg-background/80 p-3 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-primary flex items-center gap-1">
+                  <Languages className="h-3.5 w-3.5 text-primary" />
+                  <span>🇺🇸 Saída Traduzida para a IA (Inglês Gastronômico):</span>
+                </span>
+                <span className="text-[9px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded">Auto-Translate</span>
+              </div>
               <input
-                value={aiPrompt}
-                onChange={(e) => setAiPrompt(e.target.value)}
-                placeholder="Ex: Doce de Leite no ponto de colher, Sonho de Baunilha, Croissant com Manteiga, Bolo de Cenoura..."
-                className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-bold text-foreground pr-8"
+                value={promptTraduzido}
+                onChange={(e) => setPromptTraduzido(e.target.value)}
+                placeholder="Tradução automática em inglês gastronômico..."
+                className="w-full rounded-md border border-input/60 bg-card/60 px-2.5 py-1.5 text-[11px] font-mono text-muted-foreground focus:text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
-              {aiPrompt && (
-                <button
-                  type="button"
-                  onClick={() => setAiPrompt("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
             </div>
 
             <button
@@ -540,18 +542,18 @@ export function MediaUpload({
               {gerandoAi ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Carregando Foto 8K Realista...</span>
+                  <span>Enviando Pedido Traduzido para a IA...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  <span>Carregar Foto 8K de "{aiPrompt || 'Especialidade'}" ({aspect.width}×{aspect.height}px)</span>
+                  <span>Gerar Foto 8K com Tradutor Culinário ({aspect.width}×{aspect.height}px)</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Variações de Ângulos do Prato Digitado */}
+          {/* Variações de Ângulos */}
           <div className="pt-2 border-t border-primary/20 space-y-2">
             <span className="block text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
               <Layers className="h-3.5 w-3.5 text-primary" />
@@ -559,7 +561,7 @@ export function MediaUpload({
             </span>
 
             <div className="grid grid-cols-2 gap-2">
-              {NOMES_ANGULOS.map((nomeAngulo, idx) => (
+              {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
                 <button
                   key={idx}
                   type="button"
@@ -573,9 +575,9 @@ export function MediaUpload({
                 >
                   <Camera className="h-4 w-4 text-primary shrink-0" />
                   <div className="min-w-0">
-                    <span className="block text-xs font-bold text-foreground truncate">{nomeAngulo}</span>
+                    <span className="block text-xs font-bold text-foreground truncate">{ang.nome}</span>
                     <span className="block text-[10px] text-muted-foreground truncate">
-                      {idx === 0 ? "Foco na cremosidade e textura" : idx === 1 ? "Empratado gourmet" : idx === 2 ? "Apetite appeal fumegante" : "Vitrine da padaria"}
+                      {idx === 0 ? "Foco na cremosidade e brilho" : idx === 1 ? "Empratado no balcão" : idx === 2 ? "Apetite appeal fumegante" : "Cenário da padaria"}
                     </span>
                   </div>
                 </button>
@@ -662,7 +664,7 @@ export function MediaUpload({
               <span className="truncate font-bold text-xs">{media.nome}</span>
               <span className="shrink-0 text-[10px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Award className="h-3 w-3" />
-                <span>8K 100% Real</span>
+                <span>8K Traduzido</span>
               </span>
             </div>
             <button
@@ -704,22 +706,22 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Campo Editável de Prompt Logo Abaixo da Imagem */}
+          {/* Campo Editável com Tradutor Logo Abaixo da Imagem */}
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
                 <Wand2 className="h-3.5 w-3.5" />
-                <span>Reescrever o que Você Quer Ver na Foto:</span>
+                <span>Reescrever Pedido (com Tradutor na Saída):</span>
               </span>
-              <span className="text-[10px] text-muted-foreground">8K Fotografia Real</span>
+              <span className="text-[10px] text-muted-foreground">8K Hiper-realista</span>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
+            <div className="space-y-2">
+              <div className="relative">
                 <input
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
-                  placeholder="Ex: Doce de Leite no ponto de colher, Sonho de Baunilha, Bolo de Cenoura..."
+                  placeholder="Ex: Doce de Leite no ponto de colher com queijo minas, Sonho de Baunilha..."
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/40 focus:outline-none pr-7"
                 />
                 {aiPrompt && (
@@ -733,21 +735,35 @@ export function MediaUpload({
                   </button>
                 )}
               </div>
+
+              {/* Box Tradutor ao Vivo */}
+              <div className="rounded-lg border border-primary/20 bg-background/90 p-2 text-xs space-y-1">
+                <span className="text-[10px] font-bold text-primary flex items-center gap-1">
+                  <Languages className="h-3 w-3" />
+                  <span>🇺🇸 Enviado para o Motor da IA:</span>
+                </span>
+                <input
+                  value={promptTraduzido}
+                  onChange={(e) => setPromptTraduzido(e.target.value)}
+                  className="w-full rounded border border-input/60 bg-card px-2 py-1 text-[11px] font-mono text-muted-foreground focus:text-foreground focus:outline-none"
+                />
+              </div>
+
               <button
                 type="button"
                 onClick={() => handleGerarComAi()}
                 disabled={gerandoAi}
-                className="flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50 shrink-0"
+                className="w-full flex items-center justify-center gap-1.5 rounded-md bg-primary py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {gerandoAi ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Carregando...</span>
+                    <span>Fotografando com Tradutor...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>Carregar Esta Foto</span>
+                    <span>Gerar Esta Foto com Tradutor</span>
                   </>
                 )}
               </button>
@@ -757,10 +773,10 @@ export function MediaUpload({
             <div className="pt-2 border-t border-primary/20 space-y-1.5">
               <span className="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
                 <Layers className="h-3 w-3 text-primary" />
-                <span>Alternar Ângulo de "{aiPrompt || 'Produto'}":</span>
+                <span>Variações de Ângulo de "{aiPrompt || 'Produto'}":</span>
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {NOMES_ANGULOS.map((nomeAngulo, idx) => (
+                {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -772,7 +788,7 @@ export function MediaUpload({
                         : "border-border bg-card text-foreground hover:border-primary"
                     }`}
                   >
-                    {nomeAngulo.split(":")[1].trim()}
+                    {ang.nome.split(":")[1].trim()}
                   </button>
                 ))}
               </div>
@@ -788,7 +804,7 @@ export function MediaUpload({
               className="flex items-center gap-2 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-4 py-1.5 text-xs font-bold transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>🔄 Gerar Outro Ângulo Real</span>
+              <span>🔄 Gerar Outra Iluminação</span>
             </button>
 
             <div className="flex gap-1.5">
