@@ -323,6 +323,36 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
     setDraft((d) => ({ ...d, imagem: url, midiaTipo: tipo }));
   }
 
+  // Sincroniza todos os campos perfeitamente com base no Título / Tema Principal
+  function sincronizarTodosCamposComTema(tema: string) {
+    const t = (tema || "").trim();
+    if (!t) {
+      toast.error("Digite o título ou tema principal primeiro.");
+      return;
+    }
+    const resp = processAiPrompt(t);
+    const fraseInfo = gerarFraseOverlayIA(t);
+
+    setDraft((prev) => ({
+      ...prev,
+      titulo: t,
+      legenda: resp.draft.legenda ?? prev.legenda,
+      categoria: (resp.draft.categoria as PostDraft["categoria"]) ?? prev.categoria,
+      textoSobreMidia: fraseInfo.frase,
+      estiloSobreMidia: (resp.draft.estiloSobreMidia as PostDraft["estiloSobreMidia"]) || (fraseInfo.estilo === "badge" ? "badge-dourado" : fraseInfo.estilo),
+      animacaoTexto: fraseInfo.animacao,
+      preco: prev.preco === 0 && resp.draft.preco ? resp.draft.preco : prev.preco,
+      desconto: prev.desconto === 0 && resp.draft.desconto ? resp.draft.desconto : prev.desconto,
+      cupom: !prev.cupom && resp.draft.cupom ? resp.draft.cupom : prev.cupom,
+    }));
+
+    if (resp.draft.hashtags) {
+      setHashtagsDraft(resp.draft.hashtags);
+    }
+
+    toast.success(`Todos os campos (Legenda, Selo, Categoria, Hashtags) alinhados com "${t}"! ✨`);
+  }
+
   const handleApplyAiDraft = (
     appliedDraft: Partial<PostDraft> & { hashtags?: string; cta?: string; textoSobreMidia?: string; estiloSobreMidia?: "topo" | "centro" | "base" | "badge" },
   ) => {
@@ -471,15 +501,42 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Form Fields Column */}
             <div className="lg:col-span-7 space-y-5 rounded-[var(--radius)] border border-border bg-card p-6 shadow-[var(--shadow-warm)]">
-              <Campo label="Título do Post">
+              <div className="space-y-1.5 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block text-xs font-black text-primary">
+                      1º Campo: Título / Tema Principal do Post
+                    </span>
+                    <span className="block text-[10px] text-muted-foreground">
+                      O tema digitado aqui calibra a Legenda, Categoria, Selo na Foto, Hashtags e a Galeria!
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => sincronizarTodosCamposComTema(draft.titulo)}
+                    className="flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1 text-xs font-black text-primary-foreground shadow-sm hover:opacity-90 transition-all shrink-0"
+                    title="Alinha automaticamente a legenda, selo, hashtags, categoria e valores com o título digitado"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>⚡ Alinhar Todos os Campos</span>
+                  </button>
+                </div>
+
                 <input
                   value={draft.titulo}
-                  maxLength={60}
-                  placeholder="Ex: Pão de Queijo Recheado Quentinho"
+                  maxLength={70}
+                  placeholder="Ex: Doce de Leite no ponto de colher, Pão Francês Quentinho, Bolo de Cenoura..."
                   onChange={(e) => set("titulo", e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  onBlur={() => {
+                    // Se a legenda estiver vazia ou for a padrão, alinha automaticamente ao sair do campo
+                    if (draft.titulo.trim() && (!draft.legenda || draft.legenda.includes("Pão de fermentação natural com crosta crocante"))) {
+                      sincronizarTodosCamposComTema(draft.titulo);
+                    }
+                  }}
+                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm font-bold text-foreground focus:ring-2 focus:ring-primary/40 focus:outline-none"
                 />
-              </Campo>
+              </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
