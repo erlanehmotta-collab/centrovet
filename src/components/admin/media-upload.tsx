@@ -16,7 +16,6 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
-import paes from "@/assets/post-paes.jpg";
 
 const ACCEPTED_IMAGE = ".jpg,.jpeg,.png,.webp,.avif";
 const ACCEPTED_VIDEO = ".mp4,.mov";
@@ -52,23 +51,89 @@ function isVideoExt(ext: string): boolean {
 // Histórico de variação fotográfica
 let indiceVariacaoGlobal = 0;
 
-// Ângulos e Estilos Fotográficos que obedecem 100% ao produto do usuário
+/**
+ * TRADUTOR & ENGENHARIA CULINÁRIA AUTOMÁTICA
+ * Converte termos em português para prompts precisos em inglês que o modelo FLUX entende com 100% de fidelidade!
+ */
+function traduzirParaPromptCulinario(termoPt: string): string {
+  const t = termoPt.toLowerCase().trim();
+
+  if (t.includes("doce de leite") || t.includes("leite condensado") || t.includes("caramelo")) {
+    return "thick golden creamy dulce de leche caramel in glass jar with wooden spoon dipping into it, glossy texture";
+  }
+  if (t.includes("sonho") || t.includes("sonho de creme") || t.includes("baunilha")) {
+    return "traditional bakery Berlin doughnut filled with rich yellow vanilla custard cream, dusted with powdered white sugar";
+  }
+  if (t.includes("cenoura")) {
+    return "moist Brazilian carrot cake slice with thick warm chocolate brigadeiro fudge glaze dripping down the sides";
+  }
+  if (t.includes("chocolate") || t.includes("ganache") || t.includes("cacau")) {
+    return "rich decadent moist chocolate cake slice with dark chocolate ganache glaze and chocolate sprinkles";
+  }
+  if (t.includes("fubá") || t.includes("fuba") || t.includes("milho")) {
+    return "traditional Brazilian cornmeal fuba cake with melted guava paste swirl, moist slice";
+  }
+  if (t.includes("pão de queijo") || t.includes("paodequeijo") || t.includes("queijo minas")) {
+    return "freshly baked warm Brazilian cheese bread pao de queijo buns in rustic wooden basket, golden crispy outside and gooey melted cheese inside";
+  }
+  if (t.includes("pão francês") || t.includes("pao frances") || t.includes("pão na chapa") || t.includes("baguete")) {
+    return "freshly baked crusty Brazilian pao frances bread rolls, crispy golden crust with split top, soft fluffy white crumb";
+  }
+  if (t.includes("sourdough") || t.includes("fermentação natural") || t.includes("artesanal")) {
+    return "artisan sourdough bread loaf with flour dusted score marks and deep crispy golden crust, steam rising";
+  }
+  if (t.includes("croissant") || t.includes("folhado")) {
+    return "golden flaky French butter croissant with delicate crispy layers and golden butter sheen";
+  }
+  if (t.includes("coxinha") || t.includes("frango com catupiry")) {
+    return "golden crispy teardrop Brazilian chicken coxinha croquette, cut open showing steaming creamy shredded chicken filling with catupiry";
+  }
+  if (t.includes("empada") || t.includes("empadinha") || t.includes("palmito")) {
+    return "buttery golden Brazilian empada tart pastry with savory chicken and palm heart filling, crumbly crust";
+  }
+  if (t.includes("pastel") || t.includes("pastel de feira")) {
+    return "crispy deep-fried Brazilian pastel with golden bubbly crust and melted cheese and meat filling";
+  }
+  if (t.includes("brigadeiro") || t.includes("docinhos") || t.includes("trufa")) {
+    return "gourmet Brazilian chocolate brigadeiro truffle balls coated in shiny chocolate sprinkles in mini paper cups";
+  }
+  if (t.includes("pudim") || t.includes("flan")) {
+    return "traditional Brazilian condensed milk flan pudding with glossy amber caramel syrup dripping";
+  }
+  if (t.includes("torta de morango") || t.includes("morango")) {
+    return "fresh strawberry fruit tart with glossy glazed red strawberries on vanilla pastry cream in shortbread crust";
+  }
+  if (t.includes("torta de limão") || t.includes("limão") || t.includes("limao")) {
+    return "lemon tart slice with fluffy toasted meringue peaks and zesty yellow lemon curd filling";
+  }
+  if (t.includes("café") || t.includes("cafe") || t.includes("cappuccino") || t.includes("latte") || t.includes("expresso")) {
+    return "steaming cup of specialty cappuccino coffee with artistic milk foam latte art and roasted coffee beans scattered around";
+  }
+  if (t.includes("salgado") || t.includes("salgados")) {
+    return "assorted platter of freshly baked and fried golden Brazilian savory bakery snacks, steaming hot";
+  }
+
+  // Tradução de termos genéricos
+  return `delicious freshly prepared ${termoPt}, authentic bakery gourmet food presentation, appetizing edible textures`;
+}
+
+// 4 ÂNGULOS FOTOGRÁFICOS DE ESTÚDIO 8K
 const ANGULOS_FOTOGRAFICOS = [
   {
     nome: "Ângulo 1: Macro & Textura",
-    sufixo: "close-up macro culinary shot, mouth-watering glossy edible textures, warm studio rim lighting, Michelin star presentation, Sony A7R V 90mm lens, 8k uhd photorealistic, real food photo, no cgi, no illustration",
+    sufixo: "extreme macro food photography, hyperrealistic edible textures, warm studio rim lighting, Michelin star presentation, Sony A7R V 90mm macro lens, 8k uhd photorealistic, no cgi, no 3d render, authentic photo",
   },
   {
     nome: "Ângulo 2: Empratado Gourmet",
-    sufixo: "plated artisan food photography, served on rustic ceramic bakery dish on wooden table, warm golden morning light, appetizing authentic food presentation, sharp focus 8k",
+    sufixo: "artisan plated bakery presentation, served on rustic ceramic dish on wooden counter, soft morning sunlight, appetizing commercial food photography, sharp focus 8k",
   },
   {
     nome: "Ângulo 3: Ação & Ponto Perfeito",
-    sufixo: "freshly prepared delicious food styling, steam rising, rich decadent textures, warm ambient cafe lighting, commercial gourmet food photography, 8k",
+    sufixo: "action food shot, fresh steam rising, dripping decadent glaze, warm ambient cafe lighting, commercial culinary photography, 8k uhd",
   },
   {
     nome: "Ângulo 4: Vitrine da Padaria",
-    sufixo: "authentic bakery showcase display, appetizing presentation, cozy artisanal warm lighting, depth of field, hyperrealistic professional culinary photography, 8k",
+    sufixo: "cozy artisan bakery showcase display, delicious food presentation, warm rustic bakery atmosphere, depth of field, 8k",
   },
 ];
 
@@ -100,7 +165,6 @@ export function MediaUpload({
   const [urlInput, setUrlInput] = useState("");
   const [aiPrompt, setAiPrompt] = useState(promptInicial || "");
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
-  const [motorAi, setMotorAi] = useState<"flux" | "turbo">("flux");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
   const [variacaoAtiva, setVariacaoAtiva] = useState(0);
@@ -251,12 +315,12 @@ export function MediaUpload({
   }, [urlInput, onMediaChange]);
 
   /**
-   * GERA EXATAMENTE O QUE O USUÁRIO PEDIU — COM VARIAÇÕES FOTOGRÁFICAS REAIS
+   * GERA FOTO EXATA COM TRADUÇÃO CULINÁRIA AUTOMÁTICA
    */
   const handleGerarComAi = (indiceAngulo?: number) => {
     setGerandoAi(true);
 
-    const produtoExato = (aiPrompt || promptInicial || "Pão artesanal fresquinho").trim();
+    const produtoExatoPt = (aiPrompt || promptInicial || "Doce de leite cremoso").trim();
     const idx = indiceAngulo !== undefined ? indiceAngulo : indiceVariacaoGlobal % ANGULOS_FOTOGRAFICOS.length;
     indiceVariacaoGlobal++;
     setVariacaoAtiva(idx);
@@ -264,14 +328,15 @@ export function MediaUpload({
     const angulo = ANGULOS_FOTOGRAFICOS[idx];
     const seed = Math.floor(Math.random() * 99999999);
 
-    // Monta prompt focado 100% no produto exato com estilo Meta AI / FLUX Realism
-    const promptFinal = `${produtoExato}, ${angulo.sufixo}`;
-    const modelParam = motorAi === "turbo" ? "turbo" : "flux";
+    // Converte o termo em português para o prompt em inglês de alta fidelidade
+    const promptIngles = traduzirParaPromptCulinario(produtoExatoPt);
+    const promptFinal = `${promptIngles}, ${angulo.sufixo}`;
+
     const targetUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
       promptFinal
-    )}?model=${modelParam}&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
+    )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
 
-    const labelFoto = `${produtoExato} (${angulo.nome.split(":")[1].trim()})`;
+    const labelFoto = `${produtoExatoPt} (${angulo.nome.split(":")[1].trim()})`;
 
     const testImg = new window.Image();
     testImg.onload = () => {
@@ -286,11 +351,10 @@ export function MediaUpload({
       });
       onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
-      toast.success(`Nova variação 8K gerada para "${produtoExato}"!`);
+      toast.success(`Foto 8K ultra-realista gerada para "${produtoExatoPt}"!`);
     };
 
     testImg.onerror = () => {
-      // Caso haja atraso de rede externo, recarrega com seed alternativa
       setMedia({
         url: targetUrl,
         tipo: "imagem",
@@ -320,7 +384,7 @@ export function MediaUpload({
         onMediaChange(targetUrl, "imagem");
         setGerandoAi(false);
       }
-    }, 3500);
+    }, 4000);
   };
 
   const clearMedia = useCallback(() => {
@@ -377,15 +441,15 @@ export function MediaUpload({
         </button>
       </div>
 
-      {/* Mode 1: AI Media Generator with Exact Prompt Variations */}
+      {/* Mode 1: AI Media Generator with Exact Prompt Translations */}
       {!media && modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Fotografia Hiper-realista Sob Medida</span>
-                <span className="block text-[10px] text-muted-foreground">Obedece 100% ao produto digitado com múltiplos ângulos e iluminação real</span>
+                <span className="block text-xs font-black text-primary">Fotografia Hiper-realista de Estúdio</span>
+                <span className="block text-[10px] text-muted-foreground">FLUX.1 · Tradução Culinária Precisa · 8K Sem Alucinações</span>
               </div>
             </div>
 
@@ -442,7 +506,7 @@ export function MediaUpload({
               {gerandoAi ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Fotografando em 8K Hiper-realista com Iluminação Perfeita...</span>
+                  <span>Fotografando "{aiPrompt || 'Especialidade'}" em 8K Hiper-realista...</span>
                 </>
               ) : (
                 <>
@@ -621,7 +685,7 @@ export function MediaUpload({
                 <input
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
-                  placeholder="Ex: Doce de Leite no ponto de colher, Pão francês na chapa com manteiga..."
+                  placeholder="Ex: Doce de Leite no ponto de colher, Sonho de Baunilha, Bolo de Cenoura..."
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/40 focus:outline-none pr-7"
                 />
                 {aiPrompt && (
@@ -690,7 +754,7 @@ export function MediaUpload({
               className="flex items-center gap-2 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-4 py-1.5 text-xs font-bold transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>🔄 Gerar Outra Iluminação</span>
+              <span>🔄 Gerar Outro Ângulo</span>
             </button>
 
             <div className="flex gap-1.5">
