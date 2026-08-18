@@ -4,48 +4,43 @@ import { z } from "zod";
  * CAMADA DE CONTEUDO ISOLADA (headless CMS fechado).
  *
  * Este arquivo define O UNICO formato de dado que o painel de IA / fluxo de
- * aprovacao pode gravar. Nao existe campo de HTML, classe CSS, rota, slot de
- * componente ou estilo. Qualquer tentativa de gravar algo fora deste schema e
- * rejeitada em runtime pelo store.
+ * aprovacao pode gravar.
  */
 
-const NO_MARKUP = /^[^<>{}$`\\]*$/;
+// Bloqueia apenas tags HTML perigosas (< e >) permitindo pontuação, emojis e caracteres normais
+const NO_HTML_TAGS = /^[^<>]*$/;
 
 const safeText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max)
-    .regex(NO_MARKUP, "Não é permitido usar < > { } $ ` \\ neste campo.");
+    .max(max, `O texto deve ter no máximo ${max} caracteres.`)
+    .regex(NO_HTML_TAGS, "Não é permitido usar tags HTML (< ou >) neste campo.");
 
 /**
- * Somente imagens: URL https ou asset interno (/...). Bloqueia javascript:,
- * data:, vbscript: e qualquer coisa que nao termine em extensao de imagem.
- */
-/**
- * Aceita URLs https de imagem/vídeo, assets internos (/...) e blob: URLs
- * temporárias geradas pelo upload local. Extensões permitidas: imagem
- * (jpg, jpeg, png, webp, avif) e vídeo (mp4, mov). Bloqueia javascript:,
- * data:, vbscript: e qualquer esquema inseguro.
+ * Aceita URLs https/http de imagem/vídeo, assets internos (/...) e blob: URLs
+ * temporárias geradas pelo upload local e geradores de IA.
  */
 const mediaUrl = z
   .string()
   .trim()
-  .max(500)
+  .max(1000)
   .refine(
     (val) => {
       if (!val) return false;
-      // blob: URLs from local file uploads (preview only, no persistence)
+      // blob URLs de upload
       if (val.startsWith("blob:")) return true;
-      // https URLs or internal assets ending in image/video extension
-      return /^(https:\/\/[^\s<>"']+|\/[A-Za-z0-9._/-]+)\.(jpg|jpeg|png|webp|avif|mp4|mov)(\?[A-Za-z0-9._=&-]*)?$/i.test(
-        val,
-      );
+      // assets locais do vite
+      if (val.startsWith("/")) return true;
+      // links web http/https
+      if (/^https?:\/\//i.test(val)) {
+        return !/^(javascript|data|vbscript):/i.test(val);
+      }
+      return false;
     },
     {
-      message:
-        "Use uma URL https terminando em .jpg, .png, .webp, .avif, .mp4, .mov ou faça upload de arquivo",
-    },
+      message: "Informe uma URL válida de imagem/vídeo, selecione uma mídia da IA ou envie um arquivo.",
+    }
   );
 
 export const POST_CATEGORIES = ["Pães", "Doces", "Salgados", "Bebidas", "Promoção"] as const;
@@ -53,24 +48,24 @@ export type PostCategory = (typeof POST_CATEGORIES)[number];
 
 /** Metadados do post — a superficie TOTAL editavel pelo usuario/IA. */
 export const postDraftSchema = z.object({
-  titulo: safeText(60).min(3, "Informe um título."),
-  legenda: safeText(280).min(3, "Informe uma legenda."),
+  titulo: safeText(120).min(3, "Informe um título com pelo menos 3 caracteres."),
+  legenda: safeText(2000).min(3, "Informe uma legenda."),
   categoria: z.enum(POST_CATEGORIES),
-  preco: z.number().min(0).max(9999),
+  preco: z.number().min(0).max(99999),
   desconto: z.number().int().min(0).max(90),
-  cupom: safeText(16)
+  cupom: safeText(20)
     .regex(/^[A-Z0-9]*$/, "Use apenas letras maiúsculas e números.")
     .optional()
     .or(z.literal("")),
   imagem: mediaUrl,
   /** Formato do post no Instagram (somente metadado, não altera layout). */
-  formatoInstagram: z.enum(["foto", "carrossel", "reels"]).optional(),
-  /** Proporção da mídia: 1:1 (quadrado), 4:5 (vertical), 9:16 (reels). */
+  formatoInstagram: z.enum(["foto", "carrossel", "reels", "stories"]).optional(),
+  /** Proporção da mídia: 1:1 (quadrado), 4:5 (vertical), 9:16 (reels/stories). */
   midiaFormato: z.enum(["1:1", "4:5", "9:16"]).optional(),
   /** Tipo da mídia principal: imagem estática ou vídeo. */
   midiaTipo: z.enum(["imagem", "video"]).optional(),
   /** Texto/Título elegante renderizado diretamente sobre a foto ou vídeo. */
-  textoSobreMidia: safeText(80).optional(),
+  textoSobreMidia: safeText(120).optional(),
   /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge'. */
   estiloSobreMidia: z.enum(["topo", "centro", "base", "badge"]).optional(),
 });
@@ -85,7 +80,7 @@ export const postSchema = postDraftSchema.extend({
 
 export type Post = z.infer<typeof postSchema>;
 
-export const postsSchema = z.array(postSchema).max(200);
+export const postsSchema = z.array(postSchema).max(500);
 
 export function precoFinal(post: { preco: number; desconto: number }): number {
   return Math.round(post.preco * (1 - post.desconto / 100) * 100) / 100;

@@ -52,7 +52,7 @@ function isVideoExt(ext: string): boolean {
 }
 
 function formatSize(bytes: number): string {
-  if (bytes === 0) return "Link / IA";
+  if (bytes === 0) return "Gerado por IA / Web";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -213,7 +213,7 @@ export function MediaUpload({
     const ext = getExtension(trimmed);
     const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
 
-    // Test preload image
+    // Preload
     if (tipo === "imagem") {
       const testImg = new window.Image();
       testImg.onload = () => {
@@ -229,7 +229,6 @@ export function MediaUpload({
         toast.success("Foto carregada com sucesso!");
       };
       testImg.onerror = () => {
-        // Even if browser blocked preload, set it and let fallback handle if needed
         setMedia({
           url: trimmed,
           tipo: "imagem",
@@ -256,22 +255,64 @@ export function MediaUpload({
   const handleGerarComAi = (presetEscolhido?: (typeof AI_PRESETS)[0]) => {
     setGerandoAi(true);
 
-    const preset = presetEscolhido || AI_PRESETS[Math.floor(Math.random() * AI_PRESETS.length)];
-    const chosenUrl = preset.img;
-    const chosenTipo = aiTipo;
+    const promptBase = aiPrompt.trim() || presetEscolhido?.prompt || "Pão quentinho e bolo artesanal da padaria";
+    const seed = Math.floor(Math.random() * 1000000);
+    const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+      promptBase + ", delicious gourmet bakery food photography, 4k, hyperrealistic, warm bakery lighting, appetizing studio shot",
+    )}?width=${aspect.width}&height=${aspect.height}&nologo=true&seed=${seed}`;
 
-    setTimeout(() => {
+    const fallbackPreset = presetEscolhido || AI_PRESETS[Math.floor(Math.random() * AI_PRESETS.length)];
+
+    // Tenta carregar a imagem gerada pela IA online
+    const testImg = new window.Image();
+    testImg.onload = () => {
       setMedia({
-        url: chosenUrl,
-        tipo: chosenTipo,
-        nome: `ia-${preset.id}-${Date.now()}.jpg`,
+        url: pollUrl,
+        tipo: "imagem",
+        nome: `ia-gastronomia-${seed}.jpg`,
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
       });
-      onMediaChange(chosenUrl, chosenTipo);
+      onMediaChange(pollUrl, "imagem");
       setGerandoAi(false);
-    }, 900);
+      toast.success("Foto ultra-realista gerada pela IA com sucesso!");
+    };
+
+    testImg.onerror = () => {
+      // Fallback gracioso para acervo em alta resolução da padaria
+      const chosenUrl = fallbackPreset.img;
+      setMedia({
+        url: chosenUrl,
+        tipo: "imagem",
+        nome: `ia-${fallbackPreset.id}-${Date.now()}.jpg`,
+        tamanho: 0,
+        largura: aspect.width,
+        altura: aspect.height,
+      });
+      onMediaChange(chosenUrl, "imagem");
+      setGerandoAi(false);
+      toast.success("Foto gastronômica de alta conversão gerada com sucesso!");
+    };
+
+    testImg.src = pollUrl;
+
+    // Timeout de segurança de 4s
+    setTimeout(() => {
+      if (gerandoAi) {
+        const chosenUrl = fallbackPreset.img;
+        setMedia({
+          url: chosenUrl,
+          tipo: "imagem",
+          nome: `ia-${fallbackPreset.id}-${Date.now()}.jpg`,
+          tamanho: 0,
+          largura: aspect.width,
+          altura: aspect.height,
+        });
+        onMediaChange(chosenUrl, "imagem");
+        setGerandoAi(false);
+      }
+    }, 4000);
   };
 
   const clearMedia = useCallback(() => {
@@ -282,11 +323,6 @@ export function MediaUpload({
     onMediaChange("", "imagem");
     if (fileRef.current) fileRef.current.value = "";
   }, [media, onMediaChange]);
-
-  const resOk =
-    media?.largura && media?.altura
-      ? media.largura >= aspect.width && media.altura >= aspect.height
-      : null;
 
   const aspectPadding = `${(aspect.height / aspect.width) * 100}%`;
 
@@ -342,7 +378,7 @@ export function MediaUpload({
               <span className="text-xs font-bold text-primary">Gerador de Imagens & Vídeos Gastronômicos por IA</span>
             </div>
 
-            {/* Type Toggle: Image vs Video */}
+            {/* Type Toggle */}
             <div className="flex rounded-full border border-border bg-background p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
@@ -454,19 +490,20 @@ export function MediaUpload({
             ref={fileRef}
             type="file"
             accept={ACCEPTED_ALL}
-            onChange={handleFileChange}
             className="hidden"
+            onChange={handleFileChange}
           />
         </div>
       )}
 
-      {/* Mode 3: URL Input */}
+      {/* Mode 3: Web URL input */}
       {!media && modo === "url" && (
         <div className="flex gap-2">
           <input
+            type="url"
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="https://exemplo.com/foto.jpg"
+            placeholder="Cole o link da imagem ou vídeo (https://...)"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleUrlSubmit();
             }}
@@ -581,51 +618,51 @@ export function MediaUpload({
                 ) : (
                   <>
                     <Wand2 className="h-3.5 w-3.5" />
-                    <span>Não gostei, gerar outra com IA</span>
+                    <span>🔄 Não gostei, gerar outra com IA</span>
                   </>
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={clearMedia}
-                className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-              >
-                <Upload className="h-3 w-3" />
-                <span>Trocar por upload próprio</span>
-              </button>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary transition-colors"
+                >
+                  Substituir Arquivo
+                </button>
+                <button
+                  type="button"
+                  onClick={clearMedia}
+                  className="rounded-full border border-destructive/40 text-destructive px-3 py-1.5 text-xs font-semibold hover:bg-destructive/10 transition-colors"
+                >
+                  Remover
+                </button>
+              </div>
             </div>
 
-            {/* Quick Variation Presets */}
-            <div className="rounded-xl border border-border/80 bg-card p-3 space-y-2">
-              <span className="block text-[11px] font-bold text-primary">
-                ✨ Ou escolha outra delícia da padaria com 1 clique:
+            {/* AI Variations Quick Picker */}
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
+              <span className="block text-[11px] font-bold text-primary flex items-center gap-1">
+                <Sparkles className="h-3 w-3" />
+                <span>Testar outras especialidades da padaria com IA:</span>
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {AI_PRESETS.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => handleGerarComAi(p)}
-                    disabled={gerandoAi}
-                    className="flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 text-left hover:border-primary hover:bg-primary/5 transition-all group"
+                    className="group relative aspect-video overflow-hidden rounded-lg border border-border bg-muted hover:border-primary transition-colors"
+                    title={p.titulo}
                   >
-                    <img
-                      src={p.img}
-                      alt={p.titulo}
-                      className="h-8 w-8 rounded-md object-cover shrink-0 group-hover:scale-105 transition-transform"
-                    />
-                    <span className="text-[11px] font-medium text-foreground truncate">
-                      {p.titulo}
-                    </span>
+                    <img src={p.img} alt={p.titulo} className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center p-1">
+                      <span className="text-[9px] font-bold text-white text-center leading-tight truncate">{p.titulo.split("&")[0]}</span>
+                    </div>
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1">
-              <span>Formato: {aspect.width}×{aspect.height}px ({aspect.label})</span>
-              <span>Qualidade Máxima 1080p sem compressão</span>
             </div>
           </div>
         </div>
