@@ -93,10 +93,12 @@ const AI_PRESETS = [
 export function MediaUpload({
   value,
   aspecto,
+  promptInicial,
   onMediaChange,
 }: {
   value: string;
   aspecto: string;
+  promptInicial?: string;
   onMediaChange: (url: string, tipo: "imagem" | "video") => void;
 }) {
   const [media, setMedia] = useState<MediaInfo | null>(() => {
@@ -113,13 +115,20 @@ export function MediaUpload({
   const [modo, setModo] = useState<"ai" | "upload" | "url">("ai");
   const [isDragging, setIsDragging] = useState(false);
   const [urlInput, setUrlInput] = useState("");
-  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiPrompt, setAiPrompt] = useState(promptInicial || "");
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
+
+  // Sincroniza promptInicial se o título do post for alterado
+  useEffect(() => {
+    if (promptInicial && (!aiPrompt || aiPrompt === "Pão quentinho e bolo artesanal da padaria")) {
+      setAiPrompt(promptInicial);
+    }
+  }, [promptInicial]);
 
   // Keep media state in sync if value prop changes externally
   useEffect(() => {

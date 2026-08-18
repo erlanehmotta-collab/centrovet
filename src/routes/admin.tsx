@@ -482,17 +482,22 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-foreground">Legenda (Descrição para o Site)</span>
+                  <span className="text-xs font-bold text-foreground">Legenda (Descrição para o Site & Feed)</span>
                   <button
                     type="button"
                     onClick={() => {
-                      const promptTema = draft.titulo || draft.categoria || "Pão quentinho e doces artesanais";
+                      const promptTema = draft.titulo?.trim() || draft.categoria || "Especialidade artesanal da casa";
                       const resp = processAiPrompt(promptTema);
                       set("legenda", resp.draft.legenda ?? draft.legenda);
-                      toast.success("Legenda criada com sucesso pela IA!");
+                      if (resp.draft.categoria) set("categoria", resp.draft.categoria);
+                      if (resp.draft.textoSobreMidia && !draft.textoSobreMidia) {
+                        set("textoSobreMidia", resp.draft.textoSobreMidia);
+                      }
+                      if (resp.draft.hashtags) setHashtagsDraft(resp.draft.hashtags);
+                      toast.success(`Legenda e hashtags criadas para "${promptTema}"!`);
                     }}
                     className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-0.5 text-[11px] font-bold transition-colors shadow-xs"
-                    title="Gera uma descrição artesanal e apetitosa automaticamente"
+                    title="Gera uma descrição artesanal e apetitosa automaticamente de acordo com o título"
                   >
                     <Sparkles className="h-3 w-3" />
                     <span>Criar Legenda com IA</span>
@@ -500,11 +505,11 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 </div>
                 <textarea
                   value={draft.legenda}
-                  maxLength={280}
-                  rows={3}
+                  maxLength={2000}
+                  rows={4}
                   placeholder="Descrição artesanal dos ingredientes e sabor..."
                   onChange={(e) => set("legenda", e.target.value)}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed"
                 />
               </div>
 
@@ -514,13 +519,13 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   <button
                     type="button"
                     onClick={() => {
-                      const promptTema = draft.titulo || draft.categoria || "Pão quentinho e confeitaria fina";
+                      const promptTema = draft.titulo?.trim() || draft.categoria || "Pão quentinho e confeitaria fina";
                       const resp = processAiPrompt(promptTema);
                       setHashtagsDraft(resp.draft.hashtags ?? hashtagsDraft);
-                      toast.success("Hashtags estratégicas geradas pela IA!");
+                      toast.success(`Hashtags estratégicas geradas para "${promptTema}"!`);
                     }}
                     className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-0.5 text-[11px] font-bold transition-colors shadow-xs"
-                    title="Gera hashtags selecionadas para o algoritmo do Instagram"
+                    title="Gera hashtags selecionadas para o produto informado"
                   >
                     <Sparkles className="h-3 w-3" />
                     <span>Gerar Hashtags com IA</span>
@@ -528,7 +533,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 </div>
                 <input
                   value={hashtagsDraft}
-                  placeholder="#panificadoradocesabor #paoquentinho #confeitaria"
+                  placeholder="#panificadocesabor #paoquentinho #confeitaria"
                   onChange={(e) => setHashtagsDraft(e.target.value)}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-blue-600 font-medium"
                 />
@@ -602,7 +607,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 <button
                   type="button"
                   onClick={() => {
-                    const promptTema = draft.titulo || draft.legenda || "Pão quentinho e bolo artesanal";
+                    const promptTema = draft.titulo?.trim() || draft.legenda || "Pão quentinho e bolo artesanal";
                     const resp = processAiPrompt(promptTema);
                     handleApplyAiDraft(resp.draft);
                   }}
@@ -635,6 +640,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   key={editandoId ?? "new"}
                   value={draft.imagem}
                   aspecto={draft.midiaFormato ?? "1:1"}
+                  promptInicial={draft.titulo}
                   onMediaChange={handleMediaChange}
                 />
 
