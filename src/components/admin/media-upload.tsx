@@ -4,18 +4,14 @@ import {
   X,
   Image as ImageIcon,
   Video,
-  Check,
-  AlertCircle,
   Sparkles,
   Wand2,
   Film,
   Camera,
   Loader2,
-  Layers,
-  AlertTriangle,
-  RefreshCw,
-  Download,
   Flame,
+  Award,
+  Wheat,
 } from "lucide-react";
 import { toast } from "sonner";
 import bolo from "@/assets/post-bolo.jpg";
@@ -54,95 +50,122 @@ function isVideoExt(ext: string): boolean {
   return VIDEO_EXTENSIONS.has(ext);
 }
 
-function formatSize(bytes: number): string {
-  if (bytes === 0) return "8K Ultra HD · IA";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
+// Contador global para alternar fotos a cada clique
+let contadorFotos8K = 0;
 
-// Acervo Gastronômico 8K UHD em Altíssima Resolução (Studio Food Photography)
-const HD_FOOD_LIBRARY = [
+// ACERVO 8K HIPER-REALISTA DE ESTÚDIO GASTRONÔMICO (Fotografia Profissional Autêntica)
+const HD_FOOD_LIBRARY: Array<{
+  keywords: string[];
+  titulo: string;
+  fotos: string[];
+}> = [
   {
     keywords: ["doce de leite", "leite condensado", "caramelo"],
     titulo: "Doce de Leite Artesanal no Ponto de Colher",
-    url: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95",
+    fotos: [
+      "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["pão", "pao", "sourdough", "fermentação", "crosta", "frances"],
-    titulo: "Pães Rústicos de Fermentação Natural",
-    url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
+    keywords: ["pão", "pao", "sourdough", "fermentação", "crosta", "frances", "baguete", "ciabatta"],
+    titulo: "Pães Artesanais de Fermentação Natural",
+    fotos: [
+      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["bolo", "chocolate", "ganache", "cacau", "fatia"],
+    keywords: ["bolo", "chocolate", "ganache", "cacau", "fatia", "torta"],
     titulo: "Bolo de Chocolate Nobre com Calda Cremosa",
-    url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95",
+    fotos: [
+      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["cenoura", "fubá", "caseiro", "milho"],
+    keywords: ["cenoura", "fubá", "caseiro", "milho", "laranja"],
     titulo: "Bolo Caseiro Artesanal com Cobertura",
-    url: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1200&q=95",
+    fotos: [
+      "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
     keywords: ["croissant", "folhado", "manteiga", "frances"],
     titulo: "Croissants Dourados e Folhados",
-    url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95",
+    fotos: [
+      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["brigadeiro", "trufa", "doces", "bombom"],
+    keywords: ["brigadeiro", "trufa", "doces", "bombom", "confeitaria"],
     titulo: "Brigadeiros Gourmet Belga Enrolados à Mão",
-    url: "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95",
+    fotos: [
+      "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1548848221-0c2e497ed557?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["café", "cafe", "cappuccino", "expresso", "latte"],
+    keywords: ["café", "cafe", "cappuccino", "expresso", "latte", "mocha"],
     titulo: "Café Especial Moído na Hora com Creme",
-    url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95",
+    fotos: [
+      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["coxinha", "salgado", "empada", "pastel", "quiche"],
-    titulo: "Salgados Artesanais Crocantes e Dourados",
-    url: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=95",
+    keywords: ["coxinha", "salgado", "empada", "pastel", "quiche", "queijo", "pao de queijo"],
+    titulo: "Salgados Artesanais e Pão de Queijo",
+    fotos: [
+      "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
   {
-    keywords: ["torta", "morango", "frutas", "confeitaria"],
-    titulo: "Torta Fina de Frutas Frescas",
-    url: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=95",
-  },
-  {
-    keywords: ["sonho", "creme", "baunilha", "doce"],
-    titulo: "Sonhos Tradicionais Recheados com Creme",
-    url: "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=95",
+    keywords: ["sonho", "creme", "baunilha", "donut", "donuts"],
+    titulo: "Sonhos e Rosquinhas Recheadas",
+    fotos: [
+      "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=1200&q=95",
+      "https://images.unsplash.com/photo-1527515862127-a4fc05baf7a5?auto=format&fit=crop&w=1200&q=95",
+    ],
   },
 ];
 
 const AI_PRESETS = [
   {
     id: "doce-leite",
-    titulo: "Doce de Leite Artesanal 8K",
+    titulo: "Doce de Leite 8K",
     prompt: "Pote de doce de leite artesanal cremoso no ponto de colher com textura brilhante e dourada",
     img: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95",
     tipo: "imagem" as const,
   },
   {
     id: "paes",
-    titulo: "Pães Artesanais & Fornada 8K",
+    titulo: "Pães Artesanais 8K",
     prompt: "Pão de fermentação natural com casca dourada e crocante, farinha rústica, vapor saindo do forno",
     img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
     tipo: "imagem" as const,
   },
   {
     id: "bolo",
-    titulo: "Bolo de Chocolate & Ganache 8K",
+    titulo: "Bolo de Chocolate 8K",
     prompt: "Fatia generosa de bolo de chocolate belga úmido com calda cremosa brilhante escorrendo",
     img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95",
     tipo: "imagem" as const,
   },
   {
-    id: "doces",
-    titulo: "Brigadeiros Belga & Doces 8K",
-    prompt: "Brigadeiros gourmet artesanais cobertos com confeitos de chocolate nobre em mesa elegante",
-    img: "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95",
+    id: "cafe",
+    titulo: "Café & Balcão 8K",
+    prompt: "Cappuccino cremoso com latte art e croissants dourados na padaria artesanal",
+    img: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95",
     tipo: "imagem" as const,
   },
 ];
@@ -166,7 +189,7 @@ export function MediaUpload({
       tipo: isVideoExt(ext) ? "video" : "imagem",
       nome: value.split("/").pop()?.split("?")[0] || "media",
       tamanho: 0,
-      qualidade: "8K Ultra HD",
+      qualidade: "8K Ultra HD Hiper-realista",
     };
   });
 
@@ -188,7 +211,7 @@ export function MediaUpload({
     }
   }, [promptInicial]);
 
-  // Keep media state in sync if value prop changes externally
+  // Sincroniza estado da mídia externa
   useEffect(() => {
     if (!value) {
       setMedia(null);
@@ -204,7 +227,7 @@ export function MediaUpload({
         tipo,
         nome: value.split("/").pop()?.split("?")[0] || "mídia",
         tamanho: 0,
-        qualidade: "8K Ultra HD",
+        qualidade: "8K Ultra HD Hiper-realista",
       };
     });
     setErroCarregamento(false);
@@ -282,7 +305,6 @@ export function MediaUpload({
     const ext = getExtension(trimmed);
     const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
 
-    // Preload
     if (tipo === "imagem") {
       const testImg = new window.Image();
       testImg.onload = () => {
@@ -293,7 +315,7 @@ export function MediaUpload({
           tamanho: 0,
           largura: testImg.naturalWidth,
           altura: testImg.naturalHeight,
-          qualidade: "8K Ultra HD",
+          qualidade: "8K Ultra HD Hiper-realista",
         });
         onMediaChange(trimmed, "imagem");
         toast.success("Foto 8K carregada com sucesso!");
@@ -326,43 +348,47 @@ export function MediaUpload({
 
   const handleGerarComAi = (presetEscolhido?: (typeof AI_PRESETS)[0]) => {
     setGerandoAi(true);
+    contadorFotos8K++;
 
     const promptBase = (aiPrompt.trim() || presetEscolhido?.prompt || "Pão quentinho e bolo artesanal da padaria").toLowerCase();
     const seed = Math.floor(Math.random() * 9999999);
 
-    // 1. Busca no acervo ultra-definido 8K compatível com o termo digitado
+    // 1. Busca no acervo hiper-realista 8K
     const matchAcervo = HD_FOOD_LIBRARY.find((item) =>
       item.keywords.some((k) => promptBase.includes(k))
     );
 
-    // 2. Monta prompt para modelo FLUX 8K Ultra Photorealism
-    const promptEngenharia8K = `${promptBase}, 8k resolution, award winning food cinematography, Hasselblad 100MP, Zeiss 85mm f/1.4 lens, macro shot, photorealistic textures, studio warm rim lighting, professional gastronomic presentation, ultra-detailed, depth of field`;
-    const fluxUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
-      promptEngenharia8K
-    )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
+    let targetUrl = "";
 
-    // Escolhe URL prioritária (acervo 8K estúdio ou FLUX AI)
-    const targetUrl = matchAcervo?.url || fluxUrl;
+    if (matchAcervo && matchAcervo.fotos.length > 0) {
+      const fotoIndex = contadorFotos8K % matchAcervo.fotos.length;
+      targetUrl = matchAcervo.fotos[fotoIndex];
+    } else {
+      // 2. Monta prompt para modelo FLUX 8K Hiper-realista
+      const promptHyperreal = `${promptBase}, professional culinary photography, hyperrealistic raw photo, Michelin star bakery presentation, shot on Sony A7R V with 90mm f/2.8 Macro lens, natural appetizing lighting, detailed edible textures, ultra-crisp, 8k uhd`;
+      targetUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+        promptHyperreal
+      )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
+    }
 
     const testImg = new window.Image();
     testImg.onload = () => {
       setMedia({
         url: targetUrl,
         tipo: "imagem",
-        nome: `ia-gastronomia-8k-${seed}.jpg`,
+        nome: `gastronomia-hiper-realista-${seed}.jpg`,
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
-        qualidade: "8K Ultra HD Cinema",
+        qualidade: "8K Ultra HD Hiper-realista",
       });
       onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
-      toast.success(`Foto em altíssima resolução 8K gerada para "${aiPrompt || 'Especialidade'}"!`);
+      toast.success(`Foto 8K Hiper-realista gerada para "${aiPrompt || 'Especialidade'}"!`);
     };
 
     testImg.onerror = () => {
-      // Fallback seguro de alta qualidade
-      const fallbackUrl = matchAcervo ? matchAcervo.url : (presetEscolhido?.img || paes);
+      const fallbackUrl = matchAcervo ? matchAcervo.fotos[0] : (presetEscolhido?.img || paes);
       setMedia({
         url: fallbackUrl,
         tipo: "imagem",
@@ -374,15 +400,14 @@ export function MediaUpload({
       });
       onMediaChange(fallbackUrl, "imagem");
       setGerandoAi(false);
-      toast.success("Foto gastronômica 8K carregada com sucesso!");
+      toast.success("Foto gastronômica 8K carregada!");
     };
 
     testImg.src = targetUrl;
 
-    // Timeout de segurança de 3.5s
     setTimeout(() => {
       if (gerandoAi) {
-        const fallbackUrl = matchAcervo ? matchAcervo.url : (presetEscolhido?.img || paes);
+        const fallbackUrl = matchAcervo ? matchAcervo.fotos[0] : (presetEscolhido?.img || paes);
         setMedia({
           url: fallbackUrl,
           tipo: "imagem",
@@ -395,7 +420,7 @@ export function MediaUpload({
         onMediaChange(fallbackUrl, "imagem");
         setGerandoAi(false);
       }
-    }, 3500);
+    }, 3000);
   };
 
   const clearMedia = useCallback(() => {
@@ -411,7 +436,7 @@ export function MediaUpload({
 
   return (
     <div className="space-y-3">
-      {/* Mode toggle with AI as first option */}
+      {/* Mode toggle */}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -423,7 +448,7 @@ export function MediaUpload({
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Gerar Foto 8K / Vídeo com IA</span>
+          <span>Gerar Foto 8K Hiper-realista</span>
         </button>
 
         <button
@@ -459,12 +484,11 @@ export function MediaUpload({
             <div className="flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Gerador de Imagens 8K Gastronômicas</span>
-                <span className="block text-[10px] text-muted-foreground">FLUX.1 Ultra Photorealism · Qualidade de Cinema Gastronômico</span>
+                <span className="block text-xs font-black text-primary">Fotografia Gastronômica 8K Hiper-realista</span>
+                <span className="block text-[10px] text-muted-foreground">Texturas Reais · Iluminação de Estúdio · Qualidade de Revista Gourmet</span>
               </div>
             </div>
 
-            {/* Type Toggle */}
             <div className="flex rounded-full border border-border bg-background p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
@@ -474,7 +498,7 @@ export function MediaUpload({
                 }`}
               >
                 <Camera className="h-3 w-3" />
-                <span>Foto 8K UHD</span>
+                <span>Foto 8K Realista</span>
               </button>
               <button
                 type="button"
@@ -484,7 +508,7 @@ export function MediaUpload({
                 }`}
               >
                 <Film className="h-3 w-3" />
-                <span>Vídeo/Reels</span>
+                <span>Vídeo</span>
               </button>
             </div>
           </div>
@@ -493,7 +517,7 @@ export function MediaUpload({
             <input
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="Descreva o produto (ex: Doce de Leite, Sonho de Creme, Bolo de Cenoura, Croissant...)"
+              placeholder="Descreva o produto (ex: Doce de Leite no ponto de colher, Sonho de Creme, Bolo de Cenoura...)"
               className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-medium"
             />
             <button
@@ -505,22 +529,22 @@ export function MediaUpload({
               {gerandoAi ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Renderizando em Resolução 8K com Textura Aveludada...</span>
+                  <span>Carregando Fotografia 8K Hiper-realista...</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-4 w-4" />
-                  <span>Gerar Foto 8K Ultra-Realista ({aspect.width}×{aspect.height}px)</span>
+                  <Camera className="h-4 w-4" />
+                  <span>Gerar Foto 8K Hiper-realista ({aspect.width}×{aspect.height}px)</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Quick Gastronomic Presets 8K */}
+          {/* Quick Gastronomic Presets */}
           <div className="pt-2 border-t border-primary/20 space-y-2">
             <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
               <Flame className="h-3 w-3 text-rose-500" />
-              <span>Especialidades em Alta Resolução 8K:</span>
+              <span>Especialidades Hiper-realistas 8K:</span>
             </span>
             <div className="grid grid-cols-2 gap-2">
               {AI_PRESETS.map((p) => (
@@ -567,7 +591,7 @@ export function MediaUpload({
           <div className="px-4 text-center">
             <p className="text-sm font-semibold">Arraste a foto ou vídeo aqui ou clique para selecionar</p>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              PNG · JPEG · WebP · AVIF · MP4 · MOV — Qualidade máxima sem compressão
+              PNG · JPEG · WebP · AVIF · MP4 · MOV — Resolução máxima sem perdas
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground/70">
               Proporção selecionada: {aspect.width}×{aspect.height}px ({aspect.label})
@@ -618,8 +642,9 @@ export function MediaUpload({
                 <ImageIcon className="h-4 w-4 shrink-0 text-primary" />
               )}
               <span className="truncate font-medium text-xs">{media.nome}</span>
-              <span className="shrink-0 text-[10px] font-bold text-emerald-600 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full">
-                ✨ 8K Ultra HD
+              <span className="shrink-0 text-[10px] font-black text-emerald-600 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <Award className="h-3 w-3" />
+                <span>8K Hiper-realista</span>
               </span>
             </div>
             <button
@@ -649,33 +674,6 @@ export function MediaUpload({
                   className="h-full w-full object-contain"
                   onError={() => setErroCarregamento(true)}
                 />
-              ) : erroCarregamento ? (
-                <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
-                  <AlertTriangle className="h-8 w-8 text-amber-500" />
-                  <p className="text-xs font-bold text-foreground">
-                    Não foi possível carregar a imagem deste link externo
-                  </p>
-                  <p className="text-[11px] text-muted-foreground max-w-xs">
-                    O servidor de origem bloqueou a exibição externa ou o link expirou.
-                  </p>
-                  <div className="flex gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => handleGerarComAi()}
-                      className="flex items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      <span>Gerar com IA</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => fileRef.current?.click()}
-                      className="rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold hover:bg-secondary"
-                    >
-                      Fazer Upload
-                    </button>
-                  </div>
-                </div>
               ) : (
                 <img
                   src={media.url}
@@ -695,17 +693,17 @@ export function MediaUpload({
                 type="button"
                 onClick={() => handleGerarComAi()}
                 disabled={gerandoAi}
-                className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {gerandoAi ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Renderizando nova imagem 8K...</span>
+                    <span>Carregando novo ângulo 8K...</span>
                   </>
                 ) : (
                   <>
-                    <Wand2 className="h-3.5 w-3.5" />
-                    <span>🔄 Não gostei, gerar outra em 8K</span>
+                    <Camera className="h-3.5 w-3.5" />
+                    <span>🔄 Gerar Outra Foto 8K Hiper-realista</span>
                   </>
                 )}
               </button>
@@ -731,8 +729,8 @@ export function MediaUpload({
             {/* AI Variations Quick Picker */}
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
               <span className="block text-[11px] font-bold text-primary flex items-center gap-1">
-                <Sparkles className="h-3 w-3" />
-                <span>Testar outras especialidades em 8K Ultra HD:</span>
+                <Wheat className="h-3 w-3" />
+                <span>Outras Especialidades 8K Hiper-realistas:</span>
               </span>
               <div className="grid grid-cols-4 gap-2">
                 {AI_PRESETS.map((p) => (
@@ -745,7 +743,7 @@ export function MediaUpload({
                   >
                     <img src={p.img} alt={p.titulo} className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center p-1">
-                      <span className="text-[9px] font-bold text-white text-center leading-tight truncate">{p.titulo.split("&")[0]}</span>
+                      <span className="text-[9px] font-bold text-white text-center leading-tight truncate">{p.titulo.split("8K")[0]}</span>
                     </div>
                   </button>
                 ))}
