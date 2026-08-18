@@ -679,27 +679,33 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-primary/40 focus:outline-none"
                   />
 
-                  {/* Posição / Estilo do Texto */}
+                  {/* Posição & Modelo de Selo Gourmet */}
                   <div className="space-y-1.5 pt-1">
-                    <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-                      Posição do Texto na Foto:
+                    <span className="block text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" />
+                      <span>Modelos de Selo & Faixas Centralizadas:</span>
                     </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {(["base", "topo", "centro", "badge"] as const).map((pos) => (
+                      {[
+                        { id: "badge-dourado", label: "🏅 Selo Dourado Nobre" },
+                        { id: "badge-artesanal", label: "🥖 Selo Artesanal Rústico" },
+                        { id: "badge-premium", label: "👑 Selo Especialidade Real" },
+                        { id: "badge-promocao", label: "🔥 Selo Oferta & Cupom" },
+                        { id: "centro", label: "🎯 Faixa Central Translúcida" },
+                        { id: "base", label: "📍 Faixa Inferior Central" },
+                        { id: "topo", label: "🔝 Faixa Superior Central" },
+                      ].map((pos) => (
                         <button
-                          key={pos}
+                          key={pos.id}
                           type="button"
-                          onClick={() => set("estiloSobreMidia", pos)}
+                          onClick={() => set("estiloSobreMidia", pos.id as PostDraft["estiloSobreMidia"])}
                           className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                            (draft.estiloSobreMidia || "base") === pos
-                              ? "bg-primary text-primary-foreground shadow-sm font-bold"
+                            (draft.estiloSobreMidia || "badge-dourado") === pos.id || (pos.id === "badge-dourado" && draft.estiloSobreMidia === "badge")
+                              ? "bg-primary text-primary-foreground shadow-sm font-black"
                               : "border border-border bg-card text-foreground hover:bg-secondary"
                           }`}
                         >
-                          {pos === "base" && "Faixa Inferior (Base)"}
-                          {pos === "topo" && "Faixa Superior (Topo)"}
-                          {pos === "centro" && "Destaque Central"}
-                          {pos === "badge" && "Selo Dourado"}
+                          {pos.label}
                         </button>
                       ))}
                     </div>

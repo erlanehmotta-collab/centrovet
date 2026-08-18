@@ -1,4 +1,4 @@
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Sparkles, Type } from "lucide-react";
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Sparkles, Type, Award, Flame, Wheat, Crown } from "lucide-react";
 import type { PostDraft } from "@/lib/content/schema";
 
 export function InstagramPreview({
@@ -41,25 +41,66 @@ export function InstagramPreview({
   const renderTextOverlay = () => {
     if (!draft.textoSobreMidia) return null;
 
-    const estilo = draft.estiloSobreMidia || "base";
+    const estilo = draft.estiloSobreMidia || "badge-dourado";
     const animClass = getTextAnimationClass();
     const colorClass = getTextColorClass();
 
-    if (estilo === "topo") {
+    // 1. SELO DOURADO NOBRE (CENTRALIZADO)
+    if (estilo === "badge-dourado" || estilo === "badge") {
       return (
-        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-3 pt-4 text-center">
-          <span className={`inline-block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md ${colorClass} ${animClass}`}>
-            {draft.textoSobreMidia}
-          </span>
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-amber-400/90 bg-neutral-950/90 px-3.5 py-1 text-xs font-black backdrop-blur-md shadow-2xl max-w-[92%] ${colorClass} ${animClass}`}>
+            <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
+            <span className="text-center truncate">{draft.textoSobreMidia}</span>
+            <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
+          </div>
         </div>
       );
     }
 
+    // 2. SELO ARTESANAL RÚSTICO / FORNADA
+    if (estilo === "badge-artesanal") {
+      return (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-amber-500/80 bg-stone-950/90 px-3.5 py-1 text-xs font-black backdrop-blur-md shadow-2xl max-w-[92%] ${colorClass} ${animClass}`}>
+            <Wheat className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+            <span className="text-center tracking-wide uppercase text-[11px] truncate">{draft.textoSobreMidia}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // 3. SELO PREMIUM / COROA
+    if (estilo === "badge-premium") {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
+          <div className={`inline-flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-amber-300 bg-neutral-950/90 px-4 py-2 text-center backdrop-blur-md shadow-2xl max-w-[88%] ${colorClass} ${animClass}`}>
+            <Crown className="h-4 w-4 text-amber-300 shrink-0" />
+            <span className="block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide text-center">{draft.textoSobreMidia}</span>
+            <span className="text-[8px] uppercase tracking-widest text-amber-300/80 font-bold">Panificadora Doce Sabor</span>
+          </div>
+        </div>
+      );
+    }
+
+    // 4. SELO DE OFERTA / CUPOM VIBRANTE
+    if (estilo === "badge-promocao") {
+      return (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-rose-600 via-amber-600 to-rose-600 px-4 py-1 text-xs font-black text-white shadow-2xl border border-white/40 max-w-[92%] ${animClass}`}>
+            <Flame className="h-3.5 w-3.5 text-yellow-300 shrink-0 animate-pulse" />
+            <span className="text-center truncate">{draft.textoSobreMidia}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // 5. FAIXA CENTRALIZADA TRANSLÚCIDA
     if (estilo === "centro") {
       return (
-        <div className="absolute inset-0 flex items-center justify-center p-3">
-          <div className="rounded-xl border border-white/30 bg-black/60 px-3.5 py-2 text-center backdrop-blur-md shadow-2xl max-w-[90%]">
-            <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide ${colorClass} ${animClass}`}>
+        <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
+          <div className="rounded-xl border border-white/30 bg-black/65 px-4 py-2 text-center backdrop-blur-md shadow-2xl max-w-[90%]">
+            <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide text-center ${colorClass} ${animClass}`}>
               {draft.textoSobreMidia}
             </span>
           </div>
@@ -67,21 +108,21 @@ export function InstagramPreview({
       );
     }
 
-    if (estilo === "badge") {
+    // 6. FAIXA SUPERIOR CENTRALIZADA
+    if (estilo === "topo") {
       return (
-        <div className="absolute bottom-2.5 left-2.5 max-w-[85%]">
-          <div className={`inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-slate-950/90 px-3 py-1 text-[11px] font-black backdrop-blur-md shadow-lg ${colorClass} ${animClass}`}>
-            <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
-            <span className="truncate">{draft.textoSobreMidia}</span>
-          </div>
+        <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-3 pt-4 text-center z-10">
+          <span className={`inline-block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md text-center ${colorClass} ${animClass}`}>
+            {draft.textoSobreMidia}
+          </span>
         </div>
       );
     }
 
-    // Default: 'base'
+    // 7. FAIXA INFERIOR CENTRALIZADA (BASE)
     return (
-      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2.5 pt-6 text-left">
-        <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md ${colorClass} ${animClass}`}>
+      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2.5 pt-6 text-center z-10">
+        <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md text-center ${colorClass} ${animClass}`}>
           {draft.textoSobreMidia}
         </span>
       </div>
