@@ -1,46 +1,57 @@
 import type { Post } from "./schema";
 
-import brigadeiro from "@/assets/post-brigadeiro.jpg";
-import paes from "@/assets/post-paes.jpg";
-import bolo from "@/assets/post-bolo.jpg";
-
-/** Conteudo inicial do feed. Apenas dados — nenhum layout. */
+/** Conteúdo inicial do feed da Centrovet Cuidado Animal */
 export const SEED_POSTS: Post[] = [
   {
-    id: "seed-brigadeiro",
-    titulo: "Caixa de brigadeiro gourmet",
+    id: "seed-vacinacao-especial",
+    titulo: "Campanha de Imunização: V10 + Antirrábica",
     legenda:
-      "Caixa com 12 brigadeiros gourmet feitos com chocolate belga. Encomende com 1 dia de antecedência.",
-    categoria: "Doces",
-    preco: 48,
+      "Proteja seu melhor amigo com vacinas importadas de altíssima eficácia. Agende o combo com 15% de desconto neste mês.",
+    categoria: "Vacinas",
+    preco: 180,
     desconto: 15,
-    cupom: "DOCE15",
-    imagem: brigadeiro,
+    cupom: "VACINAPET15",
+    imagem: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=800&q=80",
     status: "publicado",
-    atualizadoEm: Date.now(),
+    atualizadoEm: Date.now() - 3600000 * 2,
   },
   {
-    id: "seed-paes",
-    titulo: "Combo pão quentinho da tarde",
-    legenda: "Das 16h às 18h, o quilo do pão francês sai com desconto especial.",
-    categoria: "Pães",
-    preco: 18.9,
+    id: "seed-spa-banho-ozonio",
+    titulo: "Spa Pet: Banho Relaxante + Ozonioterapia",
+    legenda:
+      "Tratamento bactericida e fungicida que hidrata a pele e restaura o brilho natural dos pelos. Seu pet merece esse carinho!",
+    categoria: "Banho & Tosa",
+    preco: 110,
     desconto: 20,
-    cupom: "TARDE20",
-    imagem: paes,
+    cupom: "SPAOZONIO",
+    imagem: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80",
     status: "publicado",
-    atualizadoEm: Date.now(),
+    atualizadoEm: Date.now() - 3600000 * 5,
   },
   {
-    id: "seed-bolo",
-    titulo: "Bolo de cenoura com ganache",
-    legenda: "Fatia generosa de bolo caseiro com ganache cremosa, acompanha café expresso.",
-    categoria: "Promoção",
-    preco: 15,
+    id: "seed-checkup-felino",
+    titulo: "Mês do Gato: Checkup & Atendimento Cat Friendly",
+    legenda:
+      "Ambiente calmo, livre de estresse e com veterinários especializados em medicina felina. Inclui avaliação física e hemograma.",
+    categoria: "Consultas",
+    preco: 190,
     desconto: 10,
-    cupom: "",
-    imagem: bolo,
+    cupom: "GATINHO10",
+    imagem: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80",
     status: "publicado",
-    atualizadoEm: Date.now(),
+    atualizadoEm: Date.now() - 3600000 * 12,
+  },
+  {
+    id: "seed-antiparasitario-combo",
+    titulo: "Combo Proteção Total: Antipulgas + Vermífugo",
+    legenda:
+      "Mantenha pulgas, carrapatos e vermes longe do seu lar. Kit com comprimidos mastigáveis palatáveis para cães e gatos.",
+    categoria: "Promoção Pet",
+    preco: 145,
+    desconto: 12,
+    cupom: "PETSAUDAVEL",
+    imagem: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=80",
+    status: "publicado",
+    atualizadoEm: Date.now() - 3600000 * 24,
   },
 ];

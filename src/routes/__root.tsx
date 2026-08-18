@@ -77,28 +77,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Panificadora Doce Sabor — Padaria artesanal" },
+      { title: "Centrovet Cuidado Animal — Clínica Veterinária, Estética & Pet Shop" },
       {
         name: "description",
         content:
-          "Padaria e confeitaria artesanal: pães quentinhos, bolos caseiros, salgados e promoções do dia.",
+          "Cuidado veterinário humanizado, consultas, vacinas importadas, cirurgias, exames, banho e tosa com ozonioterapia e plantão emergencial 24h.",
       },
-      { name: "author", content: "Panificadora Doce Sabor" },
-      { property: "og:title", content: "Panificadora Doce Sabor — Padaria artesanal" },
+      { name: "author", content: "Centrovet Cuidado Animal" },
+      { property: "og:title", content: "Centrovet Cuidado Animal — Clínica Veterinária & Pet Shop" },
       {
         property: "og:description",
-        content: "Pães, bolos e doces feitos todos os dias com receita de família.",
+        content: "Cuidado integral e carinho de verdade para cães e gatos. Agende consultas e banho e tosa pelo WhatsApp.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Karla:wght@400;500;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
       {
         rel: "stylesheet",
@@ -115,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>

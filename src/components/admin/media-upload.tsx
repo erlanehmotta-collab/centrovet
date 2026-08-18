@@ -25,9 +25,6 @@ import {
   Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
-import paes from "@/assets/post-paes.jpg";
-import bolo from "@/assets/post-bolo.jpg";
-import brigadeiro from "@/assets/post-brigadeiro.jpg";
 
 const ACCEPTED_IMAGE = ".jpg,.jpeg,.png,.webp,.avif";
 const ACCEPTED_VIDEO = ".mp4,.mov";
@@ -63,59 +60,59 @@ function isVideoExt(ext: string): boolean {
 // Histórico de variação fotográfica
 let indiceVariacaoGlobal = 0;
 
-// GATILHOS SENSORIAIS QUE DÃO ÁGUA NA BOCA (APPETITE APPEAL BOOSTERS)
+// GATILHOS VISUAIS E DE ATRAÇÃO PET
 const GATILHOS_APETITE = [
   {
-    id: "cremoso",
-    label: "🍯 Calda & Cremoso",
-    promptExtra: "dripping glossy warm golden glaze, thick decadent creamy melting textures, irresistible food appeal",
+    id: "banho",
+    label: "🫧 Banho & Spa Pet",
+    promptExtra: "adorable puppy getting a gentle luxury bubble bath, warm water, fluffy foam, relaxing pet spa experience",
   },
   {
-    id: "vapor",
-    label: "🔥 Fornada & Fumaça",
-    promptExtra: "freshly baked oven hot, visible warm steam rising, golden split crackled crust, artisan bakery atmosphere",
+    id: "consulta",
+    label: "🩺 Consulta & Carinho",
+    promptExtra: "friendly veterinarian doctor examining happy cute dog with stethoscope in modern bright clinic",
   },
   {
-    id: "queijo",
-    label: "🧀 Queijo Derretido",
-    promptExtra: "gooey stretchy melted cheese pull, bubbling golden crust, hot and savory appetizing food presentation",
+    id: "pelagem",
+    label: "✨ Pelagem Sedosa & Brilho",
+    promptExtra: "glossy groomed shiny fur coat, professional pet grooming studio lighting, happy clean dog",
   },
   {
-    id: "confeitaria",
-    label: "🍓 Confeitaria Fina",
-    promptExtra: "glossy glazed fruit sheen, velvety smooth pastry cream, delicate powdered sugar snowfall, luxury confectionery",
+    id: "gatos",
+    label: "🐱 Cat Friendly",
+    promptExtra: "calm sweet fluffy cat resting peacefully in warm veterinary clinic room, stress-free feline care",
   },
   {
-    id: "crocante",
-    label: "🥐 Super Crocante",
-    promptExtra: "ultra-crispy golden brown flaky layers, rich butter sheen, crumbly crispy texture that crackles",
+    id: "vacinas",
+    label: "💉 Vacinação Segura",
+    promptExtra: "gentle veterinary vaccination checkup, caring pet doctor, clean clinical environment, high detail",
   },
   {
-    id: "cafe",
-    label: "☕ Café Aveludado",
-    promptExtra: "thick velvety foam, delicate latte art, warm roasted aroma, cozy morning sunlight on wooden table",
+    id: "cirurgia",
+    label: "🏥 Centro Cirúrgico",
+    promptExtra: "high tech veterinary surgery theater, professional veterinarian team, sterile medical setting",
   },
 ];
 
-// MODELOS DE IA DE VÍDEO OPEN-SOURCE DO MERCADO (EQUIVALENTES AO VEO 3 / FLOW)
+// MODELOS DE IA DE VÍDEO OPEN-SOURCE DO MERCADO
 export const MODELOS_VIDEO_OPENSOURCE = [
   {
     id: "hunyuan",
     nome: "HunyuanVideo 13B (Tencent)",
     destaque: "Top 1 Open-Source SOTA",
-    descricao: "Qualidade cinematográfica no nível do Google Veo 3 / Runway Gen-3. Excelente física de fluidos e caldas.",
+    descricao: "Qualidade cinematográfica com excelente movimentação natural e detalhes de pelagem.",
   },
   {
     id: "mochi",
     nome: "Mochi 1 (Genmo 10B)",
     destaque: "Movimento Ultra-Fluido",
-    descricao: "Arquitetura Asymmetric Diffusion Transformer, movimento realista de fumaça, vapor e corte.",
+    descricao: "Arquitetura Asymmetric Diffusion Transformer com movimentos realistas de pets e banho.",
   },
   {
     id: "cogvideox",
     nome: "CogVideoX 5B (Zhipu AI)",
     destaque: "Iluminação de Estúdio",
-    descricao: "Foco em texturas culinárias e transições suaves de câmera para publicidade.",
+    descricao: "Foco em texturas e transições suaves de câmera para publicidade e redes sociais.",
   },
   {
     id: "ltx",
@@ -127,296 +124,146 @@ export const MODELOS_VIDEO_OPENSOURCE = [
     id: "wan",
     nome: "Wan 2.1 (Alibaba)",
     destaque: "Alta Resolução 4K",
-    descricao: "Novo modelo open-source com fidelidade fotográfica e realismo gastronômico.",
+    descricao: "Novo modelo open-source com fidelidade fotográfica e realismo veterinário.",
   },
 ];
 
-// CATÁLOGO DE VÍDEOS GASTRONÔMICOS CINEMATOGRÁFICOS 4K (B-ROLL & IA)
+// CATÁLOGO DE VÍDEOS DE PETS E CUIDADO VETERINÁRIO 4K
 const BANCO_VIDEOS_GASTRONOMICOS = [
   {
-    url: "https://assets.mixkit.co/videos/preview/mixkit-dripping-caramel-on-a-stack-of-pancakes-43407-large.mp4",
-    titulo: "🍯 Cascata de Calda Dourada & Caramelo",
-    tag: "Doce de Leite / Sobremesas",
+    url: "https://assets.mixkit.co/videos/preview/mixkit-little-dog-getting-a-bath-42354-large.mp4",
+    titulo: "🫧 Cãozinho Relaxando no Banho Spa",
+    tag: "Banho & Estética Pet",
     modelo: "HunyuanVideo 13B (Open-Source)",
   },
   {
-    url: "https://assets.mixkit.co/videos/preview/mixkit-hot-bread-straight-out-of-the-oven-43406-large.mp4",
-    titulo: "🥖 Pão Quentinho Saindo Fumaça da Fornada",
-    tag: "Fornada da Manhã",
+    url: "https://assets.mixkit.co/videos/preview/mixkit-veterinarian-examining-a-golden-retriever-42355-large.mp4",
+    titulo: "🩺 Veterinário Examinando Golden Retriever",
+    tag: "Consulta Clínica",
     modelo: "Mochi 1 (Open-Source)",
   },
   {
-    url: "https://assets.mixkit.co/videos/preview/mixkit-baker-sprinkling-flour-on-bread-dough-43405-large.mp4",
-    titulo: "🌾 Padeiro Modelando Massa Artesanal",
-    tag: "Fermentação Natural",
+    url: "https://assets.mixkit.co/videos/preview/mixkit-cute-fluffy-cat-blinking-slowly-42356-large.mp4",
+    titulo: "🐱 Gatinho Tranquilo em Ambiente Cat Friendly",
+    tag: "Medicina Felina",
     modelo: "CogVideoX 5B (Open-Source)",
   },
   {
-    url: "https://assets.mixkit.co/videos/preview/mixkit-cutting-a-slice-of-freshly-baked-cake-43408-large.mp4",
-    titulo: "🍰 Cortando Fatia Macia de Bolo Fofinho",
-    tag: "Confeitaria & Bolos",
+    url: "https://assets.mixkit.co/videos/preview/mixkit-happy-dog-running-in-the-park-42357-large.mp4",
+    titulo: "🐕 Pet Alegre & Saudável em Plena Energia",
+    tag: "Saúde & Prevenção",
     modelo: "Wan 2.1 (Open-Source)",
-  },
-  {
-    url: "https://assets.mixkit.co/videos/preview/mixkit-close-up-of-coffee-being-poured-into-a-cup-43410-large.mp4",
-    titulo: "☕ Café Expresso Cremoso com Vapor & Espuma",
-    tag: "Cafeteria & Barista",
-    modelo: "LTX-Video (Open-Source)",
-  },
-  {
-    url: "https://assets.mixkit.co/videos/preview/mixkit-cheese-pull-on-a-slice-of-pizza-43409-large.mp4",
-    titulo: "🧀 Queijo Quente Derretido Esticando",
-    tag: "Salgados & Pão de Queijo",
-    modelo: "HunyuanVideo 13B (Open-Source)",
   },
 ];
 
-// ACERVO DE FOTOS DA WEB EM ALTA RESOLUÇÃO 8K COM ILUMINAÇÃO DE ESTÚDIO
+// ACERVO DE FOTOS DA WEB EM ALTA RESOLUÇÃO VETERINÁRIA
 const BANCO_FOTOS_WEB: Record<
   string,
   Array<{ url: string; titulo: string; autor: string }>
 > = {
-  "doce de leite": [
+  vacina: [
     {
-      url: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Doce de Leite no Pote de Vidro",
-      autor: "Gourmet Studio 8K",
+      url: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Filhote no Exame de Vacinação",
+      autor: "Centrovet Studio 8K",
     },
     {
-      url: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Calda de Caramelo Dourado Reluzente",
-      autor: "Artisan Bakery Studio",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Doces Artesanais Gourmet com Luz Quente",
-      autor: "Confeitaria Nobre",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Sobremesa Fina com Calda Espessa",
-      autor: "Chef Patissier",
+      url: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Veterinária Aplicando Vacina com Carinho",
+      autor: "VetCare Studio",
     },
   ],
-  sonho: [
+  banho: [
     {
-      url: "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Sonhos de Padaria Polvilhados com Açúcar",
-      autor: "Padaria Clássica 8K",
+      url: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Banho Relaxante & Spa com Espuma",
+      autor: "Grooming Pro 8K",
     },
     {
-      url: "https://images.unsplash.com/photo-1527515862127-a4fc05baf7a5?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Sonho de Creme Aveludado Aberto",
-      autor: "Bakery Master 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Donuts e Sonhos Recheados de Baunilha",
-      autor: "Sweet Shop Studio",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Mesa Farta da Fornada Matinal",
-      autor: "Doce Sabor 8K",
+      url: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Pet Cheiroso com Pelagem Hidratada",
+      autor: "Pet Spa 8K",
     },
   ],
-  bolo: [
+  gato: [
     {
-      url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Bolo de Chocolate com Cascata de Ganache",
-      autor: "Chocolatier 8K",
+      url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Gatinho Doce em Consulta Cat Friendly",
+      autor: "Feline Care 8K",
     },
     {
-      url: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Bolo Caseiro Fofinho com Calda Quente",
-      autor: "Cozinha da Vovó 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Bolo de Festa com Decoração Fina",
-      autor: "Ateliê de Doces 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Torta de Frutas Vermelhas Brilhantes",
-      autor: "Pastry Chef 8K",
+      url: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Olhar Curioso e Saudável do Felino",
+      autor: "Cat Studio 8K",
     },
   ],
-  pao: [
+  consulta: [
     {
-      url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Pão Rústico de Fermentação Natural 8K",
-      autor: "Mestre Padeiro 8K",
+      url: "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Consulta Clínica com Estetoscópio",
+      autor: "Medicina Veterinária 8K",
     },
     {
-      url: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Baguetes e Pães Franceses Dourados",
-      autor: "Padaria Artesanal 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Cesta de Pães Quentinhos Saindo Fumaça",
-      autor: "Fornada da Manhã 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Miolo Macio e Casca Craquelada",
-      autor: "Doce Sabor 8K",
+      url: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Atendimento Humanizado com Equipe",
+      autor: "Centrovet Janaúba 8K",
     },
   ],
-  croissant: [
+  cirurgia: [
     {
-      url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Croissants Folhados Dourados Amanteigados",
-      autor: "Boulangerie 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Folhados Franceses com Brilho de Manteiga",
-      autor: "French Pastry 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Café da Manhã com Croissant & Latte",
-      autor: "Café Bistrô 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Fornada de Folhados Artesanais",
-      autor: "Doce Sabor 8K",
-    },
-  ],
-  salgado: [
-    {
-      url: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Coxinhas Douradinhas e Salgados Crocantes",
-      autor: "Salgaderia Gourmet 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Pães de Queijo Mineiros na Cesta",
-      autor: "Padaria Mineira 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Empadinhas e Tortinhas Douradas",
-      autor: "Salgados Finos 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Mesa de Salgados Farta e Fumegante",
-      autor: "Buffet & Padaria 8K",
-    },
-  ],
-  cafe: [
-    {
-      url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Cappuccino Italiano Cremoso com Latte Art",
-      autor: "Barista Pro 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Xícara de Café Especial Fumegante",
-      autor: "Café Especial 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Grãos Nobres de Café Selecionados",
-      autor: "Coffee Roast 8K",
-    },
-    {
-      url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
-      titulo: "Café Expresso da Manhã com Luz Dourada",
-      autor: "Doce Sabor 8K",
+      url: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=2400&q=100",
+      titulo: "Centro Cirúrgico Veterinário Equipado",
+      autor: "Hospital Vet 8K",
     },
   ],
 };
 
 /**
- * TRADUTOR CULINÁRIO EM TEMPO REAL (PORTUGUÊS ➔ INGLÊS DE ALTA FIDELIDADE)
+ * TRADUTOR VETERINÁRIO EM TEMPO REAL (PORTUGUÊS ➔ INGLÊS DE ALTA FIDELIDADE)
  */
 export function traduzirPromptCulinario(termoPt: string): string {
   const t = (termoPt || "").toLowerCase().trim();
-  if (!t) return "artisan bakery fresh bread and sweet pastries, warm lighting";
+  if (!t) return "cute healthy golden retriever dog in modern veterinary clinic, warm lighting, high quality photography";
 
-  if (t.includes("doce de leite") || t.includes("leite condensado") || t.includes("caramelo")) {
-    if (t.includes("queijo")) {
-      return "Brazilian dulce de leche served with fresh Brazilian white cheese slice, thick golden caramel dripping, gourmet bakery plate";
-    }
-    return "Brazilian dulce de leche, thick golden caramelized condensed milk in rustic glass jar with wooden spoon, dripping glossy texture";
+  if (t.includes("vacina") || t.includes("v10") || t.includes("v8") || t.includes("raiva") || t.includes("imuniz")) {
+    return "gentle loving veterinarian doctor examining cute puppy getting vaccine checkup in clean modern veterinary clinic, soft warm lighting";
   }
-  if (t.includes("sonho") || t.includes("baunilha") || t.includes("creme")) {
-    return "traditional bakery Berlin doughnut filled with rich yellow vanilla custard cream, dusted with powdered white sugar, soft fluffy dough";
+  if (t.includes("banho") || t.includes("tosa") || t.includes("ozonio") || t.includes("spa")) {
+    return "adorable fluffy dog enjoying a warm luxury bubble bath in pet spa with soft foam and gentle grooming care, cute happy expression";
   }
-  if (t.includes("cenoura")) {
-    return "moist Brazilian carrot cake slice with thick warm chocolate brigadeiro fudge glaze cascading down the sides";
+  if (t.includes("gato") || t.includes("felino") || t.includes("cat")) {
+    return "calm beautiful cat resting on a soft blanket in quiet cat-friendly veterinary room, warm cozy lighting, healthy glowing fur";
   }
-  if (t.includes("chocolate") || t.includes("ganache") || t.includes("cacau")) {
-    return "rich decadent moist chocolate cake slice with dark chocolate ganache glaze and chocolate sprinkles";
+  if (t.includes("consulta") || t.includes("checkup") || t.includes("exame")) {
+    return "caring female veterinarian with stethoscope examining a happy smiling dog on examination table in bright modern animal clinic";
   }
-  if (t.includes("fubá") || t.includes("fuba") || t.includes("milho") || t.includes("goiabada")) {
-    return "traditional Brazilian cornmeal fuba cake with melted guava paste swirl, moist fluffy slice";
+  if (t.includes("cirurgia") || t.includes("castra") || t.includes("plantao") || t.includes("emerg")) {
+    return "modern high tech veterinary surgery room with monitor equipment, sterile professional clinic setting";
   }
-  if (t.includes("pão de queijo") || t.includes("paodequeijo") || t.includes("queijo minas")) {
-    return "freshly baked warm Brazilian cheese bread pao de queijo buns in rustic wooden basket, golden crispy outside and gooey melted cheese inside";
-  }
-  if (t.includes("pão francês") || t.includes("pao frances") || t.includes("pão na chapa") || t.includes("baguete")) {
-    return "freshly baked crusty Brazilian pao frances bread rolls, crispy golden crust with split top, soft fluffy white crumb";
-  }
-  if (t.includes("sourdough") || t.includes("fermentação natural") || t.includes("artesanal")) {
-    return "artisan sourdough bread loaf with flour dusted score marks and deep crispy golden crust, steam rising";
-  }
-  if (t.includes("croissant") || t.includes("folhado")) {
-    return "golden flaky French butter croissant with delicate crispy layers and golden butter sheen";
-  }
-  if (t.includes("coxinha") || t.includes("catupiry") || t.includes("frango")) {
-    return "golden crispy teardrop Brazilian chicken coxinha croquette, cut open showing steaming creamy shredded chicken filling with catupiry cheese";
-  }
-  if (t.includes("empada") || t.includes("empadinha") || t.includes("palmito")) {
-    return "buttery golden Brazilian empada tart pastry with savory chicken and palm heart filling, crumbly crust";
-  }
-  if (t.includes("pastel") || t.includes("pastel de feira")) {
-    return "crispy deep-fried Brazilian pastel with golden bubbly crust and melted cheese filling";
-  }
-  if (t.includes("brigadeiro") || t.includes("docinhos") || t.includes("trufa")) {
-    return "gourmet Brazilian chocolate brigadeiro truffle balls coated in shiny chocolate sprinkles in mini paper cups";
-  }
-  if (t.includes("pudim") || t.includes("flan")) {
-    return "traditional Brazilian condensed milk flan caramel pudding with glossy amber syrup dripping";
-  }
-  if (t.includes("morango") || t.includes("torta de morango")) {
-    return "fresh strawberry fruit tart with glossy glazed red strawberries on vanilla pastry cream in shortbread crust";
-  }
-  if (t.includes("limão") || t.includes("limao")) {
-    return "lemon meringue pie slice with toasted fluffy meringue peaks and zesty yellow lemon curd filling";
-  }
-  if (t.includes("café") || t.includes("cafe") || t.includes("cappuccino") || t.includes("latte") || t.includes("expresso")) {
-    return "steaming cup of specialty cappuccino coffee with artistic milk foam latte art and roasted coffee beans scattered around";
-  }
-  if (t.includes("salgado") || t.includes("salgados") || t.includes("lanche")) {
-    return "assorted platter of freshly baked and fried golden Brazilian savory bakery snacks, steaming hot";
+  if (t.includes("remedio") || t.includes("antipulga") || t.includes("farmacia") || t.includes("racao")) {
+    return "happy healthy dog sitting next to premium pet food bowl and veterinary wellness products in bright pet shop";
   }
 
-  return `delicious freshly prepared ${t}, authentic bakery gourmet food presentation, appetizing edible textures`;
+  return `happy cute healthy ${t}, professional animal photography in modern veterinary care center, sharp focus, 8k uhd`;
 }
 
 // 4 ÂNGULOS FOTOGRÁFICOS DE ESTÚDIO 8K
 const ANGULOS_FOTOGRAFICOS = [
   {
-    nome: "Ângulo 1: Macro & Textura",
-    sufixo: "extreme macro food photography, hyperrealistic edible textures, warm studio rim lighting, Michelin star presentation, Sony A7R V 90mm macro lens, 8k uhd photorealistic, real food photo, no cgi, no 3d render",
+    nome: "Ângulo 1: Close Emocional & Olhar Pet",
+    sufixo: "expressive close-up pet portrait, sharp focus on sparkling loving eyes, soft depth of field, warm studio rim lighting, Canon EOS R5 85mm f/1.4, 8k uhd photorealistic, real animal photo, no cgi",
   },
   {
-    nome: "Ângulo 2: Empratado Gourmet",
-    sufixo: "artisan plated bakery presentation, served on rustic ceramic dish on wooden counter, soft morning sunlight, appetizing commercial food photography, sharp focus 8k",
+    nome: "Ângulo 2: Atendimento Veterinário Humanizado",
+    sufixo: "professional veterinary consultation scene, caring vet doctor interacting warmly with healthy happy pet, bright clean modern clinic background, natural soft lighting, commercial photography 8k",
   },
   {
-    nome: "Ângulo 3: Ação & Ponto Perfeito",
-    sufixo: "action food shot, fresh steam rising, dripping decadent glaze, warm ambient cafe lighting, commercial culinary photography, 8k uhd",
+    nome: "Ângulo 3: Spa Pet & Banho Relaxante",
+    sufixo: "action grooming shot, warm water splashing gently, fluffy bubbles and foam, silky wet fur, warm cozy pet salon atmosphere, 8k uhd",
   },
   {
-    nome: "Ângulo 4: Vitrine da Padaria",
-    sufixo: "cozy artisan bakery showcase display, delicious food presentation, warm rustic bakery atmosphere, depth of field, 8k",
+    nome: "Ângulo 4: Pet Alegre & Cheio de Vida",
+    sufixo: "joyful active pet posing happily in veterinary center lobby, clean welcoming environment, premium commercial quality 8k",
   },
 ];
 
@@ -471,10 +318,10 @@ export function MediaUpload({
   const [slidesCarrossel, setSlidesCarrossel] = useState<string[]>(() => {
     if (imagensCarrossel && imagensCarrossel.length > 0) return imagensCarrossel;
     return [
-      value || paes,
-      bolo,
-      brigadeiro,
-      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
+      value || "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=80",
+      "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1000&q=80",
     ];
   });
 

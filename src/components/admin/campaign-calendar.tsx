@@ -26,10 +26,6 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
-import paes from "@/assets/post-paes.jpg";
-import bolo from "@/assets/post-bolo.jpg";
-import brigadeiro from "@/assets/post-brigadeiro.jpg";
-import heroPadaria from "@/assets/hero-padaria.jpg";
 
 export type ScheduledCampaign = {
   id: string;
@@ -58,68 +54,68 @@ export type ScheduledCampaign = {
 const INITIAL_CAMPAIGNS: ScheduledCampaign[] = [
   {
     id: "camp-1",
-    titulo: "Fornada Quentinha das 16h 🥖",
-    descricao: "Convite sensorial para o café da tarde com pão francês crocante e manteiga da fazenda.",
-    imagem: paes,
+    titulo: "Campanha de Vacinação V10 + Antirrábica 💉",
+    descricao: "Prevenção das principais doenças caninas com vacinas importadas e avaliação médica prévia gratuita.",
+    imagem: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=800&q=80",
     dataAgendada: new Date().toISOString().split("T")[0],
-    horario: "15:45",
-    canais: { site: true, instagram: true, stories: true, whatsapp: true },
-    recorrencia: "semanal",
-    status: "agendado",
-    desconto: 10,
-    cupom: "TARDE10",
-    meta: "Aumentar movimento no balcão no horário das 16h às 18h",
-    copyInstagram: "O cheirinho inconfundível de pão quentinho saindo do forno agora mesmo! 🥖 Casca crocante por fora, macio por dentro. Mostre este post no balcão ou use o cupom TARDE10 para 10% OFF!",
-    copySiteBanner: "🥖 Fornada Quentinha das 16h saindo agora! Peça com 10% OFF com o cupom TARDE10.",
-    copyWhatsapp: "Olá! 🥐 Acabou de sair a nossa melhor fornada de pães aqui na Panificadora Doce Sabor! Garanta o seu café da tarde especial com 10% OFF usando o cupom *TARDE10*.",
-    gatilhoMental: "Sensorial & Urgência de Fornada",
-  },
-  {
-    id: "camp-2",
-    titulo: "Festival de Bolos Caseiros no Sábado 🍰",
-    descricao: "Divulgação dos sabores do fim de semana para encomendas de sobremesa da família.",
-    imagem: bolo,
-    dataAgendada: new Date(Date.now() + 86400000 * 2).toISOString().split("T")[0],
     horario: "09:00",
     canais: { site: true, instagram: true, stories: true, whatsapp: true },
     recorrencia: "semanal",
     status: "agendado",
     desconto: 15,
-    cupom: "BOLO15",
-    meta: "Bater meta de encomendas de bolos inteiros para o fim de semana",
-    copyInstagram: "Sábado pede bolo caseiro com cobertura cremosa! 🍰 Feito com chocolate nobre e receita de família. Encomende o seu com 15% OFF pelo cupom BOLO15!",
-    copySiteBanner: "🍰 Festival de Bolos de Sábado: Ganhe 15% OFF em qualquer bolo inteiro com o cupom BOLO15.",
-    copyWhatsapp: "Que tal adocicar o almoço de domingo em família? Nossos bolos artesanais estão disponíveis para encomenda com 15% de desconto especial para clientes VIP! Use o cupom *BOLO15*.",
-    gatilhoMental: "Afetividade & Exclusividade",
+    cupom: "VACINA15",
+    meta: "Aumentar a imunização preventiva dos pets em Janaúba e região",
+    copyInstagram: "Proteja seu melhor amigo com vacinas importadas de alta eficácia! 🐾💉 Carteirinha em dia é sinônimo de vida longa e feliz. Use o cupom VACINA15 para 15% OFF!",
+    copySiteBanner: "💉 Mês da Vacinação: Agende V10 + Antirrábica com 15% OFF usando o cupom VACINA15.",
+    copyWhatsapp: "Olá! 🐾 A carteirinha de vacinação do seu pet está em dia? No CentroVet Cuidado Animal, estamos com 15% de desconto nas vacinas essenciais com o cupom *VACINA15*.",
+    gatilhoMental: "Amor, Responsabilidade & Prevenção",
   },
   {
-    id: "camp-3",
-    titulo: "Combo Café da Manhã de Domingo 🥐",
-    descricao: "Croissants artesanais, mini broas e café espresso cremoso para começar o dia.",
-    imagem: heroPadaria,
-    dataAgendada: new Date(Date.now() + 86400000 * 4).toISOString().split("T")[0],
-    horario: "07:30",
+    id: "camp-2",
+    titulo: "Sábado de Spa Pet & Ozonioterapia 🛁",
+    descricao: "Banho terapêutico relaxante que trata dermatites, hidrata a pele e restaura o brilho dos pelos.",
+    imagem: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80",
+    dataAgendada: new Date(Date.now() + 86400000 * 2).toISOString().split("T")[0],
+    horario: "08:30",
     canais: { site: true, instagram: true, stories: true, whatsapp: true },
     recorrencia: "semanal",
     status: "agendado",
-    desconto: 12,
-    cupom: "DOMINGO12",
-    meta: "Esgotar a primeira fornada do domingo de manhã",
-    copyInstagram: "Domingo de sol combina com café da manhã caprichado na Panificadora Doce Sabor! ☕ Croissants folhados e pães artesanais para a sua mesa.",
-    copySiteBanner: "🥐 Domingo Especial: Combo Café da Manhã com 12% OFF usando o cupom DOMINGO12.",
-    copyWhatsapp: "Bom dia! Seu café da manhã de domingo merece produtos fresquinhos e artesanais. Vem tomar um café com a gente ou peça para viagem com o cupom *DOMINGO12*!",
-    gatilhoMental: "Conforto & Recompensa do Domingo",
+    desconto: 20,
+    cupom: "SPAOZONIO",
+    meta: "Preencher a grade de agendamentos de banho e tosa para o fim de semana",
+    copyInstagram: "Seu pet merece esse carinho! 🛁✨ Banho com ozonioterapia, tosa na tesoura e produtos hipoalergênicos de alta qualidade. Agende no WhatsApp com o cupom SPAOZONIO!",
+    copySiteBanner: "🛁 Spa Pet Especial: 20% OFF no Banho com Ozônio com o cupom SPAOZONIO.",
+    copyWhatsapp: "Que tal deixar seu pet cheiroso e relaxado para o fim de semana? Garanta uma das últimas vagas de banho e tosa na CentroVet com 20% OFF usando o cupom *SPAOZONIO*!",
+    gatilhoMental: "Bem-Estar, Carinho & Exclusividade",
+  },
+  {
+    id: "camp-3",
+    titulo: "Checkup Preventivo & Atendimento Cat Friendly 🐱",
+    descricao: "Consultório exclusivo para felinos sem estresse com avaliação física e exames rápidos.",
+    imagem: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80",
+    dataAgendada: new Date(Date.now() + 86400000 * 4).toISOString().split("T")[0],
+    horario: "10:00",
+    canais: { site: true, instagram: true, stories: true, whatsapp: true },
+    recorrencia: "mensal",
+    status: "agendado",
+    desconto: 10,
+    cupom: "GATINHO10",
+    meta: "Conscientizar tutores de felinos sobre a importância de consultas de rotina",
+    copyInstagram: "Gatos precisam de cuidado especializado e ambiente calmo! 🐱 No CentroVet, temos protocolo Cat Friendly para seu gatinho se sentir seguro. Use o cupom GATINHO10!",
+    copySiteBanner: "🐱 Mês do Gato: Checkup Felino com 10% OFF usando o cupom GATINHO10.",
+    copyWhatsapp: "Olá tutor de gatinho! Sabia que a saúde preventiva dos felinos previne doenças renais silenciosas? Agende a consulta com 10% de desconto usando o cupom *GATINHO10*!",
+    gatilhoMental: "Cuidado Especializado & Segurança",
   },
 ];
 
 const IMAGENS_DISPONIVEIS = [
-  { label: "Pães Artesanais", img: paes },
-  { label: "Bolo de Chocolate", img: bolo },
-  { label: "Doces & Brigadeiros", img: brigadeiro },
-  { label: "Café da Manhã", img: heroPadaria },
+  { label: "Vacinação Pet", img: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=800&q=80" },
+  { label: "Spa & Banho", img: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80" },
+  { label: "Gatinhos", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80" },
+  { label: "Veterinária & Pet", img: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=80" },
 ];
 
-const STORAGE_KEY = "pani.admin.scheduled_campaigns.v3";
+const STORAGE_KEY = "centrovet.admin.scheduled_campaigns.v1";
 
 export function CampaignCalendar({
   onSelectCampaignForPost,
@@ -198,18 +194,18 @@ export function CampaignCalendar({
       cupom: cupom.trim() ? cupom.trim().toUpperCase() : undefined,
       meta,
       gatilhoMental,
-      copyInstagram: `${titulo} na Panificadora Doce Sabor! 🥖 Delícias artesanais feitas hoje com ingredientes nobres. ${
+      copyInstagram: `${titulo} no CentroVet Cuidado Animal! 🐾 Cuidado veterinário humanizado e carinho de verdade para o seu pet. ${
         desconto > 0 ? `Ganhe ${desconto}% OFF com o cupom ${cupom.toUpperCase()}!` : ""
-      } #panificadoradocesabor #padariaartesanal`,
-      copySiteBanner: `${titulo}: ${desconto > 0 ? `Aproveite ${desconto}% OFF usando o cupom ${cupom.toUpperCase()}` : "Confira nossas novidades hoje!"}`,
-      copyWhatsapp: `Olá! Temos uma novidade deliciosa na Panificadora Doce Sabor: ${titulo}! ${
+      } #centrovet #cuidadoanimal #clinicaveterinaria #saudepet #janauba`,
+      copySiteBanner: `${titulo}: ${desconto > 0 ? `Aproveite ${desconto}% OFF usando o cupom ${cupom.toUpperCase()}` : "Confira os cuidados preventivos para seu pet!"}`,
+      copyWhatsapp: `Olá! Temos uma novidade especial no CentroVet Cuidado Animal: ${titulo}! ${
         desconto > 0 ? `Aproveite seu desconto de ${desconto}% com o cupom *${cupom.toUpperCase()}*.` : ""
       }`,
     };
 
     salvarCampanhas([nova, ...campaigns]);
     setCampanhaAtiva(nova);
-    toast.success("Campanha de marketing agendada com sucesso!");
+    toast.success("Campanha de marketing veterinário agendada com sucesso!");
     setModalNovo(false);
     setTitulo("");
     setDescricao("");
@@ -229,64 +225,64 @@ export function CampaignCalendar({
     const novasGeradas: ScheduledCampaign[] = [
       {
         id: `ia-${Date.now()}-1`,
-        titulo: "Quarta do Pão Rústico & Fornada Quente 🥖",
-        descricao: "Promoção sensorial para fidelizar clientes no meio da semana com pães especiais de fermentação lenta.",
-        imagem: paes,
+        titulo: "Quarta da Prevenção: Vermifugação & Antipulgas 💊",
+        descricao: "Promoção preventiva no meio da semana para orientar tutores sobre a proteção contra parasitas.",
+        imagem: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=800&q=80",
         dataAgendada: new Date(hoje.getTime() + 86400000 * 2).toISOString().split("T")[0],
-        horario: "15:30",
+        horario: "10:30",
         canais: { site: true, instagram: true, stories: true, whatsapp: true },
         recorrencia: "semanal",
         status: "agendado",
         desconto: 15,
-        cupom: "RUSTICO15",
-        meta: "Criar o hábito de compra de pães especiais toda quarta-feira",
-        copyInstagram: "Quarta-feira é dia de pão de verdade! 🥖 Fornada artesanal de fermentação lenta saindo com aquela crosta crocante dourada. Garanta 15% OFF com o cupom RUSTICO15!",
-        copySiteBanner: "🥖 Quarta do Pão Rústico: 15% OFF em pães de fermentação lenta com o cupom RUSTICO15.",
-        copyWhatsapp: "Boa tarde! Nossa fornada especial de pães rústicos acabou de sair do forno quentinha. Use o cupom *RUSTICO15* e venha buscar o seu para o café da tarde!",
-        gatilhoMental: "Exclusividade de Fornada & Sabor Artesanal",
+        cupom: "PREVENCAO15",
+        meta: "Aumentar a venda de preventivos e consultas de rotina na quarta-feira",
+        copyInstagram: "Proteja seu melhor amigo de pulgas, carrapatos e vermes! 🐾💊 Quarta-feira é dia de prevenção no CentroVet com 15% OFF nos principais antiparasitários com o cupom PREVENCAO15!",
+        copySiteBanner: "💊 Quarta da Prevenção: 15% OFF em vermífugos e antipulgas com o cupom PREVENCAO15.",
+        copyWhatsapp: "Olá tutor! Seu pet está protegido contra pulgas e parasitas? Aproveite o cupom *PREVENCAO15* para retirar o combo preventivo com 15% OFF no CentroVet!",
+        gatilhoMental: "Cuidado Proativo & Amor ao Pet",
       },
       {
         id: `ia-${Date.now()}-2`,
-        titulo: "Sexta Doce: Leve 2 Bolos, Ganhe Café Especial 🍰",
-        descricao: "Campanha de alta conversão para sexta-feira à tarde para incentivar sobremesas do fim de semana.",
-        imagem: bolo,
+        titulo: "Sexta do Spa: Banho Hidratante & Ozonioterapia 🛁",
+        descricao: "Campanha para preencher os horários de banho e estética animal antes do fim de semana.",
+        imagem: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80",
         dataAgendada: new Date(hoje.getTime() + 86400000 * 4).toISOString().split("T")[0],
         horario: "14:00",
         canais: { site: true, instagram: true, stories: true, whatsapp: true },
         recorrencia: "semanal",
         status: "agendado",
         desconto: 20,
-        cupom: "SEXTADOCE20",
-        meta: "Aumentar o ticket médio da sexta-feira em até 35%",
-        copyInstagram: "Sua sexta-feira merece o bolo mais macio e chocolatudo da cidade! 🍰 Ganhe 20% OFF na segunda fatia ou bolo inteiro com o cupom SEXTADOCE20. Corre que acaba rápido!",
-        copySiteBanner: "🍰 Sexta Doce: 20% OFF em bolos com o cupom SEXTADOCE20.",
-        copyWhatsapp: "A sexta-feira chegou e nossa vitrine de bolos está irresistível! Aproveite o cupom VIP *SEXTADOCE20* para 20% de desconto hoje.",
-        gatilhoMental: "Recompensa do Fim de Semana & Escassez",
+        cupom: "SPASEXTA20",
+        meta: "Esgotar as vagas de estética animal para sexta e sábado",
+        copyInstagram: "Fim de semana chegando e seu pet merece ficar limpinho, perfumado e relaxado! 🛁✨ Ganhe 20% OFF no pacote de banho + hidratação com o cupom SPASEXTA20.",
+        copySiteBanner: "🛁 Sexta do Spa Pet: 20% OFF no banho com o cupom SPASEXTA20.",
+        copyWhatsapp: "Seu pet merece um banho relaxante com ozonioterapia para o fim de semana! Agende hoje mesmo com 20% de desconto pelo cupom *SPASEXTA20*.",
+        gatilhoMental: "Carinho, Higiene & Bem-Estar",
       },
       {
         id: `ia-${Date.now()}-3`,
-        titulo: "Festival de Brigadeiros Belga & Doces Finos 🍫",
-        descricao: "Campanha visual focada em presentes, doces gourmet e encomendas de festas.",
-        imagem: brigadeiro,
+        titulo: "Campanha de Castração Segura & Conscientização 🏥",
+        descricao: "Campanha informativa sobre os benefícios da castração preventiva contra tumores e fugas.",
+        imagem: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=80",
         dataAgendada: new Date(hoje.getTime() + 86400000 * 6).toISOString().split("T")[0],
         horario: "11:00",
         canais: { site: true, instagram: true, stories: true, whatsapp: true },
         recorrencia: "mensal",
         status: "agendado",
         desconto: 10,
-        cupom: "BRIGADEIRO10",
-        meta: "Alavancar vendas da linha de confeitaria fina",
-        copyInstagram: "O brigadeiro perfeito existe e é feito com chocolate nobre belga aqui na Panificadora Doce Sabor! ✨ Caixas para presente e consumo imediato com 10% OFF (cupom BRIGADEIRO10).",
-        copySiteBanner: "🍫 Confeitaria Fina: Caixas de Brigadeiro Gourmet com 10% OFF usando BRIGADEIRO10.",
-        copyWhatsapp: "Procurando um doce especial para hoje? Nossos brigadeiros artesanais com chocolate belga acabaram de ser enrolados. Garanta sua caixinha com o cupom *BRIGADEIRO10*!",
-        gatilhoMental: "Desejo Gourmet & Presente Nobre",
+        cupom: "CASTRAPET10",
+        meta: "Incentivar cirurgias eletivas preventivas com exames pré-operatórios completos",
+        copyInstagram: "Castrar é um ato de amor e longevidade! ❤️ No CentroVet, contamos com centro cirúrgico completo e anestesia inalatória segura. Agende a avaliação com 10% OFF usando CASTRAPET10.",
+        copySiteBanner: "🏥 Castração Segura: Avaliação pré-operatória com 10% OFF usando CASTRAPET10.",
+        copyWhatsapp: "Sabia que a castração previne doenças graves e aumenta a expectativa de vida do seu pet? Fale com nossos veterinários e tire suas dúvidas com 10% OFF no cupom *CASTRAPET10*.",
+        gatilhoMental: "Longevidade, Segurança & Medicina Preventiva",
       },
     ];
 
     const atualizadas = [...novasGeradas, ...campaigns];
     salvarCampanhas(atualizadas);
     setCampanhaAtiva(novasGeradas[0]);
-    toast.success("Plano estratégico de 3 campanhas automáticas gerado pela IA com sucesso!");
+    toast.success("Plano estratégico de 3 campanhas veterinárias gerado pela IA com sucesso!");
   };
 
   const handleCopiarTexto = (texto: string) => {
@@ -618,7 +614,7 @@ export function CampaignCalendar({
 
                   <div className="space-y-2 text-center sm:text-left min-w-0 flex-1">
                     <span className="inline-block text-[11px] font-bold text-primary uppercase tracking-wider">
-                      Oferta Exclusiva da Panificadora
+                      Oferta Exclusiva CentroVet
                     </span>
 
                     {/* Clickable Title */}
@@ -656,7 +652,7 @@ export function CampaignCalendar({
                         type="button"
                         className="rounded-full bg-primary px-4 py-1 text-xs font-bold text-primary-foreground shadow"
                       >
-                        Aproveitar no Balcão
+                        Agendar no WhatsApp
                       </button>
                     </div>
                   </div>
@@ -673,10 +669,10 @@ export function CampaignCalendar({
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-xs text-white">
-                    PDS
+                    CV
                   </div>
                   <div>
-                    <span className="block text-xs font-bold text-white">Panificadora Doce Sabor VIP</span>
+                    <span className="block text-xs font-bold text-white">CentroVet Cuidado Animal VIP</span>
                     <span className="block text-[10px] text-emerald-400">Disparo de WhatsApp Programado</span>
                   </div>
                 </div>

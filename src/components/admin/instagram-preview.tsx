@@ -16,13 +16,10 @@ import {
   Layers,
 } from "lucide-react";
 import type { PostDraft } from "@/lib/content/schema";
-import paes from "@/assets/post-paes.jpg";
-import bolo from "@/assets/post-bolo.jpg";
-import brigadeiro from "@/assets/post-brigadeiro.jpg";
 
 export function InstagramPreview({
   draft,
-  hashtags = "#panificadoradocesabor #padariaartesanal #docescaseiros #paoquentinho",
+  hashtags = "#centrovet #cuidadoanimal #clinicaveterinaria #saudepet #janauba",
   aspecto = "1:1",
   slideAtivo = 0,
   onSlideChange,
@@ -33,8 +30,8 @@ export function InstagramPreview({
   slideAtivo?: number;
   onSlideChange?: (index: number) => void;
 }) {
-  const arroba = "@panificadocesabor";
-  const nomeLoja = "Panificadora Doce Sabor";
+  const arroba = "@centrovetcuidadoanimal";
+  const nomeLoja = "CentroVet Cuidado Animal";
 
   const isCarrossel = draft.formatoInstagram === "carrossel";
   const isStories = draft.formatoInstagram === "stories" || draft.formatoInstagram === "reels" || aspecto === "9:16";
@@ -52,15 +49,15 @@ export function InstagramPreview({
     ? draft.imagensCarrossel && draft.imagensCarrossel.length > 0
       ? draft.imagensCarrossel
       : [
-          draft.imagem || paes,
-          bolo,
-          brigadeiro,
-          "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
+          draft.imagem || "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1000&q=80",
+          "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1000&q=80",
         ]
-    : [draft.imagem || paes];
+    : [draft.imagem || "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=1000&q=80"];
 
   const totalSlides = listaImagens.length;
-  const imagemAtiva = listaImagens[slideAtual % totalSlides] || draft.imagem || paes;
+  const imagemAtiva = listaImagens[slideAtual % totalSlides] || draft.imagem || listaImagens[0];
 
   const proximoSlide = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -171,7 +168,7 @@ export function InstagramPreview({
               {draft.textoSobreMidia}
             </span>
             <span className="block text-[8px] uppercase tracking-widest text-white/80 font-semibold mt-0.5">
-              Panificadora Doce Sabor
+              CentroVet Cuidado Animal
             </span>
           </div>
         </div>
@@ -247,7 +244,7 @@ export function InstagramPreview({
           <div className={`inline-flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-amber-300 bg-neutral-950/90 px-4 py-2 text-center backdrop-blur-md shadow-2xl max-w-[88%] ${colorClass} ${animClass}`}>
             <Crown className="h-4 w-4 text-amber-300 shrink-0" />
             <span className="block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide text-center">{draft.textoSobreMidia}</span>
-            <span className="text-[8px] uppercase tracking-widest text-amber-300/80 font-bold">Panificadora Doce Sabor</span>
+            <span className="text-[8px] uppercase tracking-widest text-amber-300/80 font-bold">CentroVet Cuidado Animal</span>
           </div>
         </div>
       );

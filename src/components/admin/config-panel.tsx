@@ -43,75 +43,39 @@ type PostHistorico = {
 const POSTS_HISTORICO_INICIAIS: PostHistorico[] = [
   {
     id: 1,
-    img: paes,
-    titulo: "Pão Rústico de Fermentação Natural",
+    img: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=800&q=80",
+    titulo: "Campanha de Vacinação V10 & Antirrábica",
     data: "Há 2 dias",
-    curtidas: "184",
-    comentarios: "19",
-    categoria: "Padaria",
+    curtidas: "284",
+    comentarios: "32",
+    categoria: "Vacinas",
     legendaCompleta:
-      "O segredo do nosso pão rústico está no tempo: 24 horas de fermentação natural com farinha selecionada. Casca ultra crocante e um miolo leve que desmancha na boca. Já passou para buscar o seu hoje?",
-    hashtags: "#panificadocesabor #paorustico #fermentacaonatural #padariaartesanal #paoquentinho",
+      "A carteirinha de vacinação do seu melhor amigo está em dia? 🐾💉 Vacinas importadas com controle térmico e avaliação médica gratuita antes da aplicação!",
+    hashtags: "#centrovet #vacinapet #v10 #saudeanimal #clinicaveterinaria",
   },
   {
     id: 2,
-    img: bolo,
-    titulo: "Bolo de Chocolate com Ganache Belga",
+    img: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=800&q=80",
+    titulo: "Spa Pet com Ozonioterapia & Banho Relaxante",
     data: "Há 4 dias",
-    curtidas: "312",
-    comentarios: "42",
-    categoria: "Confeitaria",
+    curtidas: "412",
+    comentarios: "58",
+    categoria: "Banho & Tosa",
     legendaCompleta:
-      "Aquele clássico que cura qualquer dia difícil: massa úmida de cacau nobre com generosa cobertura de ganache artesanal brilhante. Disponível em fatias no balcão ou sob encomenda inteiro!",
-    hashtags: "#panificadocesabor #bolodechocolate #confeitariacaseira #ganachebelga #docesartesanais",
+      "Tratamento bactericida e fungicida que hidrata a pele e restaura o brilho natural dos pelos. Seu pet merece esse carinho e alívio de coceiras!",
+    hashtags: "#centrovet #banhoetosa #spapet #ozonioterapia #petcheiroso",
   },
   {
     id: 3,
-    img: brigadeiro,
-    titulo: "Brigadeiros Gourmet com Chocolate Nobre",
+    img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80",
+    titulo: "Atendimento Especializado Cat Friendly",
     data: "Há 6 dias",
-    curtidas: "245",
-    comentarios: "28",
-    categoria: "Doces",
+    curtidas: "345",
+    comentarios: "41",
+    categoria: "Consultas",
     legendaCompleta:
-      "Enrolados à mão um por um todos os dias pela manhã. Feitos com chocolate puro e textura aveludada. Uma caixinha dessas transforma qualquer tarde comum em um momento especial.",
-    hashtags: "#panificadocesabor #brigadeirogourmet #chocolatenobre #docesfinos #confeitaria",
-  },
-  {
-    id: 4,
-    img: heroImg,
-    titulo: "Café da Manhã & Balcão Acolhedor",
-    data: "Há 1 semana",
-    curtidas: "198",
-    comentarios: "15",
-    categoria: "Cafeteria",
-    legendaCompleta:
-      "Começar o dia na Panificadora Doce Sabor é sentir aquele cheirinho de café passado na hora misturado com pão na chapa com requeijão tostado. Puxe uma cadeira e venha saborear!",
-    hashtags: "#panificadocesabor #cafedamanha #paonachapa #cafeespecial #centro",
-  },
-  {
-    id: 5,
-    img: paes,
-    titulo: "Fornada Quentinha das 16h",
-    data: "Há 9 dias",
-    curtidas: "276",
-    comentarios: "34",
-    categoria: "Padaria",
-    legendaCompleta:
-      "Sino da padaria tocou: tem fornada nova saindo agora! Aquele pão francês que estala na mão e derrete a manteiga no primeiro corte. Te esperamos para o lanche da tarde.",
-    hashtags: "#panificadocesabor #fornadadas16 #paofrances #cafedatarde #crocante",
-  },
-  {
-    id: 6,
-    img: bolo,
-    titulo: "Bolo Caseiro de Cenoura com Cobertura",
-    data: "Há 11 dias",
-    curtidas: "420",
-    comentarios: "53",
-    categoria: "Confeitaria",
-    legendaCompleta:
-      "Receita de vó que nunca erra: cenoura de verdade na massa fofinha e aquela calda crocante de chocolate que quebra a cada mordida. O queridinho da nossa vitrine!",
-    hashtags: "#panificadocesabor #bolodecenoura #caldadechocolate #receitadevo #lanchedatarde",
+      "Consultório silencioso, sem contato com cães e com profissionais treinados em medicina felina para evitar qualquer tipo de estresse no seu gatinho.",
+    hashtags: "#centrovet #catfriendly #medicinafelina #gatinhosaudavel #veterinario",
   },
 ];
 
@@ -125,42 +89,40 @@ export function ConfigPanel() {
   const [postModal, setPostModal] = useState<PostHistorico | null>(null);
 
   // Editable Bio State
-  const [nomePerfil, setNomePerfil] = useState("Panificadora Doce Sabor 🥖");
-  const [categoriaPerfil, setCategoriaPerfil] = useState("Padaria & Confeitaria Artesanal");
+  const [nomePerfil, setNomePerfil] = useState("CentroVet Cuidado Animal 🐾");
+  const [categoriaPerfil, setCategoriaPerfil] = useState("Clínica Veterinária & Pet Shop");
   const [bioTexto, setBioTexto] = useState(
-    "🥖 Pães de fermentação lenta & fornadas quentinhas todo dia\n🍰 Bolos caseiros, sobremesas e confeitaria fina\n☕ O melhor café da manhã e café da tarde da cidade\n📍 Rua das Acácias, 214 — Centro\n👇 Peça pelo WhatsApp ou retire no balcão:"
+    "🐾 Cuidado veterinário humanizado, amor & excelência\n🩺 Consultas, Vacinas Importadas & Cirurgias\n🛁 Banho & Tosa com Ozonioterapia e Estética Pet\n💊 Farmácia Veterinária e Pet Shop Completo\n📍 Rua Barão do Gorutuba, 162 — Centro, Janaúba-MG\n📲 WhatsApp: (38) 99211-9984\n👇 Agende seu horário no link abaixo:"
   );
 
   const paletas = {
     rustico: [
-      { nome: "Marrom Crosta Artesanal", hex: "#7A3E26" },
-      { nome: "Creme Baunilha", hex: "#FDFBF7" },
-      { nome: "Dourado Caramelo", hex: "#C78235" },
-      { nome: "Chocolate Cacau Nobre", hex: "#3D2418" },
-      { nome: "Trigo Dourado", hex: "#E8D8C0" },
+      { nome: "Esmeralda Centrovet", hex: "#0D8B72" },
+      { nome: "Menta Frescor", hex: "#E6F7F3" },
+      { nome: "Âmbar Acolhedor", hex: "#F59E0B" },
+      { nome: "Verde Escuro Pet", hex: "#064E3B" },
+      { nome: "Branco Puro", hex: "#FFFFFF" },
     ],
     confeitaria: [
-      { nome: "Rosa Pâtisserie", hex: "#D48B96" },
-      { nome: "Creme Chantilly", hex: "#FFFDF9" },
-      { nome: "Dourado Nobre", hex: "#D4AF37" },
-      { nome: "Cacau Trufado", hex: "#4A2E2B" },
-      { nome: "Framboesa Doce", hex: "#9E3D52" },
+      { nome: "Azul Clínico", hex: "#0284C7" },
+      { nome: "Céu Suave", hex: "#E0F2FE" },
+      { nome: "Dourado Selo", hex: "#D97706" },
+      { nome: "Grafite Suave", hex: "#334155" },
     ],
     cafeteria: [
-      { nome: "Café Espresso Intenso", hex: "#2E1F1A" },
-      { nome: "Leite Vaporizado", hex: "#F9F6F0" },
-      { nome: "Canela & Noz-Moscada", hex: "#A75D3B" },
-      { nome: "Mel da Serra", hex: "#E5A93C" },
-      { nome: "Grão Torrado", hex: "#5C3E31" },
+      { nome: "Teal Moderno", hex: "#0F766E" },
+      { nome: "Sálvia Pet", hex: "#CCFBF1" },
+      { nome: "Pêssego Aconchegante", hex: "#FFEDD5" },
+      { nome: "Chumbo Escuro", hex: "#1E293B" },
     ],
   };
 
   const destaquesStories = [
-    { id: "fornadas", titulo: "Fornadas 🥖", img: paes },
-    { id: "bolos", titulo: "Bolos 🍰", img: bolo },
-    { id: "doces", titulo: "Doces Finos 🍫", img: brigadeiro },
-    { id: "cafe", titulo: "Café ☕", img: heroImg },
-    { id: "contato", titulo: "Localização 📍", img: paes },
+    { id: "vacinas", titulo: "Vacinas 💉", img: "https://images.unsplash.com/photo-1548767797-d8c844163c4c?auto=format&fit=crop&w=300&q=80" },
+    { id: "spa", titulo: "Spa & Ozônio 🛁", img: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=300&q=80" },
+    { id: "gatinhos", titulo: "Cat Friendly 🐱", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=300&q=80" },
+    { id: "equipe", titulo: "Equipe 🩺", img: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80" },
+    { id: "contato", titulo: "Plantão 24h 🚨", img: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=300&q=80" },
   ];
 
   const postsFiltrados = POSTS_HISTORICO_INICIAIS.filter((p) => {
@@ -177,18 +139,18 @@ export function ConfigPanel() {
     setTimeout(() => {
       setSincronizando(false);
       setUltimaSincronizacao("Agora mesmo");
-      toast.success("Identidade visual sincronizada com o perfil @panificadocesabor!");
+      toast.success("Identidade visual sincronizada com o perfil @centrovetcuidadoanimal!");
     }, 1000);
   };
 
   const handleGerarBioComIA = () => {
     const biosSugeridas = [
-      "🥖 O verdadeiro pão artesanal feito com fermentação natural\n🍰 Confeitaria fina, bolos fofinhos e doces nobres\n☕ O café da tarde perfeito te espera aqui\n📍 Rua das Acácias, 214 — Centro\n📲 Toque no link abaixo para ver o cardápio e pedir:",
-      "✨ Tradição, afeto e sabor em cada fornada\n🥖 Pães quentinhos saindo de hora em hora\n🍰 Bolos e sobremesas para momentos especiais\n☕ Café moído na hora e balcão acolhedor\n👇 Faça sua encomenda no WhatsApp:",
+      "🐾 Cuidado integral e medicina veterinária humanizada\n🩺 Consultas, Vacinas Importadas & Centro Cirúrgico\n🛁 Spa Pet & Banho com Ozonioterapia\n🚨 Plantão 24h: (11) 3456-7890\n👇 Agende online pelo WhatsApp no link abaixo:",
+      "❤️ Amor, tecnologia e excelência no cuidado com seu pet\n🐶🐱 Ambiente Dog & Cat Friendly acolhedor\n🔬 Exames de imagem e laboratoriais no local\n⏰ Plantão Veterinário 24 Horas\n📲 Fale conosco no WhatsApp:",
     ];
     const sorteada = biosSugeridas[Math.floor(Math.random() * biosSugeridas.length)];
     setBioTexto(sorteada);
-    toast.success("Bio magnética gerada pela IA com sucesso!");
+    toast.success("Bio otimizada gerada pela IA com sucesso!");
   };
 
   const handleCopiarBio = () => {
@@ -398,7 +360,7 @@ export function ConfigPanel() {
                 onClick={(e) => e.preventDefault()}
                 className="inline-block text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline pt-0.5"
               >
-                🔗 panificadora-doce-sabor.vercel.app
+                🔗 centrovetcuidadoanimal.com.br
               </a>
             </div>
 

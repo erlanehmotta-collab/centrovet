@@ -68,7 +68,7 @@ export function InstagramPublisherModal({
     }
     const a = document.createElement("a");
     a.href = midiaUrl;
-    a.download = `story-panificadora-doce-sabor-${Date.now()}.jpg`;
+    a.download = `story-centrovet-cuidado-animal-${Date.now()}.jpg`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -43,7 +43,15 @@ const mediaUrl = z
     }
   );
 
-export const POST_CATEGORIES = ["Pães", "Doces", "Salgados", "Bebidas", "Promoção"] as const;
+export const POST_CATEGORIES = [
+  "Consultas",
+  "Vacinas",
+  "Banho & Tosa",
+  "Cirurgias",
+  "Promoção Pet",
+  "Dicas de Saúde",
+  "Pet Shop",
+] as const;
 export type PostCategory = (typeof POST_CATEGORIES)[number];
 
 /** Metadados do post — a superficie TOTAL editavel pelo usuario/IA. */

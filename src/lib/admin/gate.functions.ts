@@ -14,10 +14,10 @@ type AdminSession = { admin?: true; since?: number };
 
 function sessionConfig() {
   const password =
-    process.env["SESSION_SECRET"] || "panificadora-doce-sabor-session-secret-key-2026";
+    process.env["SESSION_SECRET"] || "centrovet-cuidado-animal-session-secret-key-2026";
   return {
     password,
-    name: "pani-admin",
+    name: "centrovet-admin",
     maxAge: 60 * 60 * 8,
     cookie: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/" },
   };

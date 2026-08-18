@@ -44,7 +44,7 @@ import { AiChat } from "@/components/admin/ai-chat";
 import { ConfigPanel } from "@/components/admin/config-panel";
 import { InstagramPublisherModal } from "@/components/admin/instagram-publisher";
 import { PublishConfirmModal } from "@/components/admin/publish-confirm-modal";
-import { processAiPrompt, gerarFraseOverlayIA } from "@/lib/ai/assistant";
+import { processAiPrompt, gerarFraseOverlayIA, COMANDOS_CRIACAO_POSTS } from "@/lib/ai/assistant";
 import { autoAcentuarTexto } from "@/lib/content/acentuacao";
 import { CampaignCalendar, type ScheduledCampaign } from "@/components/admin/campaign-calendar";
 
@@ -52,10 +52,10 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Área do administrador — Panificadora Doce Sabor" },
-      { name: "description", content: "Acesso restrito ao administrador da padaria." },
+      { title: "Área do Administrador — Centrovet Cuidado Animal" },
+      { name: "description", content: "Acesso restrito ao administrador do Centrovet Cuidado Animal." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Área do administrador" },
+      { property: "og:title", content: "Área do Administrador — Centrovet" },
       { property: "og:description", content: "Acesso restrito." },
     ],
   }),
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/admin")({
 const DRAFT_VAZIO: PostDraft = {
   titulo: "",
   legenda: "",
-  categoria: "Promoção",
+  categoria: "Promoção Pet",
   preco: 0,
   desconto: 0,
   cupom: "",
@@ -75,7 +75,7 @@ const DRAFT_VAZIO: PostDraft = {
   midiaTipo: "imagem",
 };
 
-const SESSION_STORAGE_AUTH_KEY = "pani.admin.session.active";
+const SESSION_STORAGE_AUTH_KEY = "centrovet.admin.session.active";
 const DEFAULT_PASS_HASH = "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
 
 async function hashText(text: string): Promise<string> {
@@ -155,7 +155,7 @@ function LoginAdmin({ onSuccess }: { onSuccess: () => void }) {
   const [carregando, setCarregando] = useState(false);
 
   return (
-    <Section id="login" titulo="Área do Administrador" descricao="Acesso restrito à equipe da Panificadora Doce Sabor.">
+    <Section id="login" titulo="Área do Administrador" descricao="Acesso restrito à equipe do CentroVet Cuidado Animal.">
       <form
         className="max-w-sm space-y-4 rounded-[var(--radius)] border border-border bg-card p-6 shadow-[var(--shadow-warm)]"
         onSubmit={async (e) => {
@@ -276,7 +276,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
   const [abaAtiva, setAbaAtiva] = useState<AbaAdmin>("editor");
   const [draft, setDraft] = useState<PostDraft>(DRAFT_VAZIO);
   const [slideCarrosselAtivo, setSlideCarrosselAtivo] = useState(0);
-  const [hashtagsDraft, setHashtagsDraft] = useState("#panificadoradocesabor #padariaartesanal #docescaseiros #paoquentinho");
+  const [hashtagsDraft, setHashtagsDraft] = useState("#centrovet #cuidadoanimal #clinicaveterinaria #saudepet #janauba");
   const [editandoId, setEditandoId] = useState<string | undefined>(undefined);
   const [erros, setErros] = useState<string[]>([]);
   const [previewAba, setPreviewAba] = useState<"site" | "instagram">("instagram");
@@ -490,7 +490,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
               }`}
             >
               <Settings className="h-4 w-4" />
-              <span>Configuração @panificadocesabor</span>
+              <span>Configuração @centrovetcuidadoanimal</span>
             </button>
           </div>
 
@@ -512,11 +512,35 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         <Section
           id="editor"
           titulo={editandoId ? "Editar Publicação" : "Criador de Posts Multicanal & IA Visual"}
-          descricao="Crie fotos e vídeos gastronômicos com IA, configure os dados do produto, aplique overlay de texto e acompanhe a prévia em tempo real."
+          descricao="Crie fotos e vídeos veterinários e de estética animal com IA, configure os dados do procedimento, aplique overlay de texto e acompanhe a prévia em tempo real."
         >
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Form Fields Column */}
             <div className="lg:col-span-7 space-y-5 rounded-[var(--radius)] border border-border bg-card p-6 shadow-[var(--shadow-warm)]">
+              {/* COMANDOS RÁPIDOS DE CRIAÇÃO COM IA */}
+              <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span>Comandos Rápidos de Criação de Post com IA:</span>
+                  </span>
+                  <span className="text-[10px] text-muted-foreground font-mono">1 clique gera o post</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {COMANDOS_CRIACAO_POSTS.map((cmd) => (
+                    <button
+                      key={cmd.slug}
+                      type="button"
+                      onClick={() => sincronizarTodosCamposComTema(cmd.prompt)}
+                      className="text-xs font-medium px-2.5 py-1 rounded-full bg-background border border-border/80 text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all shadow-xs"
+                      title={cmd.descricao}
+                    >
+                      {cmd.titulo}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="space-y-1.5 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
@@ -542,7 +566,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                 <input
                   value={draft.titulo}
                   maxLength={70}
-                  placeholder="Ex: Doce de Leite no ponto de colher, Pão Francês Quentinho, Bolo de Cenoura..."
+                  placeholder="Ex: Campanha de Vacinação V10, Spa Pet com Ozonioterapia, Castração Segura..."
                   onChange={(e) => {
                     const val = e.target.value;
                     // Se digitou espaço ou pontuação, auto-acentua a palavra anterior
@@ -555,8 +579,8 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   onBlur={() => {
                     const acentuado = autoAcentuarTexto(draft.titulo);
                     set("titulo", acentuado);
-                    // Se a legenda estiver vazia ou for a padrão, alinha automaticamente ao sair do campo
-                    if (acentuado.trim() && (!draft.legenda || draft.legenda.includes("Pão de fermentação natural com crosta crocante"))) {
+                    // Se a legenda estiver vazia, alinha automaticamente ao sair do campo
+                    if (acentuado.trim() && (!draft.legenda || draft.legenda.includes("CentroVet"))) {
                       sincronizarTodosCamposComTema(acentuado);
                     }
                   }}
@@ -1118,7 +1142,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         <Section
           id="fila"
           titulo="Feed de Posts do Site"
-          descricao="Gerencie todas as publicações, ofertas e novidades ativas na página inicial do site da Panificadora Doce Sabor."
+          descricao="Gerencie todas as publicações, ofertas e novidades ativas na página inicial do site do CentroVet Cuidado Animal."
         >
           <div className="flex justify-end mb-4">
             <button
