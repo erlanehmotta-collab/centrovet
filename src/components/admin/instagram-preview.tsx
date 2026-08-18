@@ -309,8 +309,11 @@ export function InstagramPreview({
           {imagemAtiva ? (
             imagemAtiva.match(/\.(mp4|mov)/i) ? (
               <video
+                key={imagemAtiva}
                 src={imagemAtiva}
-                controls
+                autoPlay
+                loop
+                muted
                 playsInline
                 className="h-full w-full object-cover"
               />

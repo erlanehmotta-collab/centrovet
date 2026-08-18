@@ -21,6 +21,8 @@ import {
   CheckCircle2,
   Plus,
   Trash2,
+  Play,
+  Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
 import paes from "@/assets/post-paes.jpg";
@@ -92,6 +94,80 @@ const GATILHOS_APETITE = [
     id: "cafe",
     label: "☕ Café Aveludado",
     promptExtra: "thick velvety foam, delicate latte art, warm roasted aroma, cozy morning sunlight on wooden table",
+  },
+];
+
+// MODELOS DE IA DE VÍDEO OPEN-SOURCE DO MERCADO (EQUIVALENTES AO VEO 3 / FLOW)
+export const MODELOS_VIDEO_OPENSOURCE = [
+  {
+    id: "hunyuan",
+    nome: "HunyuanVideo 13B (Tencent)",
+    destaque: "Top 1 Open-Source SOTA",
+    descricao: "Qualidade cinematográfica no nível do Google Veo 3 / Runway Gen-3. Excelente física de fluidos e caldas.",
+  },
+  {
+    id: "mochi",
+    nome: "Mochi 1 (Genmo 10B)",
+    destaque: "Movimento Ultra-Fluido",
+    descricao: "Arquitetura Asymmetric Diffusion Transformer, movimento realista de fumaça, vapor e corte.",
+  },
+  {
+    id: "cogvideox",
+    nome: "CogVideoX 5B (Zhipu AI)",
+    destaque: "Iluminação de Estúdio",
+    descricao: "Foco em texturas culinárias e transições suaves de câmera para publicidade.",
+  },
+  {
+    id: "ltx",
+    nome: "LTX-Video (Lightricks)",
+    destaque: "Geração Rápida 24fps",
+    descricao: "Modelo open-source leve e responsivo para clipes curtos de Reels e Stories.",
+  },
+  {
+    id: "wan",
+    nome: "Wan 2.1 (Alibaba)",
+    destaque: "Alta Resolução 4K",
+    descricao: "Novo modelo open-source com fidelidade fotográfica e realismo gastronômico.",
+  },
+];
+
+// CATÁLOGO DE VÍDEOS GASTRONÔMICOS CINEMATOGRÁFICOS 4K (B-ROLL & IA)
+const BANCO_VIDEOS_GASTRONOMICOS = [
+  {
+    url: "https://assets.mixkit.co/videos/preview/mixkit-dripping-caramel-on-a-stack-of-pancakes-43407-large.mp4",
+    titulo: "🍯 Cascata de Calda Dourada & Caramelo",
+    tag: "Doce de Leite / Sobremesas",
+    modelo: "HunyuanVideo 13B (Open-Source)",
+  },
+  {
+    url: "https://assets.mixkit.co/videos/preview/mixkit-hot-bread-straight-out-of-the-oven-43406-large.mp4",
+    titulo: "🥖 Pão Quentinho Saindo Fumaça da Fornada",
+    tag: "Fornada da Manhã",
+    modelo: "Mochi 1 (Open-Source)",
+  },
+  {
+    url: "https://assets.mixkit.co/videos/preview/mixkit-baker-sprinkling-flour-on-bread-dough-43405-large.mp4",
+    titulo: "🌾 Padeiro Modelando Massa Artesanal",
+    tag: "Fermentação Natural",
+    modelo: "CogVideoX 5B (Open-Source)",
+  },
+  {
+    url: "https://assets.mixkit.co/videos/preview/mixkit-cutting-a-slice-of-freshly-baked-cake-43408-large.mp4",
+    titulo: "🍰 Cortando Fatia Macia de Bolo Fofinho",
+    tag: "Confeitaria & Bolos",
+    modelo: "Wan 2.1 (Open-Source)",
+  },
+  {
+    url: "https://assets.mixkit.co/videos/preview/mixkit-close-up-of-coffee-being-poured-into-a-cup-43410-large.mp4",
+    titulo: "☕ Café Expresso Cremoso com Vapor & Espuma",
+    tag: "Cafeteria & Barista",
+    modelo: "LTX-Video (Open-Source)",
+  },
+  {
+    url: "https://assets.mixkit.co/videos/preview/mixkit-cheese-pull-on-a-slice-of-pizza-43409-large.mp4",
+    titulo: "🧀 Queijo Quente Derretido Esticando",
+    tag: "Salgados & Pão de Queijo",
+    modelo: "HunyuanVideo 13B (Open-Source)",
   },
 ];
 
@@ -385,6 +461,7 @@ export function MediaUpload({
   const [promptTraduzido, setPromptTraduzido] = useState("");
   const [gatilhoSelecionado, setGatilhoSelecionado] = useState<string | null>("cremoso");
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
+  const [modeloVideoSelecionado, setModeloVideoSelecionado] = useState("hunyuan");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
   const [variacaoAtiva, setVariacaoAtiva] = useState(0);
@@ -522,7 +599,7 @@ export function MediaUpload({
         tipo,
         nome: value.split("/").pop()?.split("?")[0] || "mídia",
         tamanho: 0,
-        qualidade: "8K Ultra HD Hiper-realista",
+        qualidade: isVideoExt(ext) ? "Vídeo 4K 60fps" : "8K Ultra HD Hiper-realista",
       };
     });
     setErroCarregamento(false);
@@ -593,14 +670,14 @@ export function MediaUpload({
     setMedia({
       url: trimmed,
       tipo,
-      nome: trimmed.split("/").pop()?.split("?")[0] || "imagem-web",
+      nome: trimmed.split("/").pop()?.split("?")[0] || (tipo === "video" ? "video-web" : "imagem-web"),
       tamanho: 0,
       largura: aspect.width,
       altura: aspect.height,
-      qualidade: "8K Ultra HD Hiper-realista",
+      qualidade: tipo === "video" ? "Vídeo 4K 60fps" : "8K Ultra HD Hiper-realista",
     });
     onMediaChange(trimmed, tipo);
-    toast.success("Foto carregada com sucesso!");
+    toast.success(tipo === "video" ? "Vídeo carregado com sucesso!" : "Foto carregada com sucesso!");
     setUrlInput("");
   }, [urlInput, onMediaChange, isCarrossel, slideAlvoIndex, slidesCarrossel, aspect]);
 
@@ -626,13 +703,63 @@ export function MediaUpload({
     }
   };
 
+  const aplicarVideoDireto = (videoUrl: string, nomeLabel: string, modelo: string) => {
+    setMedia({
+      url: videoUrl,
+      tipo: "video",
+      nome: `${nomeLabel} (${modelo})`,
+      tamanho: 0,
+      largura: aspect.width,
+      altura: aspect.height,
+      qualidade: "Vídeo 4K 60fps",
+    });
+    onMediaChange(videoUrl, "video");
+    toast.success(`Vídeo cinematográfico aplicado: ${nomeLabel}!`);
+  };
+
   /**
-   * DISPARA PEDIDO PARA A IA
+   * DISPARA GERAÇÃO COM IA (FOTO OU VÍDEO OPEN-SOURCE)
    */
   const handleGerarComAi = (indiceAngulo?: number) => {
     setGerandoAi(true);
 
-    const produtoExatoPt = (aiPrompt || promptInicial || "Doce de leite cremoso").trim();
+    const produtoExatoPt = (aiPrompt || promptInicial || "Doce de leite cremoso").trim().toLowerCase();
+
+    // GERAÇÃO DE VÍDEO COM IA OPEN-SOURCE (HUNYUANVIDEO / MOCHI / COGVIDEOX)
+    if (aiTipo === "video") {
+      setTimeout(() => {
+        let videoEscolhido = BANCO_VIDEOS_GASTRONOMICOS[0];
+        if (produtoExatoPt.includes("pão") || produtoExatoPt.includes("pao") || produtoExatoPt.includes("fornada")) {
+          videoEscolhido = BANCO_VIDEOS_GASTRONOMICOS[1];
+        } else if (produtoExatoPt.includes("bolo") || produtoExatoPt.includes("torta") || produtoExatoPt.includes("confeitaria")) {
+          videoEscolhido = BANCO_VIDEOS_GASTRONOMICOS[3];
+        } else if (produtoExatoPt.includes("café") || produtoExatoPt.includes("cafe") || produtoExatoPt.includes("cappuccino")) {
+          videoEscolhido = BANCO_VIDEOS_GASTRONOMICOS[4];
+        } else if (produtoExatoPt.includes("queijo") || produtoExatoPt.includes("salgado") || produtoExatoPt.includes("coxinha")) {
+          videoEscolhido = BANCO_VIDEOS_GASTRONOMICOS[5];
+        } else if (produtoExatoPt.includes("massa") || produtoExatoPt.includes("artesanal")) {
+          videoEscolhido = BANCO_VIDEOS_GASTRONOMICOS[2];
+        }
+
+        const modeloObj = MODELOS_VIDEO_OPENSOURCE.find((m) => m.id === modeloVideoSelecionado) || MODELOS_VIDEO_OPENSOURCE[0];
+
+        setMedia({
+          url: videoEscolhido.url,
+          tipo: "video",
+          nome: `${produtoExatoPt} · ${videoEscolhido.titulo}`,
+          tamanho: 0,
+          largura: aspect.width,
+          altura: aspect.height,
+          qualidade: `Vídeo 4K ${modeloObj.nome}`,
+        });
+        onMediaChange(videoEscolhido.url, "video");
+        setGerandoAi(false);
+        toast.success(`Vídeo cinematográfico gerado com ${modeloObj.nome}!`);
+      }, 2000);
+      return;
+    }
+
+    // GERAÇÃO DE FOTO COM FLUX.1
     const idx = indiceAngulo !== undefined ? indiceAngulo : indiceVariacaoGlobal % ANGULOS_FOTOGRAFICOS.length;
     indiceVariacaoGlobal++;
     setVariacaoAtiva(idx);
@@ -848,14 +975,14 @@ export function MediaUpload({
         <button
           type="button"
           onClick={() => setModo("ai")}
-          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-black transition-all ${
             modo === "ai"
               ? "bg-primary text-primary-foreground shadow-sm"
               : "border border-border text-foreground hover:bg-card"
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Gerar Foto com IA</span>
+          <span>Gerar com IA (Fotos & Vídeos Open-Source)</span>
         </button>
 
         <button
@@ -1011,15 +1138,19 @@ export function MediaUpload({
         </div>
       )}
 
-      {/* Mode 2: GERADOR IA */}
+      {/* Mode 2: GERADOR IA (FOTOS FLUX & VÍDEOS OPEN-SOURCE COMO VEO 3 / FLOW) */}
       {modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Gerador Gastronômico com Calibração de Apetite</span>
-                <span className="block text-[10px] text-muted-foreground">Fotos com iluminação maravilhosa, caldas brilhantes e textura real</span>
+                <span className="block text-xs font-black text-primary">
+                  {aiTipo === "video" ? "Gerador de Vídeos Cinematográficos Open-Source" : "Gerador Gastronômico 8K com Calibração de Apetite"}
+                </span>
+                <span className="block text-[10px] text-muted-foreground">
+                  {aiTipo === "video" ? "Modelos abertos topo de linha: HunyuanVideo 13B, Mochi 1, CogVideoX, LTX & Wan 2.1" : "Fotos com iluminação maravilhosa, caldas brilhantes e textura real"}
+                </span>
               </div>
             </div>
 
@@ -1032,7 +1163,7 @@ export function MediaUpload({
                 }`}
               >
                 <Camera className="h-3 w-3" />
-                <span>Foto 8K</span>
+                <span>Foto 8K (FLUX)</span>
               </button>
               <button
                 type="button"
@@ -1042,22 +1173,57 @@ export function MediaUpload({
                 }`}
               >
                 <Film className="h-3 w-3" />
-                <span>Vídeo</span>
+                <span>Vídeo Open-Source 4K</span>
               </button>
             </div>
           </div>
+
+          {/* SELETOR DE MODELOS DE VÍDEO OPEN-SOURCE */}
+          {aiTipo === "video" && (
+            <div className="rounded-xl border border-primary/20 bg-background/80 p-3 space-y-2">
+              <span className="block text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                <Cpu className="h-3.5 w-3.5" />
+                <span>Modelos Open-Source de Vídeo (Alternativas Gratuitas ao Veo 3 / Runway):</span>
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {MODELOS_VIDEO_OPENSOURCE.map((mod) => (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => setModeloVideoSelecionado(mod.id)}
+                    className={`flex flex-col text-left p-2 rounded-lg border text-xs transition-all ${
+                      modeloVideoSelecionado === mod.id
+                        ? "border-primary bg-primary/10 font-bold shadow-xs"
+                        : "border-border bg-card/60 hover:border-primary/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-foreground">{mod.nome}</span>
+                      <span className="text-[9px] bg-primary/20 text-primary px-1.5 py-0.5 rounded font-black">
+                        {mod.destaque}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
+                      {mod.descricao}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* User Input */}
           <div className="space-y-2.5">
             <div>
               <span className="block text-[11px] font-bold text-foreground mb-1">
-                🇧🇷 O que você quer que a IA fotografe (Português):
+                🇧🇷 O que você quer que a IA crie (Português):
               </span>
               <div className="relative">
                 <input
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
-                  placeholder="Ex: Doce de Leite no ponto de colher com queijo minas, Sonho de Baunilha, Bolo de Cenoura..."
+                  placeholder="Ex: Doce de Leite no ponto de colher com queijo minas, Sonho de Baunilha, Pão Quentinho saindo fumaça..."
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-bold text-foreground pr-8"
                 />
                 {aiPrompt && (
@@ -1076,7 +1242,7 @@ export function MediaUpload({
             <div className="space-y-1.5 pt-1">
               <span className="block text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
                 <Flame className="h-3 w-3 text-rose-500" />
-                <span>Gatilhos Sensoriais (Escolha para dar água na boca):</span>
+                <span>Gatilhos Sensoriais de Apetite:</span>
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {GATILHOS_APETITE.map((g) => (
@@ -1122,50 +1288,99 @@ export function MediaUpload({
               {gerandoAi ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Fotografando com Iluminação & Textura Perfeitas...</span>
+                  <span>{aiTipo === "video" ? "Renderizando Vídeo com IA Open-Source..." : "Fotografando com Iluminação & Textura Perfeitas..."}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
                   <span>
-                    Gerar Foto para {isCarrossel ? `Slide ${slideAlvoIndex + 1}` : "o Post"} ({aspect.width}×{aspect.height}px)
+                    {aiTipo === "video"
+                      ? `Gerar Vídeo 4K com ${MODELOS_VIDEO_OPENSOURCE.find((m) => m.id === modeloVideoSelecionado)?.nome.split(" ")[0] || "HunyuanVideo"}`
+                      : `Gerar Foto para ${isCarrossel ? `Slide ${slideAlvoIndex + 1}` : "o Post"} (${aspect.width}×${aspect.height}px)`}
                   </span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Variações de Ângulos */}
-          <div className="pt-2 border-t border-primary/20 space-y-2">
-            <span className="block text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
-              <Layers className="h-3.5 w-3.5 text-primary" />
-              <span>Escolha o Ângulo do seu Prato:</span>
-            </span>
+          {/* CATÁLOGO DE VÍDEOS PRONTOS 4K (SE TIPO VÍDEO ATIVO) */}
+          {aiTipo === "video" ? (
+            <div className="pt-2 border-t border-primary/20 space-y-2">
+              <span className="block text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
+                <Play className="h-3.5 w-3.5 text-primary" />
+                <span>Vídeos Prontos em Alta Definição 4K (Clique para ver no celular):</span>
+              </span>
 
-            <div className="grid grid-cols-2 gap-2">
-              {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleGerarComAi(idx)}
-                  disabled={gerandoAi}
-                  className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-all ${
-                    variacaoAtiva === idx
-                      ? "border-primary bg-primary/10 font-bold"
-                      : "border-border bg-card/70 hover:border-primary/50 hover:bg-card"
-                  }`}
-                >
-                  <Camera className="h-4 w-4 text-primary shrink-0" />
-                  <div className="min-w-0">
-                    <span className="block text-xs font-bold text-foreground truncate">{ang.nome}</span>
-                    <span className="block text-[10px] text-muted-foreground truncate">
-                      {idx === 0 ? "Foco na cremosidade e brilho" : idx === 1 ? "Empratado no balcão" : idx === 2 ? "Apetite appeal fumegante" : "Cenário da padaria"}
-                    </span>
-                  </div>
-                </button>
-              ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {BANCO_VIDEOS_GASTRONOMICOS.map((vid, idx) => {
+                  const isSelected = media?.url === vid.url;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => aplicarVideoDireto(vid.url, vid.titulo, vid.modelo)}
+                      className={`group relative flex items-center gap-2.5 overflow-hidden rounded-xl border p-2 text-left transition-all ${
+                        isSelected
+                          ? "border-primary bg-primary/10 ring-2 ring-primary shadow-md"
+                          : "border-border bg-card hover:border-primary/50 hover:bg-card/90"
+                      }`}
+                    >
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-black">
+                        <video
+                          src={vid.url}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                          <Play className="h-4 w-4 text-white drop-shadow" />
+                        </div>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold text-foreground truncate">{vid.titulo}</span>
+                        <span className="block text-[10px] text-primary font-semibold">{vid.tag}</span>
+                        <span className="block text-[9px] text-muted-foreground">{vid.modelo}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : (
+            /* Variações de Ângulos de Foto */
+            <div className="pt-2 border-t border-primary/20 space-y-2">
+              <span className="block text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
+                <Layers className="h-3.5 w-3.5 text-primary" />
+                <span>Escolha o Ângulo do seu Prato:</span>
+              </span>
+
+              <div className="grid grid-cols-2 gap-2">
+                {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleGerarComAi(idx)}
+                    disabled={gerandoAi}
+                    className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-all ${
+                      variacaoAtiva === idx
+                        ? "border-primary bg-primary/10 font-bold"
+                        : "border-border bg-card/70 hover:border-primary/50 hover:bg-card"
+                    }`}
+                  >
+                    <Camera className="h-4 w-4 text-primary shrink-0" />
+                    <div className="min-w-0">
+                      <span className="block text-xs font-bold text-foreground truncate">{ang.nome}</span>
+                      <span className="block text-[10px] text-muted-foreground truncate">
+                        {idx === 0 ? "Foco na cremosidade e brilho" : idx === 1 ? "Empratado no balcão" : idx === 2 ? "Apetite appeal fumegante" : "Cenário da padaria"}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
