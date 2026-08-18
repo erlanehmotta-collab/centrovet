@@ -14,8 +14,9 @@ import {
   Layers,
   RefreshCw,
   Languages,
-  ArrowRight,
-  Eye,
+  Flame,
+  Droplets,
+  HeartHandshake,
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -53,6 +54,40 @@ function isVideoExt(ext: string): boolean {
 
 // Histórico de variação fotográfica
 let indiceVariacaoGlobal = 0;
+
+// GATILHOS SENSORIAIS QUE DÃO ÁGUA NA BOCA (APPETITE APPEAL BOOSTERS)
+const GATILHOS_APETITE = [
+  {
+    id: "cremoso",
+    label: "🍯 Calda & Cremoso",
+    promptExtra: "dripping glossy warm golden glaze, thick decadent creamy melting textures, irresistible food appeal",
+  },
+  {
+    id: "vapor",
+    label: "🔥 Fornada & Fumaça",
+    promptExtra: "freshly baked oven hot, visible warm steam rising, golden split crackled crust, artisan bakery atmosphere",
+  },
+  {
+    id: "queijo",
+    label: "🧀 Queijo Derretido",
+    promptExtra: "gooey stretchy melted cheese pull, bubbling golden crust, hot and savory appetizing food presentation",
+  },
+  {
+    id: "confeitaria",
+    label: "🍓 Confeitaria Fina",
+    promptExtra: "glossy glazed fruit sheen, velvety smooth pastry cream, delicate powdered sugar snowfall, luxury confectionery",
+  },
+  {
+    id: "crocante",
+    label: "🥐 Super Crocante",
+    promptExtra: "ultra-crispy golden brown flaky layers, rich butter sheen, crumbly crispy texture that crackles",
+  },
+  {
+    id: "cafe",
+    label: "☕ Café Aveludado",
+    promptExtra: "thick velvety foam, delicate latte art, warm roasted aroma, cozy morning sunlight on wooden table",
+  },
+];
 
 /**
  * TRADUTOR CULINÁRIO EM TEMPO REAL (PORTUGUÊS ➔ INGLÊS DE ALTA FIDELIDADE)
@@ -170,7 +205,7 @@ export function MediaUpload({
   const [urlInput, setUrlInput] = useState("");
   const [aiPrompt, setAiPrompt] = useState(promptInicial || "");
   const [promptTraduzido, setPromptTraduzido] = useState("");
-  const [mostrarTradutor, setMostrarTradutor] = useState(true);
+  const [gatilhoSelecionado, setGatilhoSelecionado] = useState<string | null>("cremoso");
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
@@ -183,8 +218,9 @@ export function MediaUpload({
   useEffect(() => {
     const termo = aiPrompt || promptInicial || "Doce de leite cremoso";
     const trad = traduzirPromptCulinario(termo);
-    setPromptTraduzido(trad);
-  }, [aiPrompt, promptInicial]);
+    const booster = GATILHOS_APETITE.find((g) => g.id === gatilhoSelecionado)?.promptExtra || "";
+    setPromptTraduzido(`${trad}, ${booster}`);
+  }, [aiPrompt, promptInicial, gatilhoSelecionado]);
 
   // Sincroniza promptInicial se o título do post for alterado
   useEffect(() => {
@@ -329,7 +365,7 @@ export function MediaUpload({
   }, [urlInput, onMediaChange]);
 
   /**
-   * DISPARA PEDIDO PARA A IA COM O PROMPT TRADUZIDO E OTIMIZADO NA SAÍDA
+   * DISPARA PEDIDO PARA A IA COM O PROMPT TRADUZIDO E GATILHOS DE APETITE ATIVOS
    */
   const handleGerarComAi = (indiceAngulo?: number) => {
     setGerandoAi(true);
@@ -342,7 +378,6 @@ export function MediaUpload({
     const angulo = ANGULOS_FOTOGRAFICOS[idx];
     const seed = Math.floor(Math.random() * 99999999);
 
-    // Usa o prompt traduzido ou calcula em tempo real
     const promptIngles = promptTraduzido || traduzirPromptCulinario(produtoExatoPt);
     const promptFinal = `${promptIngles}, ${angulo.sufixo}`;
 
@@ -361,11 +396,11 @@ export function MediaUpload({
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
-        qualidade: "8K Ultra HD Hiper-realista",
+        qualidade: "8K Ultra HD Apetite Appeal",
       });
       onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
-      toast.success(`Foto 8K gerada com sucesso para "${produtoExatoPt}"!`);
+      toast.success(`Foto apetitosa 8K gerada para "${produtoExatoPt}"!`);
     };
 
     testImg.onerror = () => {
@@ -426,7 +461,7 @@ export function MediaUpload({
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Gerador com Tradutor na Saída (8K)</span>
+          <span>Gerador Apetitoso com IA (8K)</span>
         </button>
 
         <button
@@ -455,15 +490,15 @@ export function MediaUpload({
         </button>
       </div>
 
-      {/* Mode 1: AI Media Generator with Visible Translator Output */}
+      {/* Mode 1: AI Media Generator with Appetite Appeal & Translator */}
       {!media && modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Gerador FLUX.1 com Tradutor Culinário Integrado</span>
-                <span className="block text-[10px] text-muted-foreground">Você digita em Português ➔ A IA recebe em Inglês de Alta Gastronomia</span>
+                <span className="block text-xs font-black text-primary">Gerador Gastronômico com Calibração de Apetite</span>
+                <span className="block text-[10px] text-muted-foreground">Fotos com iluminação maravilhosa, caldas brilhantes e textura real</span>
               </div>
             </div>
 
@@ -491,11 +526,11 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* User Input for Exact Food Item */}
+          {/* User Input */}
           <div className="space-y-2.5">
             <div>
               <span className="block text-[11px] font-bold text-foreground mb-1">
-                🇧🇷 O que você quer que a IA crie (Português):
+                🇧🇷 O que você quer que a IA fotografe (Português):
               </span>
               <div className="relative">
                 <input
@@ -516,14 +551,38 @@ export function MediaUpload({
               </div>
             </div>
 
+            {/* BOTÕES DE GATILHOS SENSORIAIS (QUE DÃO ÁGUA NA BOCA) */}
+            <div className="space-y-1.5 pt-1">
+              <span className="block text-[10px] font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+                <Flame className="h-3 w-3 text-rose-500" />
+                <span>Gatilhos Sensoriais (Escolha para dar água na boca):</span>
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {GATILHOS_APETITE.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setGatilhoSelecionado(gatilhoSelecionado === g.id ? null : g.id)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
+                      gatilhoSelecionado === g.id
+                        ? "bg-amber-500 text-neutral-950 shadow-sm"
+                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* BOX TRADUTOR NA SAÍDA DO PEDIDO */}
             <div className="rounded-xl border border-primary/20 bg-background/80 p-3 space-y-1.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-primary flex items-center gap-1">
                   <Languages className="h-3.5 w-3.5 text-primary" />
-                  <span>🇺🇸 Saída Traduzida para a IA (Inglês Gastronômico):</span>
+                  <span>🇺🇸 Saída Culinária Otimizada para a IA (Inglês):</span>
                 </span>
-                <span className="text-[9px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded">Auto-Translate</span>
+                <span className="text-[9px] font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded">Prompt Exato</span>
               </div>
               <input
                 value={promptTraduzido}
@@ -542,12 +601,12 @@ export function MediaUpload({
               {gerandoAi ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Enviando Pedido Traduzido para a IA...</span>
+                  <span>Fotografando com Iluminação & Textura Perfeitas...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  <span>Gerar Foto 8K com Tradutor Culinário ({aspect.width}×{aspect.height}px)</span>
+                  <span>Gerar Foto que Dá Água na Boca ({aspect.width}×{aspect.height}px)</span>
                 </>
               )}
             </button>
@@ -664,7 +723,7 @@ export function MediaUpload({
               <span className="truncate font-bold text-xs">{media.nome}</span>
               <span className="shrink-0 text-[10px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Award className="h-3 w-3" />
-                <span>8K Traduzido</span>
+                <span>8K Apetite Appeal</span>
               </span>
             </div>
             <button
@@ -706,14 +765,14 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Campo Editável com Tradutor Logo Abaixo da Imagem */}
+          {/* Campo Editável com Gatilhos de Apetite Logo Abaixo da Imagem */}
           <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
                 <Wand2 className="h-3.5 w-3.5" />
-                <span>Reescrever Pedido (com Tradutor na Saída):</span>
+                <span>Reescrever Pedido & Ajustar Gatilhos Sensoriais:</span>
               </span>
-              <span className="text-[10px] text-muted-foreground">8K Hiper-realista</span>
+              <span className="text-[10px] text-muted-foreground">8K Apetite Appeal</span>
             </div>
 
             <div className="space-y-2">
@@ -736,11 +795,29 @@ export function MediaUpload({
                 )}
               </div>
 
+              {/* Gatilhos de Apetite na Edição */}
+              <div className="flex flex-wrap gap-1 pt-0.5">
+                {GATILHOS_APETITE.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setGatilhoSelecionado(gatilhoSelecionado === g.id ? null : g.id)}
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-all ${
+                      gatilhoSelecionado === g.id
+                        ? "bg-amber-500 text-neutral-950 font-black shadow-xs"
+                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+
               {/* Box Tradutor ao Vivo */}
               <div className="rounded-lg border border-primary/20 bg-background/90 p-2 text-xs space-y-1">
                 <span className="text-[10px] font-bold text-primary flex items-center gap-1">
                   <Languages className="h-3 w-3" />
-                  <span>🇺🇸 Enviado para o Motor da IA:</span>
+                  <span>🇺🇸 Prompt Culinário Enviado para a IA:</span>
                 </span>
                 <input
                   value={promptTraduzido}
@@ -758,12 +835,12 @@ export function MediaUpload({
                 {gerandoAi ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Fotografando com Tradutor...</span>
+                    <span>Fotografando com Apetite Appeal...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-3.5 w-3.5" />
-                    <span>Gerar Esta Foto com Tradutor</span>
+                    <span>Gerar Foto Apetitosa</span>
                   </>
                 )}
               </button>
