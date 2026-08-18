@@ -18,6 +18,7 @@ import {
   Search,
   Globe,
   Check,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -550,7 +551,7 @@ export function MediaUpload({
       qualidade: "8K Fotografia Real da Web",
     });
     onMediaChange(fotoUrl, "imagem");
-    toast.success(`Foto real aplicada: ${nomeLabel}!`);
+    toast.success(`Foto aplicada no celular: ${nomeLabel}!`);
   };
 
   /**
@@ -638,6 +639,29 @@ export function MediaUpload({
 
   return (
     <div className="space-y-3">
+      {/* Active Photo Status Bar (Se tiver foto selecionada) */}
+      {media && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2 animate-in fade-in duration-200">
+          <div className="flex min-w-0 items-center gap-2 text-xs">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+            <span className="font-bold text-foreground truncate">
+              Foto Selecionada: <span className="text-primary font-black">{media.nome}</span>
+            </span>
+            <span className="shrink-0 text-[9px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full">
+              8K Ativa
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={clearMedia}
+            className="shrink-0 rounded-full p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            title="Limpar seleção"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Mode toggle */}
       <div className="flex flex-wrap gap-2">
         <button
@@ -650,7 +674,7 @@ export function MediaUpload({
           }`}
         >
           <Globe className="h-3.5 w-3.5" />
-          <span>🔍 Buscar Fotos Reais na Internet (8K)</span>
+          <span>🔍 Galeria de Fotos 8K na Internet</span>
         </button>
 
         <button
@@ -692,15 +716,15 @@ export function MediaUpload({
         </button>
       </div>
 
-      {/* Mode 1: BUSCADOR DE FOTOS REAIS NA INTERNET */}
-      {!media && modo === "busca_web" && (
+      {/* Mode 1: BUSCADOR DE FOTOS REAIS NA INTERNET (SEMPRE ACESSÍVEL) */}
+      {modo === "busca_web" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Search className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Buscador de Fotos Gastronômicas da Internet</span>
-                <span className="block text-[10px] text-muted-foreground">Fotos reais já prontas em 8K · Clique e aplique em 1 toque</span>
+                <span className="block text-xs font-black text-primary">Galeria de Fotos Reais da Internet (Troque com 1 Toque)</span>
+                <span className="block text-[10px] text-muted-foreground">Clique em qualquer foto para ver no celular à direita instantaneamente</span>
               </div>
             </div>
           </div>
@@ -752,47 +776,67 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Grid de Fotos Encontradas na Web */}
+          {/* Grid de Fotos Encontradas na Web com Destaque na Selecionada */}
           <div className="space-y-2 pt-2 border-t border-primary/20">
-            <span className="block text-[11px] font-bold text-foreground">
-              Fotos 8K Encontradas para "{termoBuscaWeb || 'Padaria'}":
-            </span>
+            <div className="flex items-center justify-between">
+              <span className="block text-[11px] font-bold text-foreground">
+                Fotos 8K Encontradas para "{termoBuscaWeb || 'Padaria'}":
+              </span>
+              <span className="text-[10px] text-muted-foreground">Clique para trocar</span>
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {getFotosWeb().map((foto, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => aplicarFotoDireta(foto.url, foto.titulo)}
-                  className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-all hover:border-primary hover:shadow-md hover:scale-[1.02]"
-                >
-                  <div className="relative aspect-square w-full overflow-hidden bg-muted">
-                    <img
-                      src={foto.url}
-                      alt={foto.titulo}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <span className="absolute bottom-1 right-1 rounded-sm bg-black/70 px-1 py-0.5 text-[8px] font-bold text-white backdrop-blur-xs">
-                      8K Real
-                    </span>
-                  </div>
-                  <div className="p-1.5">
-                    <span className="block truncate text-[11px] font-bold text-foreground group-hover:text-primary">
-                      {foto.titulo}
-                    </span>
-                    <span className="block text-[9px] text-muted-foreground truncate">
-                      {foto.autor}
-                    </span>
-                  </div>
-                </button>
-              ))}
+              {getFotosWeb().map((foto, idx) => {
+                const isSelected = media?.url === foto.url;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => aplicarFotoDireta(foto.url, foto.titulo)}
+                    className={`group relative flex flex-col overflow-hidden rounded-xl border text-left transition-all hover:scale-[1.02] ${
+                      isSelected
+                        ? "border-primary ring-2 ring-primary shadow-lg bg-primary/10"
+                        : "border-border bg-card hover:border-primary hover:shadow-md"
+                    }`}
+                  >
+                    <div className="relative aspect-square w-full overflow-hidden bg-muted">
+                      <img
+                        src={foto.url}
+                        alt={foto.titulo}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 contrast-[1.07] saturate-[1.12] brightness-[1.04]"
+                      />
+                      {isSelected ? (
+                        <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-black text-primary-foreground shadow-md">
+                          <Check className="h-3 w-3" />
+                          <span>Ativa</span>
+                        </span>
+                      ) : (
+                        <span className="absolute bottom-1 right-1 rounded-sm bg-black/70 px-1 py-0.5 text-[8px] font-bold text-white backdrop-blur-xs">
+                          8K Real
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-1.5">
+                      <span className={`block truncate text-[11px] font-bold ${
+                        isSelected ? "text-primary" : "text-foreground group-hover:text-primary"
+                      }`}>
+                        {foto.titulo}
+                      </span>
+                      <span className="block text-[9px] text-muted-foreground truncate">
+                        {foto.autor}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       )}
 
-      {/* Mode 2: GERADOR IA */}
-      {!media && modo === "ai" && (
+      {/* Mode 2: GERADOR IA (SEMPRE ACESSÍVEL) */}
+      {modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -948,7 +992,7 @@ export function MediaUpload({
       )}
 
       {/* Mode 3: Local File Upload */}
-      {!media && modo === "upload" && (
+      {modo === "upload" && (
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -988,7 +1032,7 @@ export function MediaUpload({
       )}
 
       {/* Mode 4: Web URL input */}
-      {!media && modo === "url" && (
+      {modo === "url" && (
         <div className="flex gap-2">
           <input
             type="url"
@@ -1008,210 +1052,6 @@ export function MediaUpload({
           >
             Usar
           </button>
-        </div>
-      )}
-
-      {/* Media Active Preview Bar */}
-      {media && (
-        <div className="space-y-2 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2 text-sm">
-              {media.tipo === "video" ? (
-                <Video className="h-4 w-4 shrink-0 text-primary" />
-              ) : (
-                <ImageIcon className="h-4 w-4 shrink-0 text-primary" />
-              )}
-              <span className="truncate font-bold text-xs">{media.nome}</span>
-              <span className="shrink-0 text-[10px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Award className="h-3 w-3" />
-                <span>8K Selecionada</span>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={clearMedia}
-              className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-              aria-label="Trocar mídia"
-              title="Trocar ou gerar outra mídia"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {/* Aspect-ratio preview container */}
-          <div
-            className="relative w-full overflow-hidden rounded-[var(--radius)] border border-border bg-black/5"
-            style={{ paddingTop: aspectPadding }}
-          >
-            <div className="absolute inset-0 flex items-center justify-center bg-muted/30">
-              {media.tipo === "video" ? (
-                <video
-                  key={media.url}
-                  src={media.url}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="h-full w-full object-contain"
-                  onError={() => setErroCarregamento(true)}
-                />
-              ) : (
-                <img
-                  src={media.url}
-                  alt="Preview da mídia"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-contain"
-                  onError={() => setErroCarregamento(true)}
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Campo Editável com Gatilhos de Apetite Logo Abaixo da Imagem */}
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
-                <Wand2 className="h-3.5 w-3.5" />
-                <span>Trocar ou Buscar Outra Foto para este Post:</span>
-              </span>
-              <span className="text-[10px] text-muted-foreground">8K Apetite Appeal</span>
-            </div>
-
-            <div className="space-y-2">
-              <div className="relative">
-                <input
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  placeholder="Ex: Doce de Leite no ponto de colher com queijo minas, Sonho de Baunilha..."
-                  className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs font-bold text-foreground focus:ring-2 focus:ring-primary/40 focus:outline-none pr-7"
-                />
-                {aiPrompt && (
-                  <button
-                    type="button"
-                    onClick={() => setAiPrompt("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    title="Limpar campo"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                )}
-              </div>
-
-              {/* Gatilhos de Apetite na Edição */}
-              <div className="flex flex-wrap gap-1 pt-0.5">
-                {GATILHOS_APETITE.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setGatilhoSelecionado(gatilhoSelecionado === g.id ? null : g.id)}
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-all ${
-                      gatilhoSelecionado === g.id
-                        ? "bg-amber-500 text-neutral-950 font-black shadow-xs"
-                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {g.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Box Tradutor ao Vivo */}
-              <div className="rounded-lg border border-primary/20 bg-background/90 p-2 text-xs space-y-1">
-                <span className="text-[10px] font-bold text-primary flex items-center gap-1">
-                  <Languages className="h-3 w-3" />
-                  <span>🇺🇸 Prompt Culinário Enviado para a IA:</span>
-                </span>
-                <input
-                  value={promptTraduzido}
-                  onChange={(e) => setPromptTraduzido(e.target.value)}
-                  className="w-full rounded border border-input/60 bg-card px-2 py-1 text-[11px] font-mono text-muted-foreground focus:text-foreground focus:outline-none"
-                />
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleGerarComAi()}
-                  disabled={gerandoAi}
-                  className="flex-1 flex items-center justify-center gap-1.5 rounded-md bg-primary py-2 text-xs font-black text-primary-foreground shadow hover:opacity-90 transition-opacity disabled:opacity-50"
-                >
-                  {gerandoAi ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Fotografando...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Gerar Nova Foto com IA</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={clearMedia}
-                  className="flex items-center justify-center gap-1.5 rounded-md border border-primary text-primary px-3 py-2 text-xs font-bold hover:bg-primary/10 transition-colors"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span>Buscar na Web</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Alternância Rápida entre os 4 Ângulos do Prato */}
-            <div className="pt-2 border-t border-primary/20 space-y-1.5">
-              <span className="block text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                <Layers className="h-3 w-3 text-primary" />
-                <span>Variações de Ângulo de "{aiPrompt || 'Produto'}":</span>
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleGerarComAi(idx)}
-                    disabled={gerandoAi}
-                    className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold transition-all text-center truncate ${
-                      variacaoAtiva === idx
-                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                        : "border-border bg-card text-foreground hover:border-primary"
-                    }`}
-                  >
-                    {ang.nome.split(":")[1].trim()}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Action Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => handleGerarComAi()}
-              disabled={gerandoAi}
-              className="flex items-center gap-2 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-4 py-1.5 text-xs font-bold transition-colors"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>🔄 Gerar Outra Iluminação</span>
-            </button>
-
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary transition-colors"
-              >
-                Upload Manual
-              </button>
-              <button
-                type="button"
-                onClick={clearMedia}
-                className="rounded-full border border-destructive/40 text-destructive px-3 py-1.5 text-xs font-semibold hover:bg-destructive/10 transition-colors"
-              >
-                Remover
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>
