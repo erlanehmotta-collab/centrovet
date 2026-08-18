@@ -68,7 +68,7 @@ export const postDraftSchema = z.object({
   midiaTipo: z.enum(["imagem", "video"]).optional(),
   /** Texto/Título elegante renderizado diretamente sobre a foto ou vídeo. */
   textoSobreMidia: safeText(120).optional(),
-  /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge', 'badge-dourado', 'badge-rosa', 'badge-artesanal', 'badge-premium', 'badge-promocao'. */
+  /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge', 'badge-dourado', 'badge-rosa', 'badge-artesanal', 'badge-premium', 'badge-promocao', 'neon', 'editorial', 'impacto', 'caligrafia', 'glassmorphism', '3d-moderno', 'faixa-degrade'. */
   estiloSobreMidia: z.enum([
     "topo",
     "centro",
@@ -79,11 +79,18 @@ export const postDraftSchema = z.object({
     "badge-artesanal",
     "badge-premium",
     "badge-promocao",
+    "neon",
+    "editorial",
+    "impacto",
+    "caligrafia",
+    "glassmorphism",
+    "3d-moderno",
+    "faixa-degrade",
   ]).optional(),
   /** Efeito de animação tipográfica nas letras sobre a mídia. */
   animacaoTexto: z.enum(["nenhuma", "pulso", "brilho", "flutuante", "fogo", "neon"]).optional(),
   /** Cor da tipografia sobre a mídia. */
-  corTexto: z.enum(["dourado", "branco", "caramelo", "rosa", "amarelo"]).optional(),
+  corTexto: z.enum(["dourado", "branco", "caramelo", "rosa", "amarelo", "pistache", "vermelho", "ciano"]).optional(),
 });
 
 export type PostDraft = z.infer<typeof postDraftSchema>;

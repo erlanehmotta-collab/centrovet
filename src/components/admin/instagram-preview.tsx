@@ -98,6 +98,9 @@ export function InstagramPreview({
     if (cor === "rosa") return "text-rose-300";
     if (cor === "amarelo") return "text-yellow-300";
     if (cor === "caramelo") return "text-orange-200";
+    if (cor === "pistache") return "text-emerald-300";
+    if (cor === "vermelho") return "text-rose-400";
+    if (cor === "ciano") return "text-cyan-300";
     return "text-white";
   };
 
@@ -107,7 +110,99 @@ export function InstagramPreview({
     const animClass = getTextAnimationClass();
     const colorClass = getTextColorClass();
 
-    // 1. SELO DOURADO NOBRE (CENTRALIZADO)
+    // 1. NEON GLOW MODERNO (LETREIRO BRILHANTE)
+    if (estilo === "neon") {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
+          <div className={`rounded-2xl border-2 border-amber-300/90 bg-neutral-950/90 px-4 py-2 text-center backdrop-blur-md shadow-[0_0_20px_rgba(251,191,36,0.6)] max-w-[90%] ${colorClass} ${animClass}`}>
+            <span className="block font-mono text-xs sm:text-sm font-black tracking-widest uppercase drop-shadow-[0_0_10px_rgba(251,191,36,1)]">
+              ⚡ {draft.textoSobreMidia} ⚡
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    // 2. EDITORIAL MINIMALISTA DE LUXO (REVISTA GOURMET)
+    if (estilo === "editorial") {
+      return (
+        <div className="absolute inset-x-0 bottom-4 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`rounded-full border border-white/50 bg-black/75 px-4 py-1.5 text-center backdrop-blur-md shadow-2xl max-w-[92%] ${colorClass} ${animClass}`}>
+            <span className="block font-serif text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-white/95 truncate">
+              {draft.textoSobreMidia}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    // 3. BOLD STREETWEAR / ALTO IMPACTO VISUAL
+    if (estilo === "impacto") {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
+          <div className={`rotate-[-1.5deg] rounded-xl border-2 border-black bg-amber-400 px-4 py-2 text-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-[90%] ${animClass}`}>
+            <span className="block font-black text-xs sm:text-sm uppercase tracking-tight text-neutral-950">
+              🔥 {draft.textoSobreMidia}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    // 4. CALIGRAFIA ARTESANAL / CURSIVE DOCE
+    if (estilo === "caligrafia") {
+      return (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`rounded-2xl border border-rose-300/60 bg-neutral-950/85 px-4 py-1.5 text-center backdrop-blur-md shadow-2xl max-w-[92%] ${colorClass} ${animClass}`}>
+            <span className="block italic text-xs sm:text-sm font-bold tracking-wide">
+              ✨ {draft.textoSobreMidia} ✨
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    // 5. VIDRO FOSCO / GLASSMORPHISM MODERNO
+    if (estilo === "glassmorphism") {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
+          <div className={`rounded-2xl border border-white/40 bg-white/20 dark:bg-black/40 px-4 py-2.5 text-center backdrop-blur-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] max-w-[90%] ${colorClass} ${animClass}`}>
+            <span className="block font-bold text-xs sm:text-sm text-white drop-shadow-md">
+              {draft.textoSobreMidia}
+            </span>
+            <span className="block text-[8px] uppercase tracking-widest text-white/80 font-semibold mt-0.5">
+              Panificadora Doce Sabor
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    // 6. TIPOGRAFIA 3D COM SOMBRA DE PROFUNDIDADE
+    if (estilo === "3d-moderno") {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
+          <div className={`rounded-xl border border-white/30 bg-black/70 px-4 py-2 text-center backdrop-blur-md shadow-2xl max-w-[90%] ${animClass}`}>
+            <span className="block font-black text-xs sm:text-sm uppercase tracking-wide text-amber-300 drop-shadow-[2px_2px_0px_rgba(0,0,0,1)] drop-shadow-[3px_3px_0px_rgba(244,63,94,0.9)]">
+              {draft.textoSobreMidia}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    // 7. FAIXA DEGRADÊ MODERNO
+    if (estilo === "faixa-degrade") {
+      return (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`rounded-full border border-white/40 bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 px-4 py-1 text-xs font-black text-white shadow-xl max-w-[92%] ${animClass}`}>
+            <span className="text-center truncate">{draft.textoSobreMidia}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // 8. SELO DOURADO NOBRE (CENTRALIZADO)
     if (estilo === "badge-dourado" || estilo === "badge") {
       return (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
@@ -120,7 +215,7 @@ export function InstagramPreview({
       );
     }
 
-    // 2. SELO COM BORDA ROSADA / ROSE GOLD (CONFEITARIA FINA)
+    // 9. SELO COM BORDA ROSADA / ROSE GOLD (CONFEITARIA FINA)
     if (estilo === "badge-rosa") {
       return (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
@@ -133,7 +228,7 @@ export function InstagramPreview({
       );
     }
 
-    // 3. SELO ARTESANAL RÚSTICO / FORNADA
+    // 10. SELO ARTESANAL RÚSTICO / FORNADA
     if (estilo === "badge-artesanal") {
       return (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
@@ -145,7 +240,7 @@ export function InstagramPreview({
       );
     }
 
-    // 4. SELO PREMIUM / COROA
+    // 11. SELO PREMIUM / COROA
     if (estilo === "badge-premium") {
       return (
         <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
@@ -158,7 +253,7 @@ export function InstagramPreview({
       );
     }
 
-    // 5. SELO DE OFERTA / CUPOM VIBRANTE
+    // 12. SELO DE OFERTA / CUPOM VIBRANTE
     if (estilo === "badge-promocao") {
       return (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
@@ -170,7 +265,7 @@ export function InstagramPreview({
       );
     }
 
-    // 6. FAIXA CENTRALIZADA TRANSLÚCIDA
+    // 13. FAIXA CENTRALIZADA TRANSLÚCIDA
     if (estilo === "centro") {
       return (
         <div className="absolute inset-0 flex items-center justify-center p-3 pointer-events-none z-10">
@@ -183,7 +278,7 @@ export function InstagramPreview({
       );
     }
 
-    // 7. FAIXA SUPERIOR CENTRALIZADA
+    // 14. FAIXA SUPERIOR CENTRALIZADA
     if (estilo === "topo") {
       return (
         <div className="absolute top-0 inset-x-0 bg-gradient-to-b from-black/85 via-black/40 to-transparent p-3 pt-4 text-center z-10">
@@ -194,7 +289,7 @@ export function InstagramPreview({
       );
     }
 
-    // 8. FAIXA INFERIOR CENTRALIZADA (BASE)
+    // 15. FAIXA INFERIOR CENTRALIZADA (BASE)
     return (
       <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-2.5 pt-6 text-center z-10">
         <span className={`block font-[family-name:var(--font-display)] text-xs sm:text-sm font-black tracking-wide drop-shadow-md text-center ${colorClass} ${animClass}`}>
