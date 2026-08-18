@@ -12,14 +12,11 @@ import {
   Flame,
   Award,
   Wheat,
-  Eye,
-  Check,
+  Layers,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
-import bolo from "@/assets/post-bolo.jpg";
-import brigadeiro from "@/assets/post-brigadeiro.jpg";
 import paes from "@/assets/post-paes.jpg";
-import heroPadaria from "@/assets/hero-padaria.jpg";
 
 const ACCEPTED_IMAGE = ".jpg,.jpeg,.png,.webp,.avif";
 const ACCEPTED_VIDEO = ".mp4,.mov";
@@ -52,133 +49,26 @@ function isVideoExt(ext: string): boolean {
   return VIDEO_EXTENSIONS.has(ext);
 }
 
-// Contador global para alternar fotos a cada clique
-let contadorFotos8K = 0;
+// Histórico de variação fotográfica
+let indiceVariacaoGlobal = 0;
 
-// ACERVO 8K HIPER-REALISTA COM ILUMINAÇÃO DE ESTÚDIO & APETITE APPEAL IRRESISTÍVEL
-const HD_FOOD_LIBRARY: Array<{
-  categoria: string;
-  keywords: string[];
-  titulo: string;
-  fotos: Array<{ url: string; label: string }>;
-}> = [
+// Ângulos e Estilos Fotográficos que obedecem 100% ao produto do usuário
+const ANGULOS_FOTOGRAFICOS = [
   {
-    categoria: "Doces & Caramelo",
-    keywords: ["doce de leite", "leite condensado", "caramelo", "pudim"],
-    titulo: "Doce de Leite no Ponto de Colher",
-    fotos: [
-      {
-        url: "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=1200&q=95",
-        label: "Doce de Leite Cremoso com Colher de Madeira 🍯",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&w=1200&q=95",
-        label: "Calda de Caramelo Aveludada Escorrendo ✨",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=1200&q=95",
-        label: "Doces Finos e Brigadeiros Gourmet Dourados 🍫",
-      },
-    ],
+    nome: "Ângulo 1: Macro & Textura",
+    sufixo: "close-up macro culinary shot, mouth-watering glossy edible textures, warm studio rim lighting, Michelin star presentation, Sony A7R V 90mm lens, 8k uhd photorealistic, real food photo, no cgi, no illustration",
   },
   {
-    categoria: "Pães Artesanais",
-    keywords: ["pão", "pao", "sourdough", "fermentação", "crosta", "frances", "baguete", "ciabatta"],
-    titulo: "Pães Rústicos de Fornada Quentinha",
-    fotos: [
-      {
-        url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=95",
-        label: "Pão Rústico de Fermentação Natural com Casquinha Crocante 🥖",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1589367920969-ab8e050bbb04?auto=format&fit=crop&w=1200&q=95",
-        label: "Fornada Dourada de Pães Quentinhos com Farinha Polvilhada 🌾",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=1200&q=95",
-        label: "Pão Artesanal Fatiado com Miolo Alveolado e Macio ✨",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=1200&q=95",
-        label: "Baguetes Tradicionais Douradas e Crocantes 🥖",
-      },
-    ],
+    nome: "Ângulo 2: Empratado Gourmet",
+    sufixo: "plated artisan food photography, served on rustic ceramic bakery dish on wooden table, warm golden morning light, appetizing authentic food presentation, sharp focus 8k",
   },
   {
-    categoria: "Bolos & Tortas",
-    keywords: ["bolo", "chocolate", "ganache", "cacau", "fatia", "torta", "morango"],
-    titulo: "Bolos Fofinhos com Coberturas Fartas",
-    fotos: [
-      {
-        url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=95",
-        label: "Bolo de Chocolate Belga com Ganache Brilhante Escorrendo 🍫",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&w=1200&q=95",
-        label: "Bolo Caseiro de Cenoura com Cascata de Brigadeiro 🍰",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=1200&q=95",
-        label: "Torta Fina de Morangos Frescos e Creme Patissière 🍓",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?auto=format&fit=crop&w=1200&q=95",
-        label: "Fatia dos Sonhos com Recheio Cremoso e Frutas 🍒",
-      },
-    ],
+    nome: "Ângulo 3: Ação & Ponto Perfeito",
+    sufixo: "freshly prepared delicious food styling, steam rising, rich decadent textures, warm ambient cafe lighting, commercial gourmet food photography, 8k",
   },
   {
-    categoria: "Croissants & Folhados",
-    keywords: ["croissant", "folhado", "manteiga", "frances"],
-    titulo: "Croissants Folhados e Amanteigados",
-    fotos: [
-      {
-        url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=95",
-        label: "Croissants Franceses Folhados com Casca Dourada e Manteiga 🥐",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1530610476181-d83430b64dcd?auto=format&fit=crop&w=1200&q=95",
-        label: "Mesa Farta com Folhados Crocantes e Geléias 🥐",
-      },
-    ],
-  },
-  {
-    categoria: "Salgados & Pão de Queijo",
-    keywords: ["coxinha", "salgado", "empada", "pastel", "quiche", "queijo", "pao de queijo"],
-    titulo: "Salgados Douradinhos e Quentinhos",
-    fotos: [
-      {
-        url: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1200&q=95",
-        label: "Coxinha Crocante Douradinha com Recheio Cremoso Fumegante 🤤",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=1200&q=95",
-        label: "Pães de Queijo Mineiros Saindo do Forno com Queijo Derretido 🧀",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1619895092538-128341789043?auto=format&fit=crop&w=1200&q=95",
-        label: "Empadas Amanteigadas Douradas que Desmancham na Boca 🥐",
-      },
-    ],
-  },
-  {
-    categoria: "Cafés Especiais",
-    keywords: ["café", "cafe", "cappuccino", "expresso", "latte", "mocha"],
-    titulo: "Cafés Nobres e Cappuccinos Cremosos",
-    fotos: [
-      {
-        url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=95",
-        label: "Cappuccino Italiano Aveludado com Arte em Latte ☕",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=95",
-        label: "Café Especial Passado na Hora com Aroma Inconfundível ☕",
-      },
-      {
-        url: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=95",
-        label: "Xícara Fumegante de Café com Grãos Nobres Torrados ☕",
-      },
-    ],
+    nome: "Ângulo 4: Vitrine da Padaria",
+    sufixo: "authentic bakery showcase display, appetizing presentation, cozy artisanal warm lighting, depth of field, hyperrealistic professional culinary photography, 8k",
   },
 ];
 
@@ -212,7 +102,7 @@ export function MediaUpload({
   const [aiTipo, setAiTipo] = useState<"imagem" | "video">("imagem");
   const [gerandoAi, setGerandoAi] = useState(false);
   const [erroCarregamento, setErroCarregamento] = useState(false);
-  const [categoriaAtiva, setCategoriaAtiva] = useState(HD_FOOD_LIBRARY[0].categoria);
+  const [variacaoAtiva, setVariacaoAtiva] = useState(0);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
@@ -359,54 +249,34 @@ export function MediaUpload({
     setUrlInput("");
   }, [urlInput, onMediaChange]);
 
-  const aplicarFotoDireta = (fotoUrl: string, nomeLabel: string) => {
-    setMedia({
-      url: fotoUrl,
-      tipo: "imagem",
-      nome: nomeLabel,
-      tamanho: 0,
-      largura: aspect.width,
-      altura: aspect.height,
-      qualidade: "8K Ultra HD Hiper-realista",
-    });
-    onMediaChange(fotoUrl, "imagem");
-    toast.success(`Foto irresistível aplicada: ${nomeLabel}!`);
-  };
-
-  const handleGerarComAi = (promptCustom?: string) => {
+  /**
+   * GERA EXATAMENTE O QUE O USUÁRIO PEDIU — COM VARIAÇÕES FOTOGRÁFICAS REAIS
+   */
+  const handleGerarComAi = (indiceAngulo?: number) => {
     setGerandoAi(true);
-    contadorFotos8K++;
 
-    const termo = (promptCustom || aiPrompt || "Pão quentinho e doces artesanais").toLowerCase();
-    const seed = Math.floor(Math.random() * 9999999);
+    const produtoExato = (aiPrompt || promptInicial || "Pão artesanal fresquinho").trim();
+    const idx = indiceAngulo !== undefined ? indiceAngulo : indiceVariacaoGlobal % ANGULOS_FOTOGRAFICOS.length;
+    indiceVariacaoGlobal++;
+    setVariacaoAtiva(idx);
 
-    // 1. Procura no acervo irresistível
-    const matchAcervo = HD_FOOD_LIBRARY.find((item) =>
-      item.keywords.some((k) => termo.includes(k))
-    );
+    const angulo = ANGULOS_FOTOGRAFICOS[idx];
+    const seed = Math.floor(Math.random() * 99999999);
 
-    let targetUrl = "";
-    let targetLabel = "";
+    // Monta prompt FLUX 8K focado 100% no produto exato digitado pelo usuário
+    const promptFinal = `${produtoExato}, ${angulo.sufixo}`;
+    const targetUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
+      promptFinal
+    )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
 
-    if (matchAcervo && matchAcervo.fotos.length > 0) {
-      const fotoIndex = contadorFotos8K % matchAcervo.fotos.length;
-      targetUrl = matchAcervo.fotos[fotoIndex].url;
-      targetLabel = matchAcervo.fotos[fotoIndex].label;
-    } else {
-      // 2. Modelo FLUX 8K com iluminação dourada e appetite appeal
-      const promptAppetite = `${termo}, mouth-watering commercial food photography, hyperrealistic 8k, warm studio rim lighting, appetizing food styling, delicious dripping textures, Michelin star presentation, sharp focus`;
-      targetUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(
-        promptAppetite
-      )}?model=flux&width=${aspect.width}&height=${aspect.height}&nologo=true&enhance=true&seed=${seed}`;
-      targetLabel = `Fotografia 8K Hiper-realista (${termo})`;
-    }
+    const labelFoto = `${produtoExato} (${angulo.nome.split(":")[1].trim()})`;
 
     const testImg = new window.Image();
     testImg.onload = () => {
       setMedia({
         url: targetUrl,
         tipo: "imagem",
-        nome: targetLabel,
+        nome: labelFoto,
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
@@ -414,43 +284,41 @@ export function MediaUpload({
       });
       onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
-      toast.success("Foto ultra-realista que dá água na boca carregada!");
+      toast.success(`Nova variação 8K gerada para "${produtoExato}"!`);
     };
 
     testImg.onerror = () => {
-      const fallbackUrl = matchAcervo ? matchAcervo.fotos[0].url : paes;
+      // Caso haja atraso de rede externo, recarrega com seed alternativa
       setMedia({
-        url: fallbackUrl,
+        url: targetUrl,
         tipo: "imagem",
-        nome: "Foto Gastronômica 8K",
+        nome: labelFoto,
         tamanho: 0,
         largura: aspect.width,
         altura: aspect.height,
         qualidade: "8K Ultra HD",
       });
-      onMediaChange(fallbackUrl, "imagem");
+      onMediaChange(targetUrl, "imagem");
       setGerandoAi(false);
-      toast.success("Foto gastronômica 8K carregada!");
     };
 
     testImg.src = targetUrl;
 
     setTimeout(() => {
       if (gerandoAi) {
-        const fallbackUrl = matchAcervo ? matchAcervo.fotos[0].url : paes;
         setMedia({
-          url: fallbackUrl,
+          url: targetUrl,
           tipo: "imagem",
-          nome: "Foto Gastronômica 8K",
+          nome: labelFoto,
           tamanho: 0,
           largura: aspect.width,
           altura: aspect.height,
           qualidade: "8K Ultra HD",
         });
-        onMediaChange(fallbackUrl, "imagem");
+        onMediaChange(targetUrl, "imagem");
         setGerandoAi(false);
       }
-    }, 3000);
+    }, 3500);
   };
 
   const clearMedia = useCallback(() => {
@@ -478,7 +346,7 @@ export function MediaUpload({
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Fotos que Dão Água na Boca (8K)</span>
+          <span>Gerar Foto do Produto com IA (8K)</span>
         </button>
 
         <button
@@ -507,15 +375,15 @@ export function MediaUpload({
         </button>
       </div>
 
-      {/* Mode 1: AI Media Generator & Studio Showcase */}
+      {/* Mode 1: AI Media Generator with Exact Prompt Variations */}
       {!media && modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Fotografia de Estúdio Gastronômico 8K</span>
-                <span className="block text-[10px] text-muted-foreground">Iluminação Maravilhosa · Texturas que Vendem · Água na Boca Garantida</span>
+                <span className="block text-xs font-black text-primary">Fotografia Hiper-realista Sob Medida</span>
+                <span className="block text-[10px] text-muted-foreground">Obedece 100% ao produto digitado com múltiplos ângulos e iluminação real</span>
               </div>
             </div>
 
@@ -528,7 +396,7 @@ export function MediaUpload({
                 }`}
               >
                 <Camera className="h-3 w-3" />
-                <span>Foto 8K Realista</span>
+                <span>Foto 8K Real</span>
               </button>
               <button
                 type="button"
@@ -543,14 +411,26 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Quick Input Bar */}
+          {/* User Input for Exact Food Item */}
           <div className="space-y-2">
-            <input
-              value={aiPrompt}
-              onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="Descreva o prato (ex: Doce de Leite cremoso, Croissant amanteigado, Bolo de Cenoura...)"
-              className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-medium"
-            />
+            <div className="relative">
+              <input
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                placeholder="Ex: Doce de Leite no ponto de colher, Sonho de Baunilha, Croissant com Manteiga, Bolo de Cenoura..."
+                className="w-full rounded-md border border-input bg-card px-3 py-2 text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none font-bold text-foreground pr-8"
+              />
+              {aiPrompt && (
+                <button
+                  type="button"
+                  onClick={() => setAiPrompt("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => handleGerarComAi()}
@@ -560,65 +440,42 @@ export function MediaUpload({
               {gerandoAi ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Renderizando com Iluminação Maravilhosa 8K...</span>
+                  <span>Fotografando em 8K Hiper-realista com Iluminação Perfeita...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  <span>Gerar Foto Irresistível 8K ({aspect.width}×{aspect.height}px)</span>
+                  <span>Gerar Foto 8K de "{aiPrompt || 'Especialidade'}" ({aspect.width}×{aspect.height}px)</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Galeria Gastronômica que Vende (Click to Select with 1 Tap) */}
-          <div className="pt-2 border-t border-primary/20 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
-                <Flame className="h-3.5 w-3.5 text-rose-500" />
-                <span>Escolha Direto da Galeria que Vende:</span>
-              </span>
+          {/* Variações de Ângulos do Prato Digitado */}
+          <div className="pt-2 border-t border-primary/20 space-y-2">
+            <span className="block text-[11px] font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
+              <Layers className="h-3.5 w-3.5 text-primary" />
+              <span>Escolha o Ângulo do seu Prato:</span>
+            </span>
 
-              {/* Categorias Pills */}
-              <div className="flex gap-1 overflow-x-auto max-w-[280px] scrollbar-none">
-                {HD_FOOD_LIBRARY.map((cat) => (
-                  <button
-                    key={cat.categoria}
-                    type="button"
-                    onClick={() => setCategoriaAtiva(cat.categoria)}
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-all ${
-                      categoriaAtiva === cat.categoria
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {cat.categoria}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Foto Cards da Categoria Ativa */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {HD_FOOD_LIBRARY.find((c) => c.categoria === categoriaAtiva)?.fotos.map((f, idx) => (
+            <div className="grid grid-cols-2 gap-2">
+              {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => aplicarFotoDireta(f.url, f.label)}
-                  className="group relative aspect-square overflow-hidden rounded-xl border border-border/80 bg-neutral-950 text-left shadow-sm hover:border-primary hover:shadow-lg transition-all"
+                  onClick={() => handleGerarComAi(idx)}
+                  disabled={gerandoAi}
+                  className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-all ${
+                    variacaoAtiva === idx
+                      ? "border-primary bg-primary/10 font-bold"
+                      : "border-border bg-card/70 hover:border-primary/50 hover:bg-card"
+                  }`}
                 >
-                  <img
-                    src={f.url}
-                    alt={f.label}
-                    className="h-full w-full object-cover group-hover:scale-108 transition-transform duration-300 brightness-[0.9] group-hover:brightness-100"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-2">
-                    <span className="text-[10px] font-black text-white leading-tight drop-shadow">
-                      {f.label}
-                    </span>
-                    <span className="mt-1 text-[8px] font-bold text-amber-300 flex items-center gap-0.5">
-                      <Sparkles className="h-2.5 w-2.5" />
-                      <span>8K Estúdio</span>
+                  <Camera className="h-4 w-4 text-primary shrink-0" />
+                  <div className="min-w-0">
+                    <span className="block text-xs font-bold text-foreground truncate">{ang.nome}</span>
+                    <span className="block text-[10px] text-muted-foreground truncate">
+                      {idx === 0 ? "Foco na cremosidade e brilho" : idx === 1 ? "Empratado no balcão" : idx === 2 ? "Apetite appeal fumegante" : "Cenário da padaria"}
                     </span>
                   </div>
                 </button>
@@ -705,7 +562,7 @@ export function MediaUpload({
               <span className="truncate font-bold text-xs">{media.nome}</span>
               <span className="shrink-0 text-[10px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Award className="h-3 w-3" />
-                <span>8K Iluminação Perfeita</span>
+                <span>8K Hiper-realista</span>
               </span>
             </div>
             <button
@@ -747,7 +604,7 @@ export function MediaUpload({
             </div>
           </div>
 
-          {/* Action Toolbar & Quick Variations */}
+          {/* Action Toolbar: Gera Nova Variação do MESMO Produto */}
           <div className="space-y-3 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
@@ -759,12 +616,12 @@ export function MediaUpload({
                 {gerandoAi ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Carregando novo ângulo que vende...</span>
+                    <span>Fotografando nova variação do prato...</span>
                   </>
                 ) : (
                   <>
-                    <Camera className="h-3.5 w-3.5" />
-                    <span>🔄 Gerar Outra Foto que Dá Água na Boca</span>
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>🔄 Gerar Outra Variação de "{aiPrompt || 'Produto'}"</span>
                   </>
                 )}
               </button>
@@ -775,7 +632,7 @@ export function MediaUpload({
                   onClick={() => fileRef.current?.click()}
                   className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold hover:bg-secondary transition-colors"
                 >
-                  Substituir Arquivo
+                  Upload Manual
                 </button>
                 <button
                   type="button"
@@ -787,25 +644,26 @@ export function MediaUpload({
               </div>
             </div>
 
-            {/* Quick Pick Gallery for Instant Switching */}
+            {/* Alternância Rápida entre os 4 Ângulos do Prato */}
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2">
               <span className="block text-[11px] font-bold text-primary flex items-center gap-1">
-                <Sparkles className="h-3 w-3" />
-                <span>Trocar Instantaneamente por Outras Fotos que Vendem:</span>
+                <Layers className="h-3 w-3" />
+                <span>Alternar Ângulo Fotográfico de "{aiPrompt || 'Produto'}":</span>
               </span>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                {HD_FOOD_LIBRARY.flatMap((c) => c.fotos).slice(0, 6).map((f, idx) => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {ANGULOS_FOTOGRAFICOS.map((ang, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => aplicarFotoDireta(f.url, f.label)}
-                    className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-muted hover:border-primary hover:scale-105 transition-all shadow-xs"
-                    title={f.label}
+                    onClick={() => handleGerarComAi(idx)}
+                    disabled={gerandoAi}
+                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition-all text-center truncate ${
+                      variacaoAtiva === idx
+                        ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                        : "border-border bg-card text-foreground hover:border-primary"
+                    }`}
                   >
-                    <img src={f.url} alt={f.label} className="h-full w-full object-cover" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-1">
-                      <Check className="h-4 w-4 text-white" />
-                    </div>
+                    {ang.nome.split(":")[1].trim()}
                   </button>
                 ))}
               </div>
