@@ -125,24 +125,24 @@ function PaginaPublica() {
                 Consultas clínicas especializadas, vacinas importadas, centro cirúrgico moderno, exames rápidos e banho & tosa com ozonioterapia. Tudo em um só lugar com plantão 24h.
               </p>
 
-              <div className="flex flex-wrap gap-3.5 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
                 <a
                   href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Olá! Gostaria de agendar uma consulta ou serviço para o meu pet no CentroVet Cuidado Animal.")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-primary px-7 py-3.5 text-sm sm:text-base font-bold text-primary-foreground shadow-[var(--shadow-warm)] hover:bg-primary/90 hover:scale-[1.03] active:scale-[0.98] transition-all"
+                  className="inline-flex items-center justify-center text-center gap-2.5 rounded-full bg-primary px-7 py-3.5 text-sm sm:text-base font-bold text-primary-foreground shadow-[var(--shadow-warm)] hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all"
                 >
-                  <MessageCircle className="h-5 w-5" />
-                  <span>Agendar no WhatsApp</span>
+                  <MessageCircle className="h-5 w-5 shrink-0" />
+                  <span className="leading-none">Agendar no WhatsApp</span>
                 </a>
                 <a
                   href={SITE.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 text-sm sm:text-base font-bold text-foreground hover:border-pink-500/50 hover:bg-pink-500/5 transition-all shadow-xs"
+                  className="inline-flex items-center justify-center text-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 text-sm sm:text-base font-bold text-foreground hover:border-pink-500/50 hover:bg-pink-500/5 transition-all shadow-xs"
                 >
-                  <Instagram className="h-5 w-5 text-pink-600 dark:text-pink-400" />
-                  <span>Instagram {SITE.instagram}</span>
+                  <Instagram className="h-5 w-5 text-pink-600 dark:text-pink-400 shrink-0" />
+                  <span className="leading-none">Instagram {SITE.instagram}</span>
                 </a>
               </div>
 
@@ -248,15 +248,15 @@ function PaginaPublica() {
                 </p>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between">
+              <div className="mt-6 pt-4 border-t border-border/70">
                 <a
                   href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de agendar o serviço de ${servico.titulo} no CentroVet Cuidado Animal.`)}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:text-primary/80 transition-colors"
+                  className="w-full flex items-center justify-center text-center gap-2 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground py-2.5 px-3 text-xs font-bold transition-all shadow-2xs"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  <span>Agendar no WhatsApp →</span>
+                  <MessageCircle className="h-4 w-4 shrink-0" />
+                  <span className="leading-none">Agendar no WhatsApp</span>
                 </a>
               </div>
             </div>
@@ -323,14 +323,14 @@ function PaginaPublica() {
 
                   <ul className="space-y-4 divide-y divide-border/60">
                     {grupo.itens.map((item, idx) => (
-                      <li key={item.nome} className={`pt-3.5 first:pt-0 flex items-start justify-between gap-4 ${idx > 0 ? "" : ""}`}>
+                      <li key={item.nome} className={`pt-3.5 first:pt-0 flex items-center justify-between gap-4 ${idx > 0 ? "" : ""}`}>
                         <div className="space-y-0.5 pr-2">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-foreground">{item.nome}</span>
                           </div>
                           <p className="text-xs text-muted-foreground leading-relaxed">{item.descricao}</p>
                         </div>
-                        <div className="text-right shrink-0">
+                        <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
                           <span className="block text-base font-extrabold text-primary">
                             {item.preco === 0 ? "Incluso" : formatBRL(item.preco)}
                           </span>
@@ -338,9 +338,9 @@ function PaginaPublica() {
                             href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Olá! Gostaria de agendar "${item.nome}" para o meu pet no CentroVet Cuidado Animal.`)}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-accent-foreground hover:text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-full transition-all hover:scale-105"
+                            className="inline-flex items-center justify-center text-center gap-1.5 text-xs font-bold text-primary hover:text-primary-foreground bg-primary/10 hover:bg-primary px-3 py-1.5 rounded-full transition-all shadow-2xs leading-none"
                           >
-                            <MessageCircle className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                             <span>Agendar</span>
                           </a>
                         </div>
