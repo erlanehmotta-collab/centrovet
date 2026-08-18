@@ -637,11 +637,14 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
 
                 <span className="block text-sm font-semibold">Mídia em Alta Resolução (Fotos & Vídeos com IA ou Upload)</span>
                 <MediaUpload
-                  key={editandoId ?? "new"}
+                  key={`${editandoId ?? "new"}-${draft.formatoInstagram}`}
                   value={draft.imagem}
                   aspecto={draft.midiaFormato ?? "1:1"}
                   promptInicial={draft.titulo}
+                  isCarrossel={draft.formatoInstagram === "carrossel"}
+                  imagensCarrossel={draft.imagensCarrossel}
                   onMediaChange={handleMediaChange}
+                  onCarrosselChange={(imgs) => set("imagensCarrossel", imgs)}
                 />
 
                 {/* Text Overlay on Media Input with AI & Animated Typography */}

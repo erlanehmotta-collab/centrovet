@@ -19,8 +19,13 @@ import {
   Globe,
   Check,
   CheckCircle2,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import paes from "@/assets/post-paes.jpg";
+import bolo from "@/assets/post-bolo.jpg";
+import brigadeiro from "@/assets/post-brigadeiro.jpg";
 
 const ACCEPTED_IMAGE = ".jpg,.jpeg,.png,.webp,.avif";
 const ACCEPTED_VIDEO = ".mp4,.mov";
@@ -343,12 +348,18 @@ export function MediaUpload({
   value,
   aspecto,
   promptInicial,
+  isCarrossel = false,
+  imagensCarrossel = [],
   onMediaChange,
+  onCarrosselChange,
 }: {
   value: string;
   aspecto: string;
   promptInicial?: string;
+  isCarrossel?: boolean;
+  imagensCarrossel?: string[];
   onMediaChange: (url: string, tipo: "imagem" | "video") => void;
+  onCarrosselChange?: (imagens: string[]) => void;
 }) {
   const [media, setMedia] = useState<MediaInfo | null>(() => {
     if (!value) return null;
@@ -374,8 +385,88 @@ export function MediaUpload({
   const [erroCarregamento, setErroCarregamento] = useState(false);
   const [variacaoAtiva, setVariacaoAtiva] = useState(0);
 
+  // Controle de Slides do Carrossel
+  const [slideAlvoIndex, setSlideAlvoIndex] = useState(0);
+  const [slidesCarrossel, setSlidesCarrossel] = useState<string[]>(() => {
+    if (imagensCarrossel && imagensCarrossel.length > 0) return imagensCarrossel;
+    return [
+      value || paes,
+      bolo,
+      brigadeiro,
+      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
+    ];
+  });
+
   const fileRef = useRef<HTMLInputElement>(null);
   const aspect = ASPECTS[aspecto] ?? ASPECTS["1:1"];
+
+  // Sincroniza estado de slides com pai
+  const atualizarSlides = (novos: string[]) => {
+    setSlidesCarrossel(novos);
+    if (onCarrosselChange) {
+      onCarrosselChange(novos);
+    }
+    if (novos.length > 0 && novos[0]) {
+      onMediaChange(novos[0], "imagem");
+    }
+  };
+
+  // Altera a quantidade exata de fotos do carrossel
+  const setQuantidadeCarrossel = (qtd: number) => {
+    const padraoPool = [
+      value || paes,
+      bolo,
+      brigadeiro,
+      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=2400&q=100",
+      "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=2400&q=100",
+      "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=2400&q=100",
+      "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=2400&q=100",
+      "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=2400&q=100",
+      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=2400&q=100",
+      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=2400&q=100",
+    ];
+
+    let novos: string[] = [];
+    if (qtd <= slidesCarrossel.length) {
+      novos = slidesCarrossel.slice(0, qtd);
+    } else {
+      novos = [...slidesCarrossel];
+      for (let i = slidesCarrossel.length; i < qtd; i++) {
+        novos.push(padraoPool[i % padraoPool.length]);
+      }
+    }
+    atualizarSlides(novos);
+    if (slideAlvoIndex >= qtd) {
+      setSlideAlvoIndex(qtd - 1);
+    }
+    toast.success(`Carrossel ajustado para ${qtd} fotos!`);
+  };
+
+  const adicionarSlide = () => {
+    if (slidesCarrossel.length >= 10) {
+      toast.error("O Instagram permite no máximo 10 fotos por carrossel.");
+      return;
+    }
+    const novaFoto = "https://images.unsplash.com/photo-1579954115545-a95591f28bfc?auto=format&fit=crop&w=2400&q=100";
+    const novos = [...slidesCarrossel, novaFoto];
+    atualizarSlides(novos);
+    setSlideAlvoIndex(novos.length - 1);
+    toast.success(`Slide ${novos.length} adicionado!`);
+  };
+
+  const removerSlide = (index: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (slidesCarrossel.length <= 2) {
+      toast.error("Um carrossel precisa de pelo menos 2 fotos.");
+      return;
+    }
+    const novos = slidesCarrossel.filter((_, idx) => idx !== index);
+    atualizarSlides(novos);
+    if (slideAlvoIndex >= novos.length) {
+      setSlideAlvoIndex(novos.length - 1);
+    }
+    toast.success(`Slide removido! (${novos.length} fotos restantes)`);
+  };
 
   // Retorna fotos encontradas na busca web
   const getFotosWeb = () => {
@@ -385,7 +476,6 @@ export function MediaUpload({
         return lista;
       }
     }
-    // Fallback padrão com doces e pães
     return BANCO_FOTOS_WEB["doce de leite"];
   };
 
@@ -442,32 +532,16 @@ export function MediaUpload({
         qualidade: "Original HD",
       };
 
-      if (tipo === "imagem") {
-        const img = new window.Image();
-        img.onload = () => {
-          setMedia((prev) =>
-            prev?.url === url
-              ? { ...prev, largura: img.naturalWidth, altura: img.naturalHeight }
-              : prev,
-          );
-        };
-        img.src = url;
-      } else {
-        const vid = document.createElement("video");
-        vid.onloadedmetadata = () => {
-          setMedia((prev) =>
-            prev?.url === url
-              ? { ...prev, largura: vid.videoWidth, altura: vid.videoHeight }
-              : prev,
-          );
-        };
-        vid.src = url;
+      if (isCarrossel) {
+        const novos = [...slidesCarrossel];
+        novos[slideAlvoIndex] = url;
+        atualizarSlides(novos);
       }
 
       setMedia(info);
       onMediaChange(url, tipo);
     },
-    [onMediaChange],
+    [onMediaChange, isCarrossel, slideAlvoIndex, slidesCarrossel],
   );
 
   const handleDrop = useCallback(
@@ -499,63 +573,49 @@ export function MediaUpload({
     const ext = getExtension(trimmed);
     const tipo: "imagem" | "video" = isVideoExt(ext) ? "video" : "imagem";
 
-    if (tipo === "imagem") {
-      const testImg = new window.Image();
-      testImg.onload = () => {
-        setMedia({
-          url: trimmed,
-          tipo: "imagem",
-          nome: trimmed.split("/").pop()?.split("?")[0] || "imagem-web",
-          tamanho: 0,
-          largura: testImg.naturalWidth,
-          altura: testImg.naturalHeight,
-          qualidade: "8K Ultra HD Hiper-realista",
-        });
-        onMediaChange(trimmed, "imagem");
-        toast.success("Foto 8K carregada com sucesso!");
-      };
-      testImg.onerror = () => {
-        setMedia({
-          url: trimmed,
-          tipo: "imagem",
-          nome: trimmed.split("/").pop()?.split("?")[0] || "imagem-web",
-          tamanho: 0,
-          qualidade: "8K Ultra HD",
-        });
-        onMediaChange(trimmed, "imagem");
-      };
-      testImg.src = trimmed;
-    } else {
-      setMedia({
-        url: trimmed,
-        tipo: "video",
-        nome: trimmed.split("/").pop()?.split("?")[0] || "video-web",
-        tamanho: 0,
-        qualidade: "1080p HD",
-      });
-      onMediaChange(trimmed, "video");
-      toast.success("Vídeo carregado com sucesso!");
+    if (isCarrossel) {
+      const novos = [...slidesCarrossel];
+      novos[slideAlvoIndex] = trimmed;
+      atualizarSlides(novos);
     }
 
-    setUrlInput("");
-  }, [urlInput, onMediaChange]);
-
-  const aplicarFotoDireta = (fotoUrl: string, nomeLabel: string) => {
     setMedia({
-      url: fotoUrl,
-      tipo: "imagem",
-      nome: nomeLabel,
+      url: trimmed,
+      tipo,
+      nome: trimmed.split("/").pop()?.split("?")[0] || "imagem-web",
       tamanho: 0,
       largura: aspect.width,
       altura: aspect.height,
-      qualidade: "8K Fotografia Real da Web",
+      qualidade: "8K Ultra HD Hiper-realista",
     });
-    onMediaChange(fotoUrl, "imagem");
-    toast.success(`Foto aplicada no celular: ${nomeLabel}!`);
+    onMediaChange(trimmed, tipo);
+    toast.success("Foto carregada com sucesso!");
+    setUrlInput("");
+  }, [urlInput, onMediaChange, isCarrossel, slideAlvoIndex, slidesCarrossel, aspect]);
+
+  const aplicarFotoDireta = (fotoUrl: string, nomeLabel: string) => {
+    if (isCarrossel) {
+      const novos = [...slidesCarrossel];
+      novos[slideAlvoIndex] = fotoUrl;
+      atualizarSlides(novos);
+      toast.success(`Foto aplicada no Slide ${slideAlvoIndex + 1}: ${nomeLabel}!`);
+    } else {
+      setMedia({
+        url: fotoUrl,
+        tipo: "imagem",
+        nome: nomeLabel,
+        tamanho: 0,
+        largura: aspect.width,
+        altura: aspect.height,
+        qualidade: "8K Fotografia Real da Web",
+      });
+      onMediaChange(fotoUrl, "imagem");
+      toast.success(`Foto aplicada: ${nomeLabel}!`);
+    }
   };
 
   /**
-   * DISPARA PEDIDO PARA A IA COM O PROMPT TRADUZIDO E GATILHOS DE APETITE ATIVOS
+   * DISPARA PEDIDO PARA A IA
    */
   const handleGerarComAi = (indiceAngulo?: number) => {
     setGerandoAi(true);
@@ -579,6 +639,11 @@ export function MediaUpload({
 
     const testImg = new window.Image();
     testImg.onload = () => {
+      if (isCarrossel) {
+        const novos = [...slidesCarrossel];
+        novos[slideAlvoIndex] = targetUrl;
+        atualizarSlides(novos);
+      }
       setMedia({
         url: targetUrl,
         tipo: "imagem",
@@ -594,6 +659,11 @@ export function MediaUpload({
     };
 
     testImg.onerror = () => {
+      if (isCarrossel) {
+        const novos = [...slidesCarrossel];
+        novos[slideAlvoIndex] = targetUrl;
+        atualizarSlides(novos);
+      }
       setMedia({
         url: targetUrl,
         tipo: "imagem",
@@ -611,6 +681,11 @@ export function MediaUpload({
 
     setTimeout(() => {
       if (gerandoAi) {
+        if (isCarrossel) {
+          const novos = [...slidesCarrossel];
+          novos[slideAlvoIndex] = targetUrl;
+          atualizarSlides(novos);
+        }
         setMedia({
           url: targetUrl,
           tipo: "imagem",
@@ -638,27 +713,105 @@ export function MediaUpload({
   const aspectPadding = `${(aspect.height / aspect.width) * 100}%`;
 
   return (
-    <div className="space-y-3">
-      {/* Active Photo Status Bar (Se tiver foto selecionada) */}
-      {media && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3.5 py-2 animate-in fade-in duration-200">
-          <div className="flex min-w-0 items-center gap-2 text-xs">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
-            <span className="font-bold text-foreground truncate">
-              Foto Selecionada: <span className="text-primary font-black">{media.nome}</span>
-            </span>
-            <span className="shrink-0 text-[9px] font-black text-amber-600 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full">
-              8K Ativa
+    <div className="space-y-3.5">
+      {/* PAINEL DE CONTROLE DE SLIDES DO CARROSSEL */}
+      {isCarrossel && (
+        <div className="rounded-2xl border-2 border-primary/40 bg-primary/5 p-4 space-y-3 shadow-sm animate-in fade-in duration-200">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-primary" />
+              <div>
+                <span className="block text-xs font-black text-primary">
+                  Controle de Slides do Carrossel ({slidesCarrossel.length} Fotos)
+                </span>
+                <span className="block text-[10px] text-muted-foreground">
+                  Escolha quantas fotos quer no post e clique no slide para trocar a imagem
+                </span>
+              </div>
+            </div>
+
+            {/* SELETOR RÁPIDO DE QUANTIDADE DE FOTOS */}
+            <div className="flex items-center gap-1 bg-background border border-border p-1 rounded-full text-xs font-bold">
+              <span className="text-[10px] text-muted-foreground px-2">Qtd:</span>
+              {[2, 3, 4, 5, 6, 8, 10].map((qtd) => (
+                <button
+                  key={qtd}
+                  type="button"
+                  onClick={() => setQuantidadeCarrossel(qtd)}
+                  className={`h-6 min-w-[24px] px-1.5 rounded-full text-[11px] font-black transition-all ${
+                    slidesCarrossel.length === qtd
+                      ? "bg-primary text-primary-foreground shadow-xs"
+                      : "text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  {qtd}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* TRILHO DE MINIATURAS DOS SLIDES DO CARROSSEL */}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+              {slidesCarrossel.map((fotoUrl, idx) => {
+                const isSelected = slideAlvoIndex === idx;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() => setSlideAlvoIndex(idx)}
+                    className={`group relative shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all ${
+                      isSelected
+                        ? "border-primary ring-2 ring-primary/60 scale-105 shadow-md"
+                        : "border-border/80 hover:border-primary/50 opacity-70 hover:opacity-100"
+                    }`}
+                    style={{ width: "72px", height: "72px" }}
+                  >
+                    <img
+                      src={fotoUrl}
+                      alt={`Slide ${idx + 1}`}
+                      className="h-full w-full object-cover contrast-[1.07] saturate-[1.12]"
+                    />
+                    {/* Badge do Número do Slide */}
+                    <span className={`absolute bottom-1 left-1 rounded px-1 py-0.5 text-[9px] font-black ${
+                      isSelected ? "bg-primary text-primary-foreground" : "bg-black/80 text-white"
+                    }`}>
+                      {idx === 0 ? "1 (Capa)" : `${idx + 1}`}
+                    </span>
+
+                    {/* Botão de Excluir Slide */}
+                    {slidesCarrossel.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={(e) => removerSlide(idx, e)}
+                        className="absolute top-1 right-1 hidden group-hover:flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm hover:scale-110"
+                        title="Remover este slide"
+                      >
+                        <X className="h-2.5 w-2.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Botão Adicionar Slide (+) */}
+              {slidesCarrossel.length < 10 && (
+                <button
+                  type="button"
+                  onClick={adicionarSlide}
+                  className="flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-primary/40 bg-background/50 hover:bg-primary/10 hover:border-primary text-primary transition-all"
+                  style={{ width: "72px", height: "72px" }}
+                  title="Adicionar mais uma foto ao carrossel"
+                >
+                  <Plus className="h-5 w-5" />
+                  <span className="text-[9px] font-bold">+ Slide</span>
+                </button>
+              )}
+            </div>
+
+            <span className="block text-[10px] font-semibold text-primary">
+              👉 Editando agora: <span className="font-black underline">Slide {slideAlvoIndex + 1} ({slideAlvoIndex === 0 ? "Foto de Capa" : `Foto ${slideAlvoIndex + 1}`})</span>. Escolha a foto abaixo para aplicar neste slide!
             </span>
           </div>
-          <button
-            type="button"
-            onClick={clearMedia}
-            className="shrink-0 rounded-full p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-            title="Limpar seleção"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
         </div>
       )}
 
@@ -687,7 +840,7 @@ export function MediaUpload({
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          <span>Gerar Nova Foto com IA</span>
+          <span>Gerar Foto com IA</span>
         </button>
 
         <button
@@ -716,15 +869,19 @@ export function MediaUpload({
         </button>
       </div>
 
-      {/* Mode 1: BUSCADOR DE FOTOS REAIS NA INTERNET (SEMPRE ACESSÍVEL) */}
+      {/* Mode 1: BUSCADOR DE FOTOS REAIS NA INTERNET */}
       {modo === "busca_web" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Search className="h-4 w-4 text-primary" />
               <div>
-                <span className="block text-xs font-black text-primary">Galeria de Fotos Reais da Internet (Troque com 1 Toque)</span>
-                <span className="block text-[10px] text-muted-foreground">Clique em qualquer foto para ver no celular à direita instantaneamente</span>
+                <span className="block text-xs font-black text-primary">Galeria de Fotos Reais da Internet</span>
+                <span className="block text-[10px] text-muted-foreground">
+                  {isCarrossel
+                    ? `Clique em qualquer foto para aplicar no Slide ${slideAlvoIndex + 1}`
+                    : "Clique em qualquer foto para ver no celular à direita"}
+                </span>
               </div>
             </div>
           </div>
@@ -782,12 +939,16 @@ export function MediaUpload({
               <span className="block text-[11px] font-bold text-foreground">
                 Fotos 8K Encontradas para "{termoBuscaWeb || 'Padaria'}":
               </span>
-              <span className="text-[10px] text-muted-foreground">Clique para trocar</span>
+              <span className="text-[10px] text-muted-foreground">
+                {isCarrossel ? `Aplicando no Slide ${slideAlvoIndex + 1}` : "Clique para trocar"}
+              </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {getFotosWeb().map((foto, idx) => {
-                const isSelected = media?.url === foto.url;
+                const isSelected = isCarrossel
+                  ? slidesCarrossel[slideAlvoIndex] === foto.url
+                  : media?.url === foto.url;
                 return (
                   <button
                     key={idx}
@@ -809,7 +970,7 @@ export function MediaUpload({
                       {isSelected ? (
                         <span className="absolute top-1.5 right-1.5 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-black text-primary-foreground shadow-md">
                           <Check className="h-3 w-3" />
-                          <span>Ativa</span>
+                          <span>{isCarrossel ? `Slide ${slideAlvoIndex + 1}` : "Ativa"}</span>
                         </span>
                       ) : (
                         <span className="absolute bottom-1 right-1 rounded-sm bg-black/70 px-1 py-0.5 text-[8px] font-bold text-white backdrop-blur-xs">
@@ -835,7 +996,7 @@ export function MediaUpload({
         </div>
       )}
 
-      {/* Mode 2: GERADOR IA (SEMPRE ACESSÍVEL) */}
+      {/* Mode 2: GERADOR IA */}
       {modo === "ai" && (
         <div className="rounded-[var(--radius)] border border-primary/30 bg-primary/5 p-4 space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
@@ -951,7 +1112,9 @@ export function MediaUpload({
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  <span>Gerar Foto que Dá Água na Boca ({aspect.width}×{aspect.height}px)</span>
+                  <span>
+                    Gerar Foto para {isCarrossel ? `Slide ${slideAlvoIndex + 1}` : "o Post"} ({aspect.width}×{aspect.height}px)
+                  </span>
                 </>
               )}
             </button>
