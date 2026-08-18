@@ -687,6 +687,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {[
+                        { id: "badge-rosa", label: "🌸 Selo Borda Rosada" },
                         { id: "badge-dourado", label: "🏅 Selo Dourado Nobre" },
                         { id: "badge-artesanal", label: "🥖 Selo Artesanal Rústico" },
                         { id: "badge-premium", label: "👑 Selo Especialidade Real" },
@@ -700,7 +701,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                           type="button"
                           onClick={() => set("estiloSobreMidia", pos.id as PostDraft["estiloSobreMidia"])}
                           className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                            (draft.estiloSobreMidia || "badge-dourado") === pos.id || (pos.id === "badge-dourado" && draft.estiloSobreMidia === "badge")
+                            draft.estiloSobreMidia === pos.id || (!draft.estiloSobreMidia && pos.id === "badge-dourado") || (pos.id === "badge-dourado" && draft.estiloSobreMidia === "badge")
                               ? "bg-primary text-primary-foreground shadow-sm font-black"
                               : "border border-border bg-card text-foreground hover:bg-secondary"
                           }`}

@@ -58,6 +58,19 @@ export function InstagramPreview({
       );
     }
 
+    // 2. SELO COM BORDA ROSADA / ROSE GOLD (CONFEITARIA FINA)
+    if (estilo === "badge-rosa") {
+      return (
+        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center px-2 pointer-events-none z-10">
+          <div className={`inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-rose-400 bg-neutral-950/90 px-3.5 py-1 text-xs font-black text-rose-100 backdrop-blur-md shadow-2xl ring-1 ring-rose-400/50 max-w-[92%] ${animClass}`}>
+            <Heart className="h-3 w-3 text-rose-400 fill-rose-400 shrink-0" />
+            <span className="text-center truncate">{draft.textoSobreMidia}</span>
+            <Sparkles className="h-3 w-3 text-rose-400 shrink-0" />
+          </div>
+        </div>
+      );
+    }
+
     // 2. SELO ARTESANAL RÚSTICO / FORNADA
     if (estilo === "badge-artesanal") {
       return (

@@ -66,13 +66,14 @@ export const postDraftSchema = z.object({
   midiaTipo: z.enum(["imagem", "video"]).optional(),
   /** Texto/Título elegante renderizado diretamente sobre a foto ou vídeo. */
   textoSobreMidia: safeText(120).optional(),
-  /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge', 'badge-dourado', 'badge-artesanal', 'badge-premium', 'badge-promocao'. */
+  /** Posição/Estilo do texto sobre a mídia: 'topo', 'centro', 'base', 'badge', 'badge-dourado', 'badge-rosa', 'badge-artesanal', 'badge-premium', 'badge-promocao'. */
   estiloSobreMidia: z.enum([
     "topo",
     "centro",
     "base",
     "badge",
     "badge-dourado",
+    "badge-rosa",
     "badge-artesanal",
     "badge-premium",
     "badge-promocao",
