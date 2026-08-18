@@ -43,7 +43,7 @@ import { InstagramPreview } from "@/components/admin/instagram-preview";
 import { AiChat } from "@/components/admin/ai-chat";
 import { ConfigPanel } from "@/components/admin/config-panel";
 import { InstagramPublisherModal } from "@/components/admin/instagram-publisher";
-import { processAiPrompt } from "@/lib/ai/assistant";
+import { processAiPrompt, gerarFraseOverlayIA } from "@/lib/ai/assistant";
 import { CampaignCalendar, type ScheduledCampaign } from "@/components/admin/campaign-calendar";
 
 export const Route = createFileRoute("/admin")({
@@ -656,21 +656,18 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                       type="button"
                       onClick={() => {
                         const promptTema = draft.titulo?.trim() || "Especialidade artesanal da padaria";
-                        const resp = processAiPrompt(promptTema);
-                        if (resp.draft.textoSobreMidia) {
-                          set("textoSobreMidia", resp.draft.textoSobreMidia);
-                          if (resp.draft.estiloSobreMidia) {
-                            set("estiloSobreMidia", resp.draft.estiloSobreMidia);
-                          }
-                          set("animacaoTexto", "brilho");
-                          set("corTexto", "dourado");
-                          toast.success(`Frase de impacto criada para "${promptTema}"!`);
-                        }
+                        const fraseInfo = gerarFraseOverlayIA(promptTema);
+                        set("textoSobreMidia", fraseInfo.frase);
+                        set("estiloSobreMidia", fraseInfo.estilo);
+                        set("animacaoTexto", fraseInfo.animacao);
+                        set("corTexto", "dourado");
+                        toast.success(`Nova frase gerada: "${fraseInfo.frase}"!`);
                       }}
                       className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-1 text-[11px] font-bold transition-colors shadow-xs"
+                      title="Clique repetidamente para gerar frases e animações diferentes a cada clique"
                     >
                       <Sparkles className="h-3 w-3" />
-                      <span>✨ Criar Frase com IA</span>
+                      <span>✨ Criar Outra Frase com IA</span>
                     </button>
                   </div>
 
