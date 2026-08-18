@@ -265,7 +265,7 @@ export function InstagramPreview({
                 src={draft.imagem}
                 alt={draft.titulo}
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover transition-all"
+                className="h-full w-full object-cover transition-all contrast-[1.07] saturate-[1.12] brightness-[1.04] drop-shadow-sm"
               />
             )
           ) : (
