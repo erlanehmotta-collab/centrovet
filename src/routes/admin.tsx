@@ -43,7 +43,9 @@ import { InstagramPreview } from "@/components/admin/instagram-preview";
 import { AiChat } from "@/components/admin/ai-chat";
 import { ConfigPanel } from "@/components/admin/config-panel";
 import { InstagramPublisherModal } from "@/components/admin/instagram-publisher";
+import { PublishConfirmModal } from "@/components/admin/publish-confirm-modal";
 import { processAiPrompt, gerarFraseOverlayIA } from "@/lib/ai/assistant";
+import { autoAcentuarTexto } from "@/lib/content/acentuacao";
 import { CampaignCalendar, type ScheduledCampaign } from "@/components/admin/campaign-calendar";
 
 export const Route = createFileRoute("/admin")({
@@ -284,6 +286,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
   const [publicarNoInstagram, setPublicarNoInstagram] = useState(true);
   const [publicarNoStories, setPublicarNoStories] = useState(true);
   const [modalPublicacaoAberto, setModalPublicacaoAberto] = useState(false);
+  const [modalConfirmacaoSenhaAberto, setModalConfirmacaoSenhaAberto] = useState(false);
 
   async function comTicket(acao: (t: ContentWriteTicket) => void) {
     try {
@@ -386,7 +389,7 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
         toast.error("Selecione pelo menos um canal (Site ou Instagram) para publicar.");
         return;
       }
-      setModalPublicacaoAberto(true);
+      setModalConfirmacaoSenhaAberto(true);
     } else {
       await comTicket((ticket) => {
         salvarRascunho({ id: editandoId, draft: parsed.data }, ticket);
@@ -416,6 +419,19 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
 
   return (
     <>
+      <PublishConfirmModal
+        isOpen={modalConfirmacaoSenhaAberto}
+        draft={draft}
+        publicarSite={publicarNoSite}
+        publicarInstagram={publicarNoInstagram}
+        publicarStories={publicarNoStories}
+        onClose={() => setModalConfirmacaoSenhaAberto(false)}
+        onConfirm={() => {
+          setModalConfirmacaoSenhaAberto(false);
+          setModalPublicacaoAberto(true);
+        }}
+      />
+
       <InstagramPublisherModal
         isOpen={modalPublicacaoAberto}
         publicarSite={publicarNoSite}
@@ -527,11 +543,21 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
                   value={draft.titulo}
                   maxLength={70}
                   placeholder="Ex: Doce de Leite no ponto de colher, Pão Francês Quentinho, Bolo de Cenoura..."
-                  onChange={(e) => set("titulo", e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    // Se digitou espaço ou pontuação, auto-acentua a palavra anterior
+                    if (val.endsWith(" ") || val.endsWith(",") || val.endsWith(".")) {
+                      set("titulo", autoAcentuarTexto(val));
+                    } else {
+                      set("titulo", val);
+                    }
+                  }}
                   onBlur={() => {
+                    const acentuado = autoAcentuarTexto(draft.titulo);
+                    set("titulo", acentuado);
                     // Se a legenda estiver vazia ou for a padrão, alinha automaticamente ao sair do campo
-                    if (draft.titulo.trim() && (!draft.legenda || draft.legenda.includes("Pão de fermentação natural com crosta crocante"))) {
-                      sincronizarTodosCamposComTema(draft.titulo);
+                    if (acentuado.trim() && (!draft.legenda || draft.legenda.includes("Pão de fermentação natural com crosta crocante"))) {
+                      sincronizarTodosCamposComTema(acentuado);
                     }
                   }}
                   className="w-full rounded-md border border-input bg-card px-3 py-2 text-sm font-bold text-foreground focus:ring-2 focus:ring-primary/40 focus:outline-none"
@@ -541,32 +567,55 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-foreground">Legenda (Descrição para o Site & Feed)</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const promptTema = draft.titulo?.trim() || draft.categoria || "Especialidade artesanal da casa";
-                      const resp = processAiPrompt(promptTema);
-                      set("legenda", resp.draft.legenda ?? draft.legenda);
-                      if (resp.draft.categoria) set("categoria", resp.draft.categoria);
-                      if (resp.draft.textoSobreMidia && !draft.textoSobreMidia) {
-                        set("textoSobreMidia", resp.draft.textoSobreMidia);
-                      }
-                      if (resp.draft.hashtags) setHashtagsDraft(resp.draft.hashtags);
-                      toast.success(`Legenda e hashtags criadas para "${promptTema}"!`);
-                    }}
-                    className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-0.5 text-[11px] font-bold transition-colors shadow-xs"
-                    title="Gera uma descrição artesanal e apetitosa automaticamente de acordo com o título"
-                  >
-                    <Sparkles className="h-3 w-3" />
-                    <span>Criar Legenda com IA</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const corrigido = autoAcentuarTexto(draft.legenda);
+                        set("legenda", corrigido);
+                        toast.success("Acentos e pontuação corrigidos na legenda! ✍️");
+                      }}
+                      className="flex items-center gap-1 rounded-full border border-border bg-card hover:bg-secondary px-2.5 py-0.5 text-[10px] font-bold transition-colors"
+                      title="Aplica acentuação gramatical automática nas palavras em português"
+                    >
+                      <span>✍️ Auto-Acentuar</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const promptTema = draft.titulo?.trim() || draft.categoria || "Especialidade artesanal da casa";
+                        const resp = processAiPrompt(promptTema);
+                        set("legenda", autoAcentuarTexto(resp.draft.legenda ?? draft.legenda));
+                        if (resp.draft.categoria) set("categoria", resp.draft.categoria);
+                        if (resp.draft.textoSobreMidia && !draft.textoSobreMidia) {
+                          set("textoSobreMidia", autoAcentuarTexto(resp.draft.textoSobreMidia));
+                        }
+                        if (resp.draft.hashtags) setHashtagsDraft(resp.draft.hashtags);
+                        toast.success(`Legenda e hashtags criadas para "${promptTema}"!`);
+                      }}
+                      className="flex items-center gap-1 rounded-full bg-primary/15 hover:bg-primary/25 text-primary px-3 py-0.5 text-[11px] font-bold transition-colors shadow-xs"
+                      title="Gera uma descrição artesanal e apetitosa automaticamente de acordo com o título"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      <span>Criar Legenda com IA</span>
+                    </button>
+                  </div>
                 </div>
                 <textarea
                   value={draft.legenda}
                   maxLength={2000}
                   rows={4}
                   placeholder="Descrição artesanal dos ingredientes e sabor..."
-                  onChange={(e) => set("legenda", e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val.endsWith(" ") || val.endsWith("\n") || val.endsWith(".")) {
+                      set("legenda", autoAcentuarTexto(val));
+                    } else {
+                      set("legenda", val);
+                    }
+                  }}
+                  onBlur={() => set("legenda", autoAcentuarTexto(draft.legenda))}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed"
                 />
               </div>
