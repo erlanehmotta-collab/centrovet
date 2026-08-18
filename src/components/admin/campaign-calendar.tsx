@@ -346,9 +346,9 @@ export function CampaignCalendar({
       <div className="grid gap-8 lg:grid-cols-12 items-start">
         
         {/* ============================================================ */}
-        {/* VISUALIZADOR PRÓPRIO DA CAMPANHA (Live Click-to-Edit Mockup) */}
+        {/* VISUALIZADOR PRÓPRIO DA CAMPANHA (Live Click-to-Edit Mockup Sticky) */}
         {/* ============================================================ */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6 space-y-4 lg:sticky lg:top-24 lg:self-start max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-none pb-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
             <div className="flex items-center gap-2">
               <Eye className="h-4 w-4 text-primary" />

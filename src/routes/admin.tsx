@@ -759,8 +759,8 @@ function PainelAdmin({ onLogout }: { onLogout: () => void }) {
               </div>
             </div>
 
-            {/* Live Previews Column */}
-            <div className="lg:col-span-5 space-y-4">
+            {/* Live Previews Column (Sticky floating alongside form scroll) */}
+            <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24 lg:self-start max-h-[calc(100vh-7rem)] overflow-y-auto scrollbar-none pb-6">
               <div className="flex items-center justify-between border-b border-border pb-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Prévia em Tempo Real
